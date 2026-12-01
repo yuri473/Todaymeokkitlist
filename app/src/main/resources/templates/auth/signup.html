@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.signup})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="#{auth.signup}">회원가입</h1>
+  <p th:text="#{common.todo}">준비 중인 화면이에요.</p>
+  <!-- TODO: POST /signup 폼 (아이디 소문자 ASCII 4–24, 표시명 2–20, 비밀번호 10자+·72바이트 이하) -->
+</main>
+</body>
+</html>

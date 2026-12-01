@@ -1,0 +1,75 @@
+# 오늘 뭐 빼? (Todaymeokkitlist)
+
+친구들과 먹을 메뉴를 **후보 모으기 → 싫은 메뉴 빼기 → 최종 결정** 3단계로 정하는 웹 서비스.
+2026-2학기 웹 프로그래밍 기말 프로젝트.
+
+- 기획서: [docs/PLAN.md](docs/PLAN.md)
+- 개발 명세서: [docs/MENU_BATTLE_SPEC.md](docs/MENU_BATTLE_SPEC.md)
+
+## 기술 스택
+
+Java 17 · Spring Boot 3.5 · Gradle 8.14 (Wrapper) · MySQL 8 · Flyway · Spring Data JPA · Thymeleaf ·
+Spring Security · Bean Validation · JUnit 5 · 바닐라 JS(Fetch)
+
+## 구조
+
+```
+app/                     웹 앱 (Spring Boot)
+  src/main/java/com/todaymeokkit/
+    config/              Security, Clock, requestId 로그 필터
+    web/                 HTML 화면 컨트롤러 (Thymeleaf)
+    api/                 REST 컨트롤러, 오류 응답 형식
+    service/             권한·상태 전이·트랜잭션
+    repository/          Spring Data JPA
+    domain/              Entity, enum, 도메인 규칙
+  src/main/resources/
+    db/migration/        Flyway (V1 스키마, V2 대표 메뉴 20개)
+    templates/           Thymeleaf 화면
+    static/games/        독립 미니게임 (standalone.html, 서버 없이 동작)
+    messages*.properties 한국어(기본) / 영어
+data-builder/            Menu Data Builder CLI (웹과 별도 프로그램)
+data/rules/              Builder 규칙 파일 (aliases.csv 등)
+docs/                    기획서 · 명세서
+evidence/                평가 증빙 (테스트 기록, Builder 실제 출력)
+```
+
+## 로컬 실행
+
+1. MySQL 8 에 DB와 전용 계정 만들기 (관리자 계정으로 한 번만)
+
+```sql
+CREATE DATABASE menu_battle CHARACTER SET utf8mb4;
+CREATE USER 'menu_app'@'localhost' IDENTIFIED BY '비밀번호';
+GRANT ALL PRIVILEGES ON menu_battle.* TO 'menu_app'@'localhost';
+```
+
+2. 환경변수 설정 후 실행 (Flyway가 빈 DB에 테이블과 대표 메뉴를 만든다)
+
+```bash
+export DB_URL='jdbc:mysql://localhost:3306/menu_battle'
+export DB_USERNAME='menu_app'
+export DB_PASSWORD='비밀번호'
+./gradlew :app:bootRun
+```
+
+Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\gradlew.bat :app:bootRun`.
+
+접속: http://localhost:8080
+
+## 테스트 / 빌드
+
+```bash
+./gradlew test
+./gradlew :app:bootJar
+./gradlew :data-builder:installDist
+```
+
+## 진행 상황 (명세 §14 순서)
+
+- [x] 0. 프로젝트 골격: Gradle 멀티모듈, 계층 패키지, Flyway 스키마, Security/CSRF, 오류 형식, i18n, Builder CLI 뼈대
+- [ ] 1. 환경·DB: 빈 MySQL 부팅 확인, Entity 매핑
+- [ ] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기 (T02–T04)
+- [ ] 3. 투표·계정: 1·2차, 다수결, 결과, 가입·로그인·가져오기 (T01, T05–T09)
+- [ ] 4. 게임: 4종 + 독립 모드 (T10–T12, T15)
+- [ ] 5. 평가 기능: CSV, 모임 목록·추천, 영어, Builder (T13–T16)
+- [ ] 6. 제출 검증: 덤프 복원, ZIP 재현, PPT (T17)

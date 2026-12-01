@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="#{app.title}">오늘 뭐 빼?</h1>
+  <a class="btn primary" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+  <form class="join" method="get" th:action="@{/join}">
+    <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
+    <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200">
+    <button type="submit" class="btn" th:text="#{home.join}">입장</button>
+  </form>
+  <section id="active-rooms" aria-live="polite">
+    <h2 th:text="#{home.continue}">이어서 하기</h2>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{auth.login})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="#{auth.login}">로그인</h1>
+  <form method="post" th:action="@{/login}">
+    <label><span th:text="#{auth.username}">아이디</span>
+      <input name="username" required minlength="4" maxlength="24" autocomplete="username"></label>
+    <label><span th:text="#{auth.password}">비밀번호</span>
+      <input name="password" type="password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn primary" th:text="#{auth.login}">로그인</button>
+  </form>
+  <a th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">오늘 뭐 빼?</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/api.js}" defer></script>
+</head>
+<body>
+<header th:fragment="header" class="topbar">
+  <a th:href="@{/}" class="brand" th:text="#{app.title}">오늘 뭐 빼?</a>
+  <nav aria-label="menu">
+    <a th:href="@{/me/rooms}" th:text="#{nav.history}">내 기록</a>
+    <a th:href="@{/games/standalone.html}" th:text="#{nav.games}">미니게임</a>
+  </nav>
+</header>
+</body>
+</html>
