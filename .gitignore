@@ -3,6 +3,14 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 out/
 *.iml
+# Eclipse / Spring Tools (Buildship가 자동 생성)
+.project
+.classpath
+.settings/
+.factorypath
+.springBeans
+.sts4-cache/
+bin/
 .idea/
 .vscode/
 .DS_Store
