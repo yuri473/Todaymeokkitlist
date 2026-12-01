@@ -54,7 +54,9 @@ export DB_PASSWORD='비밀번호'
 
 Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\gradlew.bat :app:bootRun`.
 
-접속: http://localhost:8080
+접속: http://localhost:8080 (기본 한국어, 상단 `English`로 전환하면 같은 브라우저에 저장)
+
+> 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
 
 ## 테스트 / 빌드
 
@@ -67,7 +69,7 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 ## 진행 상황 (명세 §14 순서)
 
 - [x] 0. 프로젝트 골격: Gradle 멀티모듈, 계층 패키지, Flyway 스키마, Security/CSRF, 오류 형식, i18n, Builder CLI 뼈대
-- [ ] 1. 환경·DB: 빈 MySQL 부팅 확인, Entity 매핑
+- [ ] 1. 환경·DB: ~~빈 MySQL 부팅 확인~~(완료), Entity 매핑
 - [ ] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기 (T02–T04)
 - [ ] 3. 투표·계정: 1·2차, 다수결, 결과, 가입·로그인·가져오기 (T01, T05–T09)
 - [ ] 4. 게임: 4종 + 독립 모드 (T10–T12, T15)
