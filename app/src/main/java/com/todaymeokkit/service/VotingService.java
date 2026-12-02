@@ -33,6 +33,7 @@ public class VotingService {
     private final RoomGameRepository games;
     private final RoomDecisionRepository decisions;
     private final GuestService guestService;
+    private final GameService gameService;
     private final Payloads payloads;
     private final Clock clock;
     private final AppProperties props;
@@ -40,7 +41,9 @@ public class VotingService {
     public VotingService(RoomAccess access, RoomViewAssembler views, ParticipantRepository participants,
                          RoomPhaseRepository phases, BallotRepository ballots, RoomMenuRepository roomMenus,
                          MenuRepository menus, RoomGameRepository games, RoomDecisionRepository decisions,
-                         GuestService guestService, Payloads payloads, Clock clock, AppProperties props) {
+                         GuestService guestService, GameService gameService, Payloads payloads, Clock clock,
+                         AppProperties props) {
+        this.gameService = gameService;
         this.access = access;
         this.views = views;
         this.participants = participants;
@@ -167,7 +170,7 @@ public class VotingService {
             phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.MAJORITY, 1, payloads.write(survivors), now));
             room.changeState(RoomState.MAJORITY);
         } else if ("GAME".equals(method)) {
-            openSupport(room, survivors, now);
+            gameService.openSupport(room, survivors, "GAME", now);
         } else {
             throw RoomAccess.invalid("method", "MAJORITY 또는 GAME 중 하나를 골라 주세요.");
         }
@@ -260,7 +263,26 @@ public class VotingService {
             return new ResultView.Decision(m.getId().toString(), m.getName(), m.getNameEn(), d.getMethod(), gameType);
         }).orElse(null);
 
-        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority);
+        ResultView.Game game = games.findById(room.getId())
+                .filter(g -> room.getState() == RoomState.CLOSED && g.getGameType() != null)
+                .map(g -> gameSummary(g, byId)).orElse(null);
+
+        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority, game);
+    }
+
+    private ResultView.Game gameSummary(RoomGame g, Map<Long, RoomMenu> byId) {
+        GameState st = payloads.read(g.getResult(), GameState.class);
+        List<ResultView.Counted> supports = st.supports() == null ? List.of() : st.supports().entrySet().stream()
+                .map(e -> counted(byId.get(e.getKey()), e.getValue())).toList();
+        List<ResultView.Team> teams = st.five() == null ? List.of() : st.five().teams().stream().map(t -> {
+            RoomMenu m = byId.get(t.menuId());
+            return new ResultView.Team(m.getId().toString(), m.getName(), m.getNameEn(), t.avgErrorMs(), t.validCount(),
+                    t.players().stream().map(p -> new ResultView.Player(p.nickname(), p.errorMs())).toList());
+        }).toList();
+        return new ResultView.Game(g.getGameType(), st.via(), supports,
+                st.five() == null ? null : st.five().outcome(), teams,
+                st.ladder() == null || st.ladder().start() == null ? null : st.ladder().start() + 1,
+                st.ladder() == null ? null : st.ladder().bottoms().size());
     }
 
     // ================================================================ 단계 마감과 전이
@@ -320,7 +342,7 @@ public class VotingService {
                 if (winners.size() == 1) {
                     decide(room, winners.get(0), DecisionMethod.MAJORITY, now);
                 } else {
-                    openSupport(room, winners, now); // 공동 1위만 게임으로
+                    gameService.openSupport(room, winners, "MAJORITY_TIE", now); // 공동 1위만 게임으로
                 }
             }
         }
@@ -330,14 +352,6 @@ public class VotingService {
     private void decide(BattleRoom room, Long roomMenuId, DecisionMethod method, Instant now) {
         decisions.save(new RoomDecision(room.getId(), roomMenuId, method.name(), now));
         room.close(CloseReason.DECIDED, now);
-    }
-
-    /** 3차 게임 응원 단계를 연다. 응원·배정·진행은 4단계에서 구현한다. */
-    private void openSupport(BattleRoom room, List<Long> candidates, Instant now) {
-        Instant deadline = now.plusSeconds(20);
-        games.save(new RoomGame(room.getId(), payloads.write(candidates), deadline));
-        room.setPhaseDueAt(deadline);
-        room.changeState(RoomState.SUPPORT);
     }
 
     // ================================================================ 입력 정규화

@@ -16,12 +16,15 @@ public class RoomViewAssembler {
     private final BallotRepository ballots;
     private final RoomGameRepository games;
     private final RoomDecisionRepository decisions;
+    private final GamePlayerRepository gamePlayers;
     private final Payloads payloads;
     private final AppProperties props;
 
     public RoomViewAssembler(ParticipantRepository participants, RoomMenuRepository roomMenus,
                              RoomPhaseRepository phases, BallotRepository ballots, RoomGameRepository games,
-                             RoomDecisionRepository decisions, Payloads payloads, AppProperties props) {
+                             RoomDecisionRepository decisions, GamePlayerRepository gamePlayers, Payloads payloads,
+                             AppProperties props) {
+        this.gamePlayers = gamePlayers;
         this.participants = participants;
         this.roomMenus = roomMenus;
         this.phases = phases;
@@ -69,7 +72,67 @@ public class RoomViewAssembler {
                 active.size(), effective.size(), hostOnline, room.getCloseReason(),
                 new RoomView.Self(me.getId().toString(), me.getNickname(), room.isHost(me), mine != null, canClaim),
                 members, menuItems, candidateIds(room, open), mySuggestions(room, me, allSeats, activeIds),
-                open.map(ph -> myBallot(ph, mine)).orElse(null), decision(room));
+                open.map(ph -> myBallot(ph, mine)).orElse(null), decision(room),
+                game(room, me, allSeats, activeIds, now));
+    }
+
+    private static final Set<RoomState> GAME_STATES = EnumSet.of(RoomState.SUPPORT, RoomState.LADDER_PICK,
+            RoomState.SKILL_READY, RoomState.SKILL_PLAY, RoomState.GAME_REVEAL);
+
+    private RoomView.Game game(BattleRoom room, Participant me, List<Participant> allSeats, Set<Long> activeIds,
+                               Instant now) {
+        boolean closedWithGame = room.getState() == RoomState.CLOSED && games.existsById(room.getId());
+        if (!GAME_STATES.contains(room.getState()) && !closedWithGame) return null;
+        RoomGame g = games.findById(room.getId()).orElse(null);
+        if (g == null) return null;
+        GameState st = payloads.read(g.getResult(), GameState.class);
+        Map<Long, GameSlots.Slot> slots = GameSlots.compute(
+                gamePlayers.findByRoomIdOrderBySelectedAtAscParticipantIdAsc(room.getId()), allSeats, activeIds);
+        GameSlots.Slot mine = slots.get(me.getId());
+        boolean supportOpen = room.getState() == RoomState.SUPPORT;
+
+        Map<String, Integer> supports = null;
+        if (!supportOpen && st.supports() != null) {
+            supports = new LinkedHashMap<>();
+            for (var e : st.supports().entrySet()) supports.put(e.getKey().toString(), e.getValue());
+        }
+
+        RoomView.LadderView ladder = null;
+        if (st.ladder() != null) {
+            GameState.Ladder l = st.ladder();
+            boolean picked = l.start() != null;
+            ladder = new RoomView.LadderView(l.bottoms().size(), picked ? l.levels() : null,
+                    picked ? l.bottoms().stream().map(String::valueOf).toList() : null,
+                    picked ? l.rungs() : null, l.start(), l.end());
+        }
+
+        RoomView.Reveal reveal = null;
+        if (st.winner() != null) {
+            RoomView.FiveView five = st.five() == null ? null : new RoomView.FiveView(st.five().outcome(),
+                    st.five().teams().stream().map(t -> new RoomView.Team(t.menuId().toString(), t.avgErrorMs(),
+                            t.validCount(), t.players().stream()
+                            .map(p -> new RoomView.Player(p.nickname(), p.errorMs())).toList())).toList());
+            reveal = new RoomView.Reveal(st.via(), st.winner().toString(), st.revealAt(),
+                    st.wheel() == null ? null : st.wheel().stream()
+                            .map(x -> new RoomView.Slice(x.menuId().toString(), x.weight())).toList(), five);
+        }
+
+        long counted = slots.values().stream().filter(GameSlots.Slot::counted).count();
+        long recorded = slots.values().stream().filter(s -> s.counted() && s.hasRecord()).count();
+        return new RoomView.Game(
+                supportOpen ? null : g.getGameType(),
+                g.getSupportDeadline().toString(),
+                slots.size(),
+                mine == null ? null : mine.menuId().toString(),
+                supports, ladder,
+                (int) slots.values().stream().filter(GameSlots.Slot::ready).count(),
+                mine != null && mine.ready(),
+                room.getState() == RoomState.SKILL_PLAY && mine != null && mine.counted() && !mine.hasRecord(),
+                mine != null && mine.hasRecord(),
+                (int) counted, (int) recorded,
+                g.getStartAt() == null ? null : g.getStartAt().toString(),
+                g.getPlayDeadline() == null ? null : g.getPlayDeadline().toString(),
+                reveal);
     }
 
     private List<String> candidateIds(BattleRoom room, Optional<RoomPhase> open) {

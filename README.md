@@ -25,7 +25,8 @@ app/                     웹 앱 (Spring Boot)
   src/main/resources/
     db/migration/        Flyway (V1 스키마, V2 대표 메뉴 20개)
     templates/           Thymeleaf 화면
-    static/games/        독립 미니게임 (standalone.html, 서버 없이 동작)
+    static/games/        독립 미니게임 (standalone.html, 서버 없이 file:// 로 동작)
+    static/js/game-core.js  게임 계산·그리기 공용 코어 (방 화면과 독립 페이지가 같이 사용)
     messages*.properties 한국어(기본) / 영어
 data-builder/            Menu Data Builder CLI (웹과 별도 프로그램)
 data/rules/              Builder 규칙 파일 (aliases.csv 등)
@@ -57,6 +58,11 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 접속: http://localhost:8080 (기본 한국어, 상단 `English`로 전환하면 같은 브라우저에 저장)
 
 > 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
+
+## 독립 미니게임
+
+서버 없이 `app/src/main/resources/static/games/standalone.html`을 브라우저로 바로 열면 된다.
+(같은 폴더 구조의 `../css`, `../js`만 사용. 앱 실행 중에는 http://localhost:8080/games/standalone.html)
 
 ## 테스트 / 빌드
 
@@ -93,6 +99,6 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
 - [x] 1. 환경·DB: 빈 MySQL 부팅, Entity 매핑(ddl-auto=validate 통과)
 - [x] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기, 1차 시작 (T02–T04 통합 테스트)
 - [x] 3. 투표·계정: 1·2차, 다수결, 결과, 24시간 유휴 종료, 가입·로그인·게스트 기록 가져오기, 내 기록 (T01, T05–T09)
-- [ ] 4. 게임: 4종 + 독립 모드 (T10–T12, T15)
+- [x] 4. 게임: 룰렛·자동 핀볼·사다리타기·5초 맞추기 + 독립 모드 (T10–T12, T15 게임)
 - [ ] 5. 평가 기능: CSV, 모임 목록·추천, 영어, Builder (T13–T16)
 - [ ] 6. 제출 검증: 덤프 복원, ZIP 재현, PPT (T17)

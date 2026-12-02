@@ -21,12 +21,14 @@ import org.springframework.web.bind.annotation.*;
 public class RoomApiController {
     private final RoomService rooms;
     private final VotingService voting;
+    private final GameService gameService;
     private final RoomTimerService timers;
     private final ActorResolver actors;
     private final MessageSource messages;
 
-    public RoomApiController(RoomService rooms, VotingService voting, RoomTimerService timers,
-                             ActorResolver actors, MessageSource messages) {
+    public RoomApiController(RoomService rooms, VotingService voting, GameService gameService,
+                             RoomTimerService timers, ActorResolver actors, MessageSource messages) {
+        this.gameService = gameService;
         this.rooms = rooms;
         this.voting = voting;
         this.timers = timers;
@@ -136,5 +138,43 @@ public class RoomApiController {
     @GetMapping("/{code}/result")
     public ResultView result(@PathVariable("code") String code, HttpServletRequest req) {
         return voting.result(actor(code, req), code);
+    }
+
+    // ------------------------------------------------------------ 3차 게임
+
+    @PostMapping("/{code}/game/support")
+    public ResponseEntity<RoomView> support(@PathVariable("code") String code,
+                                            @RequestBody GameRequests.Support body, HttpServletRequest req) {
+        GameService.ActionResult r = gameService.support(actor(code, req), code, body.menuId());
+        return ResponseEntity.status(r.created() ? HttpStatus.CREATED : HttpStatus.OK).body(r.room());
+    }
+
+    @PostMapping("/{code}/game/ladder-pick")
+    public RoomView ladderPick(@PathVariable("code") String code, @RequestBody GameRequests.LadderPick body,
+                               HttpServletRequest req) {
+        if (body.slot() == null) throw com.todaymeokkit.service.RoomAccess.invalid("slot", "출발 번호를 골라 주세요.");
+        return gameService.ladderPick(actor(code, req), code, body.slot());
+    }
+
+    @PostMapping("/{code}/game/ready")
+    public RoomView ready(@PathVariable("code") String code, HttpServletRequest req) {
+        return gameService.ready(actor(code, req), code);
+    }
+
+    @PostMapping("/{code}/game/start-ready")
+    public RoomView startReady(@PathVariable("code") String code, HttpServletRequest req) {
+        return gameService.startReady(actor(code, req), code);
+    }
+
+    @PostMapping("/{code}/game/fallback")
+    public RoomView fallback(@PathVariable("code") String code, HttpServletRequest req) {
+        return gameService.fallback(actor(code, req), code);
+    }
+
+    @PostMapping("/{code}/game/records")
+    public ResponseEntity<RoomView> record(@PathVariable("code") String code, @RequestBody GameRequests.Record body,
+                                           HttpServletRequest req) {
+        GameService.ActionResult r = gameService.record(actor(code, req), code, body.elapsedMs());
+        return ResponseEntity.status(HttpStatus.CREATED).body(r.room());
     }
 }
