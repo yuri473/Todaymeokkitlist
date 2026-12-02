@@ -7,15 +7,26 @@
   const $ = (id) => document.getElementById(id);
   const EN = t('lang') === 'en';
 
-  const POLL_MS = 3000;       // 일반 상태 3초 (게임 진행은 4단계에서 1초)
+  const POLL_MS = 3000;       // 일반 상태 3초
+  const GAME_POLL_MS = 1000;  // 게임 진행 1초 (명세 §9)
   const HEARTBEAT_MS = 15000; // 명세 기본값
+  const GAME_STATES = ['SUPPORT', 'LADDER_PICK', 'SKILL_READY', 'SKILL_PLAY', 'GAME_REVEAL'];
+  const Core = window.GameCore;
 
   let view = null;
   let stageKey = null;        // 단계가 실제로 바뀔 때만 다시 그린다 (선택 중인 내용 보존)
   let polling = false;
   let busy = false;
   let pollTimer = null;
+  let pollEvery = 0;
   let heartbeatTimer = null;
+  let clockTimer = null;
+  // 서버 시각 보정: 마지막 응답의 serverTime + 왕복 절반 + 그 뒤 흐른 시간
+  let sync = { serverMs: Date.now(), receivedAt: performance.now(), rtt: 0 };
+  const serverNow = () => sync.serverMs + sync.rtt / 2 + (performance.now() - sync.receivedAt);
+  // 5초 게임: 이 화면이 본 경기 (startAt 기준)
+  let five = null;
+  let revealPlayed = null;
 
   // 단계별 로컬 선택 상태 (phaseId 기준)
   let draft = { phaseId: null, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
@@ -62,13 +73,40 @@
     if (draft.phaseId !== v.phaseId) {
       draft = { phaseId: v.phaseId, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
     }
+    const g = v.game || {};
     const key = [v.state, v.phaseId, v.self.submitted, v.self.host, v.menus.length,
-      v.state === 'LOBBY' ? v.participantCount >= minMembers : ''].join('|');
+      v.state === 'LOBBY' ? v.participantCount >= minMembers : '',
+      g.type, g.mySupport, g.myReady, g.readyCount > 0, g.startAt, g.hasRecord,
+      g.ladder && g.ladder.start, g.reveal && g.reveal.winnerId].join('|');
     if (key !== stageKey) {
       stageKey = key;
       renderStage(v);
     }
     renderActions(v);
+    updateGameCounters(v);
+    adjustPolling(v);
+  }
+
+  function updateGameCounters(v) {
+    const g = v.game;
+    const c = $('game-counter');
+    if (!g || !c) return;
+    if (v.state === 'SUPPORT') c.textContent = t('support.count', { n: g.supporterCount, total: v.participantCount });
+    else if (v.state === 'SKILL_READY') c.textContent = t('five.readyCount', { n: g.readyCount, total: g.supporterCount });
+    else if (v.state === 'SKILL_PLAY') c.textContent = t('five.recorded', { n: g.recordedCount, total: g.playerCount });
+  }
+
+  function adjustPolling(v) {
+    const want = GAME_STATES.includes(v.state) ? GAME_POLL_MS : POLL_MS;
+    if (want !== pollEvery && !document.hidden && v.state !== 'CLOSED') startTimers(want);
+  }
+
+  /** data-deadline 요소에 남은 초를 서버 시각 기준으로 표시 */
+  function tickClocks() {
+    document.querySelectorAll('[data-deadline]').forEach((e) => {
+      const left = Math.max(0, Math.ceil((Date.parse(e.dataset.deadline) - serverNow()) / 1000));
+      e.textContent = t('support.left', { s: left });
+    });
   }
 
   function renderMembers(v) {
@@ -93,7 +131,9 @@
     const fn = {
       LOBBY: stageLobby, SUGGEST: stageSuggest, NO_SUGGESTIONS: stageNoSuggest, VETO: stageVeto,
       CHOOSE: stageChoose, MAJORITY: stageMajority, CLOSED: stageClosed,
-    }[v.state] || stageGame;
+      SUPPORT: stageSupport, LADDER_PICK: stageLadderPick, SKILL_READY: stageSkillReady,
+      SKILL_PLAY: stageSkillPlay, GAME_REVEAL: stageReveal,
+    }[v.state] || stageSupport;
     fn(stage, v);
   }
 
@@ -349,8 +389,160 @@
     setActions(submit);
   }
 
-  function stageGame(stage, v) {
-    stage.append(el('p', { class: 'muted', text: t('game.todo', { list: names(v.candidateIds) }) }));
+  // ------------------------------------------------------------ 3차 게임
+
+  const label = (id) => names([id]);
+  const counterEl = () => el('p', { id: 'game-counter', class: 'muted', 'aria-live': 'polite' });
+  const deadlineEl = (iso) => el('p', { class: 'deadline', 'data-deadline': iso });
+
+  function stageSupport(stage, v) {
+    const g = v.game;
+    stage.append(el('p', { text: t('support.lead') }), el('p', { class: 'muted small', text: t('support.rule') }),
+      deadlineEl(g.supportDeadline), counterEl());
+    if (g.mySupport) {
+      stage.append(el('p', { class: 'big', text: t('support.mine', { name: label(g.mySupport) }) }),
+        el('p', { class: 'muted', text: t('submittedWait') }));
+    } else {
+      const grid = el('div', { class: 'menu-grid' });
+      for (const id of v.candidateIds) {
+        grid.append(el('button', { type: 'button', class: 'menu-card', text: label(id),
+          onclick: () => act(() => Api.post(R + '/game/support', { menuId: id })) }));
+      }
+      stage.append(grid, el('p', { class: 'muted small', text: t('support.locked') }));
+    }
+    setActions();
+  }
+
+  function gameTitle(g) {
+    return el('p', { class: 'state-badge game', text: t('gameType', { type: t('game.' + g.type) }) });
+  }
+
+  function stageLadderPick(stage, v) {
+    const g = v.game;
+    const box = el('div', { class: 'ladder-box' });
+    stage.append(gameTitle(g), el('p', { text: v.self.host ? t('ladder.pickLead') : t('ladder.wait') }),
+      deadlineEl(v.phaseDueAt), box);
+    Core.ladder(box, { slots: g.ladder.slots,
+      onPick: v.self.host ? (n) => act(() => Api.post(R + '/game/ladder-pick', { slot: n })) : null });
+    setActions();
+  }
+
+  function stageSkillReady(stage, v) {
+    const g = v.game;
+    stage.append(gameTitle(g), el('p', { text: t('five.lead') }), counterEl());
+    if (!g.mySupport) stage.append(el('p', { class: 'muted', text: t('five.watch') }));
+    const buttons = [];
+    if (g.mySupport) {
+      const ready = button(g.myReady ? t('five.readyDone') : t('five.ready'), () => act(() => Api.post(R + '/game/ready')), 'primary block');
+      ready.disabled = g.myReady;
+      buttons.push(ready);
+    }
+    if (v.self.host) {
+      if (g.readyCount > 0) {
+        buttons.push(button(t('five.startReady'), () => act(() => Api.post(R + '/game/start-ready')), 'block'));
+      } else {
+        buttons.push(button(t('five.fallback'), () => act(() => Api.post(R + '/game/fallback')), 'block'));
+      }
+    }
+    setActions(...buttons);
+  }
+
+  /**
+   * 5초 맞추기: 서버 serverTime과 왕복 시간으로 시작 예정 시각을 이 기기의 performance.now()에 매핑하고,
+   * 시작 후 숫자를 숨긴 채 Stop까지의 경과를 이 기기의 단조 시계로 잰다.
+   * 정지 요청의 네트워크 시간은 기록에 더하지 않는다. 시작이 지난 뒤 처음 열린 화면은 관전.
+   */
+  function stageSkillPlay(stage, v) {
+    const g = v.game;
+    if (!five || five.startAt !== g.startAt) {
+      const startPerf = sync.receivedAt + (Date.parse(g.startAt) - sync.serverMs) - sync.rtt / 2;
+      five = { startAt: g.startAt, startPerf, spectator: !g.canPlay || performance.now() >= startPerf,
+        elapsed: null, raf: null, sent: false };
+    }
+    stage.append(gameTitle(g), counterEl());
+    const big = el('p', { class: 'five-display', 'aria-live': 'assertive' });
+    const note = el('p', { class: 'muted' });
+    stage.append(big, note);
+
+    if (g.hasRecord || five.sent) {
+      big.textContent = five.elapsed != null ? (five.elapsed / 1000).toFixed(2) + 's' : '✓';
+      note.textContent = five.elapsed != null
+        ? t('five.myRecord', { sec: (five.elapsed / 1000).toFixed(2), err: Core.errorMs(five.elapsed) }) : t('submittedWait');
+      setActions();
+      return;
+    }
+    if (five.spectator) {
+      big.textContent = '👀';
+      note.textContent = g.mySupport && g.canPlay ? t('five.spectate') : t('five.watch');
+      setActions();
+      return;
+    }
+
+    const stop = button(t('five.stop'), () => {
+      const elapsed = Math.round(performance.now() - five.startPerf);
+      if (elapsed < 0 || five.sent) return;
+      five.elapsed = Math.min(elapsed, 10000);
+      five.sent = true;
+      cancelAnimationFrame(five.raf);
+      act(() => Api.post(R + '/game/records', { elapsedMs: five.elapsed }));
+    }, 'primary block stop');
+    stop.disabled = true;
+    setActions(stop);
+
+    cancelAnimationFrame(five.raf);
+    const loop = () => {
+      const rem = five.startPerf - performance.now();
+      if (rem > 3000) { big.textContent = ''; note.textContent = t('five.soon'); }
+      else if (rem > 0) { big.textContent = String(Math.ceil(rem / 1000)); note.textContent = t('five.soon'); }
+      else if (-rem <= 10000) { big.textContent = '?'; note.textContent = t('five.go'); stop.disabled = false; }
+      else { big.textContent = '—'; note.textContent = t('five.noRecord'); stop.disabled = true; return; }
+      five.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  function fiveTable(fv) {
+    if (!fv || !fv.teams || !fv.teams.length) return fv ? el('p', { class: 'muted small', text: t('five.outcome.' + fv.outcome) }) : null;
+    const box = el('div', { class: 'five-table' }, el('p', { class: 'muted small', text: t('five.outcome.' + fv.outcome) }));
+    for (const team of fv.teams) {
+      box.append(el('p', null, el('strong', { text: team.avgErrorMs == null
+        ? t('five.teamNone', { name: label(team.menuId) })
+        : t('five.team', { name: label(team.menuId), avg: team.avgErrorMs, n: team.validCount }) })),
+      el('p', { class: 'muted small', text: team.players.map((p) => t('five.player',
+        { name: p.nickname, err: p.errorMs == null ? '—' : p.errorMs + 'ms' })).join(', ') }));
+    }
+    return box;
+  }
+
+  function stageReveal(stage, v) {
+    const g = v.game;
+    const r = g.reveal;
+    const winnerName = label(r.winnerId);
+    const result = el('p', { class: 'final-menu', hidden: true, text: t('reveal.winner', { name: winnerName }) });
+    const remaining = Math.max(800, Math.min(4000, Date.parse(r.revealAt) - serverNow()));
+    const duration = revealPlayed === r.winnerId ? 0 : remaining;
+    revealPlayed = r.winnerId;
+    stage.append(gameTitle(g));
+    let played;
+    if (r.via === 'LADDER') {
+      const box = el('div', { class: 'ladder-box' });
+      stage.append(el('p', { class: 'muted', text: t('ladder.started', { n: g.ladder.start + 1 }) }), box);
+      played = Core.ladder(box, { slots: g.ladder.slots, levels: g.ladder.levels, rungs: g.ladder.rungs,
+        bottoms: g.ladder.bottoms.map(label), start: g.ladder.start }, { durationMs: duration });
+    } else if (r.wheel) {
+      if (r.five) stage.append(fiveTable(r.five));
+      const canvas = el('canvas', { class: 'game-canvas', 'aria-label': winnerName });
+      stage.append(canvas);
+      const slices = r.wheel.map((x) => ({ label: label(x.menuId), weight: x.weight }));
+      const idx = r.wheel.findIndex((x) => x.menuId === r.winnerId);
+      const opts = { durationMs: duration, seed: code + r.winnerId };
+      played = r.via === 'PINBALL' ? Core.pinball(canvas, slices, idx, opts) : Core.roulette(canvas, slices, idx, opts);
+    } else {
+      stage.append(fiveTable(r.five));
+      played = Promise.resolve();
+    }
+    stage.append(result);
+    played.then(() => { result.hidden = false; });
     setActions();
   }
 
@@ -384,6 +576,24 @@
       steps.append(el('li', null, el('strong', { text: t('result.majority', { done: r.majority.submitted, total: r.majority.members }) }),
         el('p', { class: 'muted small', text: r.majority.counts.map((c) => ref(c) + ' ' + t('result.votes', { n: c.count })).join(', ') })));
     }
+    if (r.game) {
+      const gm = r.game;
+      const li = el('li', null, el('strong', { text: t('result.game', { type: t('game.' + gm.type) }) }));
+      if (gm.supports.length) {
+        li.append(el('p', { class: 'muted small', text: t('result.supports', { list: gm.supports.map((c) => ref(c) + ' ' + c.count).join(', ') }) }));
+      }
+      if (gm.ladderStart) li.append(el('p', { class: 'muted small', text: t('result.ladder', { start: gm.ladderStart, n: gm.ladderSlots }) }));
+      if (gm.fiveOutcome) {
+        li.append(el('p', { class: 'muted small', text: t('five.outcome.' + gm.fiveOutcome) }));
+        for (const team of gm.teams) {
+          li.append(el('p', { class: 'muted small', text: (team.avgErrorMs == null
+            ? t('five.teamNone', { name: ref(team) })
+            : t('five.team', { name: ref(team), avg: team.avgErrorMs, n: team.validCount }))
+            + ' — ' + team.players.map((p) => p.nickname + ' ' + (p.errorMs == null ? '—' : p.errorMs + 'ms')).join(', ') }));
+        }
+      }
+      steps.append(li);
+    }
     if (steps.children.length) box.append(el('h2', { text: t('result.process') }), steps);
 
     if (r.veto) {
@@ -405,9 +615,10 @@
     if (polling || busy) return; // 요청 겹침 방지
     polling = true;
     try {
-      const { data } = await Api.get(R);
-      render(data);
-      if (data.state === 'CLOSED') stopTimers();
+      const res = await Api.get(R);
+      noteSync(res);
+      render(res.data);
+      if (res.data.state === 'CLOSED') stopTimers();
     } catch (e) {
       handleError(e);
     } finally {
@@ -420,9 +631,10 @@
     busy = true;
     $('actions').querySelectorAll('button').forEach((b) => { b.disabled = true; });
     try {
-      const { data } = await fn();
+      const res = await fn();
+      noteSync(res);
       stageKey = null;
-      if (data) render(data);
+      if (res.data) render(res.data);
       setStatus(okMessage || '');
     } catch (e) {
       handleError(e);
@@ -430,6 +642,12 @@
     } finally {
       busy = false;
       refresh();
+    }
+  }
+
+  function noteSync(res) {
+    if (res && res.data && res.data.serverTime) {
+      sync = { serverMs: Date.parse(res.data.serverTime), receivedAt: res.receivedAt, rtt: res.rtt };
     }
   }
 
@@ -442,12 +660,14 @@
 
   function heartbeat() { Api.post(R + '/heartbeat').catch(() => {}); }
 
-  function startTimers() {
+  function startTimers(every) {
     stopTimers();
-    pollTimer = setInterval(refresh, POLL_MS);
+    pollEvery = every || (view && GAME_STATES.includes(view.state) ? GAME_POLL_MS : POLL_MS);
+    pollTimer = setInterval(refresh, pollEvery);
     heartbeatTimer = setInterval(heartbeat, HEARTBEAT_MS);
+    clockTimer = setInterval(tickClocks, 250);
   }
-  function stopTimers() { clearInterval(pollTimer); clearInterval(heartbeatTimer); }
+  function stopTimers() { clearInterval(pollTimer); clearInterval(heartbeatTimer); clearInterval(clockTimer); pollEvery = 0; }
 
   // 숨김 탭에서는 멈추고, 돌아오면 즉시 동기화
   document.addEventListener('visibilitychange', () => {

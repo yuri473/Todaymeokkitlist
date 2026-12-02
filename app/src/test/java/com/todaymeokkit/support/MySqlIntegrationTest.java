@@ -43,6 +43,10 @@ public abstract class MySqlIntegrationTest {
         @Bean
         @Primary
         MutableClock testClock() { return new MutableClock(T0); }
+
+        @Bean
+        @Primary
+        ScriptedRandom testRandom() { return new ScriptedRandom(); }
     }
 
     @DynamicPropertySource
@@ -57,11 +61,13 @@ public abstract class MySqlIntegrationTest {
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected MutableClock clock;
     @Autowired protected ObjectMapper mapper;
+    @Autowired protected ScriptedRandom random;
 
     /** 방 관련 데이터만 지운다. 카탈로그(menu, menu_alias)는 마이그레이션 시드를 유지한다. */
     @BeforeEach
     protected void cleanDatabase() {
         clock.set(T0);
+        random.reset();
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
         for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",

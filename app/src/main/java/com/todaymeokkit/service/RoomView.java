@@ -27,7 +27,9 @@ public record RoomView(
         /** 1차에서 내가 제안한 메뉴 (2차 '내가 고른 메뉴' 필터용). */
         List<String> mySuggestions,
         MyBallot myBallot,
-        Decision decision) {
+        Decision decision,
+        /** 3차 게임 진행 상태. 게임 단계가 아니면 null. */
+        Game game) {
 
     public record Phase(String id, String kind, int attempt) {}
 
@@ -43,4 +45,39 @@ public record RoomView(
     public record VetoItem(String menuId, String reason) {}
 
     public record Decision(String menuId, String name, String nameEn, String method) {}
+
+    /**
+     * 게임 화면 데이터. 공개 시점 (명세 §6, §8):
+     * type·supports는 응원 마감 뒤, ladder.rungs·bottoms는 출발 선택 뒤, winner·reveal은 GAME_REVEAL부터.
+     */
+    public record Game(
+            String type,
+            String supportDeadline,
+            int supporterCount,
+            String mySupport,
+            java.util.Map<String, Integer> supports,
+            LadderView ladder,
+            int readyCount,
+            boolean myReady,
+            boolean canPlay,
+            boolean hasRecord,
+            int playerCount,
+            int recordedCount,
+            String startAt,
+            String playDeadline,
+            Reveal reveal) {}
+
+    /** slots: 출발/도착 칸 수. levels·rungs·bottoms·start·end는 공개 시점에만 채운다. */
+    public record LadderView(int slots, Integer levels, List<String> bottoms, List<List<Integer>> rungs,
+                             Integer start, Integer end) {}
+
+    public record Reveal(String via, String winnerId, String revealAt, List<Slice> wheel, FiveView five) {}
+
+    public record Slice(String menuId, int weight) {}
+
+    public record FiveView(String outcome, List<Team> teams) {}
+
+    public record Team(String menuId, Long avgErrorMs, int validCount, List<Player> players) {}
+
+    public record Player(String nickname, Integer errorMs) {}
 }

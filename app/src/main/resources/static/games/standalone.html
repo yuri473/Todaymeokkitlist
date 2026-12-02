@@ -4,13 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>오늘 뭐 빼? · 미니게임</title>
-  <!-- 서버·DB 없이 file:// 로 열려야 한다 (명세 §6). 상대 경로의 로컬 CSS/JS만 사용. -->
+  <!-- 서버·DB·로그인 없이 file:// 로 열린다 (명세 §6). 상대 경로의 로컬 CSS/JS만 사용. -->
   <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-<main class="container">
-  <h1>미니게임</h1>
-  <p>룰렛 · 자동 핀볼 · 사다리타기 · 5초 맞추기 — 준비 중</p>
+<header class="topbar">
+  <span class="brand" id="brand">오늘 뭐 빼? · 미니게임</span>
+  <nav><button type="button" class="linklike" id="lang-toggle">English</button></nav>
+</header>
+<main class="container" id="app">
+  <div class="chips" role="tablist" id="tabs"></div>
+  <section class="card" id="setup">
+    <label for="menus" id="menus-label"></label>
+    <textarea id="menus" rows="6"></textarea>
+    <p class="muted small" id="menus-hint"></p>
+    <p class="row">
+      <button type="button" class="btn small" id="sample"></button>
+      <span class="muted small" id="count"></span>
+    </p>
+  </section>
+  <section class="card" id="stage" aria-live="polite"></section>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div class="bottom-bar" id="actions"></div>
 </main>
+<script src="../js/game-core.js"></script>
+<script src="../js/standalone.js"></script>
 </body>
 </html>

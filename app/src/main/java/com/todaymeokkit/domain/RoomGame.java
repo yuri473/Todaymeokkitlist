@@ -41,6 +41,15 @@ public class RoomGame {
         this.supportDeadline = supportDeadline;
     }
 
+    public void assign(GameType type) { this.gameType = type.name(); }
+
+    public void schedule(Instant startAt, Instant playDeadline) {
+        this.startAt = startAt;
+        this.playDeadline = playDeadline;
+    }
+
+    public void setResult(String resultJson) { this.result = resultJson; }
+
     public Long getRoomId() { return roomId; }
     public String getGameType() { return gameType; }
     public String getCandidates() { return candidates; }

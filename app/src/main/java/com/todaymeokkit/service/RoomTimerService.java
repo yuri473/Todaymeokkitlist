@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 시간에 따른 자동 전이 (명세 §4, §7).
- * 24시간 활동이 없으면 결정 없이 종료한다. 1초 스케줄러와 요청 직전 검사를 함께 쓴다.
+ * 24시간 활동이 없으면 결정 없이 종료하고, 게임 단계 기한(응원·사다리·5초·연출)을 진행한다. 1초 스케줄러와 요청 직전 검사를 함께 쓴다.
  * 독립 트랜잭션이라, 기한이 지난 뒤 들어온 요청이 실패하더라도 종료 전이는 커밋된다.
  */
 @Service
@@ -26,10 +26,13 @@ public class RoomTimerService {
 
     private final BattleRoomRepository rooms;
     private final RoomPhaseRepository phases;
+    private final GameService games;
     private final Clock clock;
     private final AppProperties props;
 
-    public RoomTimerService(BattleRoomRepository rooms, RoomPhaseRepository phases, Clock clock, AppProperties props) {
+    public RoomTimerService(BattleRoomRepository rooms, RoomPhaseRepository phases, GameService games, Clock clock,
+                            AppProperties props) {
+        this.games = games;
         this.rooms = rooms;
         this.phases = phases;
         this.clock = clock;
@@ -40,11 +43,21 @@ public class RoomTimerService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void applyDue(String code) {
         Instant now = Instant.now(clock);
-        boolean maybeIdle = rooms.findByCode(code)
-                .filter(r -> r.getState() != RoomState.CLOSED && isIdle(r, now))
+        boolean maybeDue = rooms.findByCode(code)
+                .filter(r -> r.getState() != RoomState.CLOSED && (isIdle(r, now) || isTimerDue(r, now)))
                 .isPresent();
-        if (!maybeIdle) return;
-        rooms.findByCodeForUpdate(code).ifPresent(r -> expireIfIdle(r, now));
+        if (!maybeDue) return;
+        rooms.findByCodeForUpdate(code).ifPresent(r -> {
+            expireIfIdle(r, now);
+            // 연출 끝 → 종료처럼 한 번에 여러 기한이 지났을 수 있다
+            for (int i = 0; i < 4 && r.getState() != RoomState.CLOSED && isTimerDue(r, now); i++) {
+                games.onDue(r, now);
+            }
+        });
+    }
+
+    private static boolean isTimerDue(BattleRoom r, Instant now) {
+        return r.getPhaseDueAt() != null && !r.getPhaseDueAt().isAfter(now);
     }
 
     private void expireIfIdle(BattleRoom room, Instant now) {
@@ -63,9 +76,12 @@ public class RoomTimerService {
         return Duration.ofHours(props.room().idleHours());
     }
 
-    /** 스케줄러용: 유휴 만료 대상 코드. 종료는 코드마다 applyDue로 한다. */
+    /** 스케줄러용: 유휴 만료·타이머 기한 대상 코드. 처리는 코드마다 applyDue로 한다. */
     @Transactional(readOnly = true)
-    public java.util.List<String> idleCodes() {
-        return rooms.findIdleCodes(RoomState.CLOSED, Instant.now(clock).minus(idleLimit()));
+    public java.util.List<String> dueCodes() {
+        Instant now = Instant.now(clock);
+        java.util.LinkedHashSet<String> codes = new java.util.LinkedHashSet<>(rooms.findDueCodes(RoomState.CLOSED, now));
+        codes.addAll(rooms.findIdleCodes(RoomState.CLOSED, now.minus(idleLimit())));
+        return java.util.List.copyOf(codes);
     }
 }

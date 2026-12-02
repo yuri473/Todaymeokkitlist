@@ -19,7 +19,7 @@ public class RoomScheduler {
 
     @Scheduled(fixedDelay = 1000)
     public void tick() {
-        for (String code : timers.idleCodes()) {
+        for (String code : timers.dueCodes()) {
             try {
                 timers.applyDue(code);
             } catch (RuntimeException e) {

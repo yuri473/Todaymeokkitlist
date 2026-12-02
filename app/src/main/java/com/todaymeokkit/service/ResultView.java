@@ -13,7 +13,17 @@ public record ResultView(
         Decision decision,
         Suggest suggest,
         Veto veto,
-        Majority majority) {
+        Majority majority,
+        Game game) {
+
+    /** 3차 게임 요약: 종류, 실제 결정 방식, 응원 수, 5초 기록(닉네임별 오차·팀 평균), 사다리 출발/도착. */
+    public record Game(String type, String via, List<Counted> supports, String fiveOutcome,
+                       List<Team> teams, Integer ladderStart, Integer ladderSlots) {}
+
+    public record Team(String menuId, String name, String nameEn, Long avgErrorMs, int validCount,
+                       List<Player> players) {}
+
+    public record Player(String nickname, Integer errorMs) {}
 
     public record Decision(String menuId, String name, String nameEn, String method, String gameType) {}
 

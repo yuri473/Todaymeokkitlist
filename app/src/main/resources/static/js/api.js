@@ -19,7 +19,8 @@
     }
     const started = performance.now();
     const res = await fetch(url, { method, headers, body, credentials: 'same-origin', cache: 'no-store' });
-    const rtt = performance.now() - started;
+    const receivedAt = performance.now();
+    const rtt = receivedAt - started;
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
       const err = new Error((data && data.error && data.error.message) || 'request failed');
@@ -27,7 +28,7 @@
       err.code = data && data.error && data.error.code;
       throw err;
     }
-    return { data, rtt };
+    return { data, rtt, receivedAt };
   }
 
   let dict = {};
