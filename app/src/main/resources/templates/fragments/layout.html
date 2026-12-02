@@ -3,8 +3,10 @@
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
   <title th:text="${title}">오늘 뭐 빼?</title>
   <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script id="i18n" type="application/json" th:utext="${jsMessages ?: '{}'}"></script>
   <script th:src="@{/js/api.js}" defer></script>
 </head>
 <body>

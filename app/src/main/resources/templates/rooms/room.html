@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}">
+  <p class="state-badge" id="state-label"></p>
+  <h1 id="room-title"></h1>
+  <p class="row">
+    <span id="member-count" class="muted"></span>
+    <button type="button" class="btn small" id="copy-link"></button>
+  </p>
+
+  <div id="claim-banner" class="banner" hidden>
+    <p id="claim-lead"></p>
+    <button type="button" class="btn primary" id="claim-btn"></button>
+  </div>
+
+  <section aria-label="participants">
+    <ul id="members" class="list members"></ul>
+  </section>
+
+  <details id="settings" class="card" hidden>
+    <summary id="settings-summary"></summary>
+    <form id="settings-form" class="stack">
+      <label for="title-input" id="title-label"></label>
+      <input id="title-input" name="title" required minlength="2" maxlength="40">
+      <button type="submit" class="btn" id="settings-save"></button>
+    </form>
+  </details>
+
+  <section id="stage" class="card" aria-live="polite"></section>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <div class="bottom-bar" id="actions"></div>
+</main>
+<script th:src="@{/js/room.js}" defer></script>
+</body>
+</html>

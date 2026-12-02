@@ -5,15 +5,19 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container">
   <h1 th:text="#{app.title}">오늘 뭐 빼?</h1>
-  <a class="btn primary" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+  <a class="btn primary block" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
   <form class="join" method="get" th:action="@{/join}">
     <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
-    <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200">
+    <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off">
     <button type="submit" class="btn" th:text="#{home.join}">입장</button>
   </form>
-  <section id="active-rooms" aria-live="polite">
-    <h2 th:text="#{home.continue}">이어서 하기</h2>
+  <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
+  <section aria-labelledby="continue-title">
+    <h2 id="continue-title" th:text="#{home.continue}">이어서 하기</h2>
+    <ul id="active-rooms" class="list" aria-live="polite"></ul>
+    <p id="active-empty" class="muted" hidden th:text="#{home.continue.empty}">진행 중인 방이 없어요.</p>
   </section>
 </main>
+<script th:src="@{/js/home.js}" defer></script>
 </body>
 </html>

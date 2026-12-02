@@ -1,0 +1,28 @@
+package com.todaymeokkit.repository;
+
+import com.todaymeokkit.domain.Participant;
+import com.todaymeokkit.domain.RoomState;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ParticipantRepository extends JpaRepository<Participant, Long> {
+    Optional<Participant> findByRoomIdAndGuestId(Long roomId, Long guestId);
+
+    Optional<Participant> findByRoomIdAndUserId(Long roomId, Long userId);
+
+    /** 활성 자리(merged_into IS NULL)를 입장 순서대로. */
+    @Query("select p from Participant p where p.roomId = :roomId and p.mergedInto is null order by p.joinedAt, p.id")
+    List<Participant> findActiveByRoomId(@Param("roomId") Long roomId);
+
+    @Query("""
+            select p from Participant p, BattleRoom r
+            where r.id = p.roomId and p.mergedInto is null and r.state <> :closed
+              and ((:userId is not null and p.userId = :userId) or (:userId is null and p.guestId = :guestId))
+            order by r.lastActivityAt desc
+            """)
+    List<Participant> findOpenSeats(@Param("userId") Long userId, @Param("guestId") Long guestId,
+                                    @Param("closed") RoomState closed);
+}

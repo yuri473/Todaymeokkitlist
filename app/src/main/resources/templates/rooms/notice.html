@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <p class="notice" role="status" th:text="#{${noticeKey}}">안내</p>
+  <a class="btn" th:href="@{/}" th:text="#{common.home}">홈으로</a>
+  <a class="btn primary" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+</main>
+</body>
+</html>

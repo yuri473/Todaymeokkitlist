@@ -66,11 +66,32 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 ./gradlew :data-builder:installDist
 ```
 
+### MySQL 통합 테스트 (T02–T04 등)
+
+통합 테스트는 **실제 MySQL의 별도 테스트 DB**에서 돈다. 개발용 `menu_battle`과 섞이지 않게 `menu_battle_test`를 따로 만든다.
+테스트는 매번 방 관련 데이터를 지우므로 **개발 DB 주소를 넣으면 안 된다.**
+
+```sql
+CREATE DATABASE menu_battle_test CHARACTER SET utf8mb4;
+GRANT ALL PRIVILEGES ON menu_battle_test.* TO 'menu_app'@'localhost';
+```
+
+`TEST_DB_URL` 환경변수가 없으면 통합 테스트는 건너뛰고(skipped) 단위 테스트만 실행된다.
+
+```bash
+export TEST_DB_URL='jdbc:mysql://localhost:3306/menu_battle_test'
+export TEST_DB_USERNAME='menu_app'
+export TEST_DB_PASSWORD='비밀번호'
+./gradlew test
+```
+
+Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… → JUnit → app → Environment`에 위 세 값을 추가.
+
 ## 진행 상황 (명세 §14 순서)
 
 - [x] 0. 프로젝트 골격: Gradle 멀티모듈, 계층 패키지, Flyway 스키마, Security/CSRF, 오류 형식, i18n, Builder CLI 뼈대
-- [ ] 1. 환경·DB: ~~빈 MySQL 부팅 확인~~(완료), Entity 매핑
-- [ ] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기 (T02–T04)
+- [x] 1. 환경·DB: 빈 MySQL 부팅, Entity 매핑(ddl-auto=validate 통과)
+- [x] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기, 1차 시작 (T02–T04 통합 테스트)
 - [ ] 3. 투표·계정: 1·2차, 다수결, 결과, 가입·로그인·가져오기 (T01, T05–T09)
 - [ ] 4. 게임: 4종 + 독립 모드 (T10–T12, T15)
 - [ ] 5. 평가 기능: CSV, 모임 목록·추천, 영어, Builder (T13–T16)
