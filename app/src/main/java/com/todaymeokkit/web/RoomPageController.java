@@ -38,7 +38,7 @@ public class RoomPageController {
     }
 
     @PostMapping("/rooms")
-    public String create(@RequestParam(defaultValue = "") String nickname, Locale locale, Model model,
+    public String create(@RequestParam(name = "nickname", defaultValue = "") String nickname, Locale locale, Model model,
                          HttpServletRequest req, HttpServletResponse res) {
         try {
             RoomView view = rooms.create(actors.currentOrIssue(req, res), nickname,
@@ -54,12 +54,12 @@ public class RoomPageController {
 
     /** 홈의 '초대 링크 또는 코드 입력'. 링크 전체나 코드만 붙여 넣어도 된다. */
     @GetMapping("/join")
-    public String joinByInput(@RequestParam(defaultValue = "") String code) {
+    public String joinByInput(@RequestParam(name = "code", defaultValue = "") String code) {
         return RoomCode.parse(code).map(c -> "redirect:/join/" + c).orElse("redirect:/?joinError=1");
     }
 
     @GetMapping("/join/{code}")
-    public String joinForm(@PathVariable String code, Model model, HttpServletRequest req,
+    public String joinForm(@PathVariable("code") String code, Model model, HttpServletRequest req,
                            HttpServletResponse res) {
         Optional<String> canonical = RoomCode.parse(code);
         if (canonical.isEmpty()) return notice(model, res, HttpStatus.NOT_FOUND, "notice.notFound");
@@ -80,7 +80,7 @@ public class RoomPageController {
     }
 
     @PostMapping("/join/{code}")
-    public String join(@PathVariable String code, @RequestParam(defaultValue = "") String nickname, Model model,
+    public String join(@PathVariable("code") String code, @RequestParam(name = "nickname", defaultValue = "") String nickname, Model model,
                        HttpServletRequest req, HttpServletResponse res) {
         try {
             rooms.join(actors.currentOrIssue(req, res), code, nickname);
@@ -102,7 +102,7 @@ public class RoomPageController {
     }
 
     @GetMapping("/rooms/{code}")
-    public String room(@PathVariable String code, Model model, HttpServletRequest req) {
+    public String room(@PathVariable("code") String code, Model model, HttpServletRequest req) {
         if (!rooms.isParticipant(actors.current(req), code)) return "redirect:/join/" + code;
         model.addAttribute("code", code);
         model.addAttribute("minMembers", props.room().minMembers());

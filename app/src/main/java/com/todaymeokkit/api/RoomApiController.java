@@ -45,7 +45,7 @@ public class RoomApiController {
     }
 
     @PostMapping("/{code}/participants")
-    public ResponseEntity<RoomView> join(@PathVariable String code, @Valid @RequestBody NicknameRequest body,
+    public ResponseEntity<RoomView> join(@PathVariable("code") String code, @Valid @RequestBody NicknameRequest body,
                                          HttpServletRequest req, HttpServletResponse res) {
         RoomService.JoinResult result = rooms.join(actors.currentOrIssue(req, res), code, body.nickname());
         return result.created()
@@ -54,29 +54,29 @@ public class RoomApiController {
     }
 
     @GetMapping("/{code}")
-    public RoomView get(@PathVariable String code, HttpServletRequest req) {
+    public RoomView get(@PathVariable("code") String code, HttpServletRequest req) {
         return rooms.get(actors.current(req), code);
     }
 
     @PostMapping("/{code}/heartbeat")
-    public ResponseEntity<Void> heartbeat(@PathVariable String code, HttpServletRequest req) {
+    public ResponseEntity<Void> heartbeat(@PathVariable("code") String code, HttpServletRequest req) {
         rooms.heartbeat(actors.current(req), code);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{code}/host-claims")
-    public RoomView claimHost(@PathVariable String code, HttpServletRequest req) {
+    public RoomView claimHost(@PathVariable("code") String code, HttpServletRequest req) {
         return rooms.claimHost(actors.current(req), code);
     }
 
     @PutMapping("/{code}/settings")
-    public RoomView settings(@PathVariable String code, @Valid @RequestBody SettingsRequest body,
+    public RoomView settings(@PathVariable("code") String code, @Valid @RequestBody SettingsRequest body,
                              HttpServletRequest req) {
         return rooms.updateSettings(actors.current(req), code, body.title(), body.stateVersion());
     }
 
     @PostMapping("/{code}/start")
-    public RoomView start(@PathVariable String code, @RequestBody(required = false) VersionRequest body,
+    public RoomView start(@PathVariable("code") String code, @RequestBody(required = false) VersionRequest body,
                           HttpServletRequest req) {
         return rooms.start(actors.current(req), code, body == null ? null : body.stateVersion());
     }
