@@ -32,6 +32,12 @@ public class ApiExceptionHandler {
                 .body(ApiError.of("INVALID_INPUT", "입력값을 확인해 주세요.", fields, requestId()));
     }
 
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleUnreadable(Exception e) {
+        return ResponseEntity.badRequest()
+                .body(ApiError.of("INVALID_INPUT", "요청 형식이 올바르지 않아요.", Map.of(), requestId()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnknown(Exception e) {
         log.error("unhandled error requestId={}", requestId(), e);

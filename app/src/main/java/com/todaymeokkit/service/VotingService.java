@@ -1,0 +1,506 @@
+package com.todaymeokkit.service;
+
+import com.todaymeokkit.api.ApiException;
+import com.todaymeokkit.config.AppProperties;
+import com.todaymeokkit.domain.*;
+import com.todaymeokkit.repository.*;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.*;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 1차 제안 · 2차 제외 · 3차 방법 선택 · 다수결 (명세 §4).
+ * 단계별로 한 번 확정, 전원 확정 시 자동 진행, 방장은 한 표 이상이면 조기 마감.
+ * 같은 방의 모든 변경은 방 행 잠금으로 직렬화되어 마지막 표가 동시에 들어와도 전이는 한 번만 일어난다.
+ */
+@Service
+public class VotingService {
+    public static final int MAX_SUGGESTIONS = 3;
+    private static final int CATALOG_PAGE = 20;
+
+    private final RoomAccess access;
+    private final RoomViewAssembler views;
+    private final ParticipantRepository participants;
+    private final RoomPhaseRepository phases;
+    private final BallotRepository ballots;
+    private final RoomMenuRepository roomMenus;
+    private final MenuRepository menus;
+    private final RoomGameRepository games;
+    private final RoomDecisionRepository decisions;
+    private final GuestService guestService;
+    private final Payloads payloads;
+    private final Clock clock;
+    private final AppProperties props;
+
+    public VotingService(RoomAccess access, RoomViewAssembler views, ParticipantRepository participants,
+                         RoomPhaseRepository phases, BallotRepository ballots, RoomMenuRepository roomMenus,
+                         MenuRepository menus, RoomGameRepository games, RoomDecisionRepository decisions,
+                         GuestService guestService, Payloads payloads, Clock clock, AppProperties props) {
+        this.access = access;
+        this.views = views;
+        this.participants = participants;
+        this.phases = phases;
+        this.ballots = ballots;
+        this.roomMenus = roomMenus;
+        this.menus = menus;
+        this.games = games;
+        this.decisions = decisions;
+        this.guestService = guestService;
+        this.payloads = payloads;
+        this.clock = clock;
+        this.props = props;
+    }
+
+    public record SubmitResult(RoomView room, boolean created) {}
+
+    // ================================================================ 표 확정
+
+    /**
+     * 현재 단계에 표를 확정한다.
+     * 같은 내용 재시도는 기존 표로 200, 다른 내용은 409 BALLOT_LOCKED.
+     * phaseId가 현재 열린 단계가 아니면(늦은 요청) 409 PHASE_CLOSED.
+     */
+    @Transactional
+    public SubmitResult submit(Actor actor, String code, String phaseIdText, BallotInput input) {
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireSeat(room, actor);
+        RoomPhase phase = requireOpenPhase(room, phaseIdText);
+        Instant now = now();
+
+        String payload = switch (phase.getKind()) {
+            case SUGGEST -> payloads.write(normalizeSuggest(room, input));
+            case VETO -> payloads.write(normalizeVeto(phase, input));
+            case MAJORITY -> payloads.write(normalizeMajority(phase, input));
+        };
+
+        Optional<Ballot> existing = myEffectiveBallot(room, phase, me);
+        if (existing.isPresent()) {
+            if (sameBallot(phase.getKind(), existing.get().getPayload(), payload)) {
+                return new SubmitResult(views.build(room, me, now), false);
+            }
+            throw new ApiException(HttpStatus.CONFLICT, "BALLOT_LOCKED", "이미 투표를 확정했어요.");
+        }
+
+        ballots.saveAndFlush(new Ballot(room.getId(), phase.getId(), me, payload, now));
+        room.touchActivity(now);
+        room.changeVersion();
+        guestService.touch(actor.guestId());
+        if (allSubmitted(room, phase)) {
+            closePhase(room, phase, now);
+        }
+        return new SubmitResult(views.build(room, me, now), true);
+    }
+
+    /** 방장 조기 마감. 한 표 이상 있어야 한다. */
+    @Transactional
+    public RoomView closeEarly(Actor actor, String code, String phaseIdText, boolean confirm) {
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
+        RoomPhase phase = requireOpenPhase(room, phaseIdText);
+        if (!confirm) throw RoomAccess.invalid("confirm", "마감을 확인해 주세요.");
+        if (effectiveBallots(room, phase).isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_BALLOTS", "한 표 이상 들어와야 마감할 수 있어요.");
+        }
+        Instant now = now();
+        closePhase(room, phase, now);
+        room.touchActivity(now);
+        guestService.touch(actor.guestId());
+        return views.build(room, me, now);
+    }
+
+    /**
+     * 계정 가져오기 등으로 인원이 바뀐 뒤, 전원 확정 상태면 즉시 마감한다.
+     * 호출자는 이미 방을 잠근 상태여야 한다.
+     */
+    public void closeIfComplete(BattleRoom room, Instant now) {
+        phases.findFirstByRoomIdAndClosedAtIsNullOrderByIdDesc(room.getId())
+                .filter(ph -> allSubmitted(room, ph))
+                .ifPresent(ph -> closePhase(room, ph, now));
+    }
+
+    // ================================================================ 방장 진행
+
+    /** 빈 제안: 이전 표를 지우지 않고 제안 차수 +1로 다시 연다. */
+    @Transactional
+    public RoomView retrySuggestions(Actor actor, String code) {
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
+        RoomAccess.requireState(room, RoomState.NO_SUGGESTIONS);
+        Instant now = now();
+        int attempt = phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.SUGGEST)
+                .map(RoomPhase::getAttempt).orElse(0) + 1;
+        List<Long> candidates = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream().map(RoomMenu::getId).toList();
+        phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.SUGGEST, attempt, payloads.write(candidates), now));
+        room.changeState(RoomState.SUGGEST);
+        room.touchActivity(now);
+        guestService.touch(actor.guestId());
+        return views.build(room, me, now);
+    }
+
+    /** 빈 제안: 결정 없이 종료. */
+    @Transactional
+    public RoomView endWithoutDecision(Actor actor, String code) {
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
+        RoomAccess.requireState(room, RoomState.NO_SUGGESTIONS);
+        Instant now = now();
+        room.close(CloseReason.NO_SUGGESTIONS, now);
+        room.touchActivity(now);
+        guestService.touch(actor.guestId());
+        return views.build(room, me, now);
+    }
+
+    /** 3차 방법 선택: MAJORITY 또는 GAME. */
+    @Transactional
+    public RoomView chooseMethod(Actor actor, String code, String method) {
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
+        RoomAccess.requireState(room, RoomState.CHOOSE);
+        List<Long> survivors = lastOutcome(room, PhaseKind.VETO).next();
+        Instant now = now();
+        if ("MAJORITY".equals(method)) {
+            phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.MAJORITY, 1, payloads.write(survivors), now));
+            room.changeState(RoomState.MAJORITY);
+        } else if ("GAME".equals(method)) {
+            openSupport(room, survivors, now);
+        } else {
+            throw RoomAccess.invalid("method", "MAJORITY 또는 GAME 중 하나를 골라 주세요.");
+        }
+        room.touchActivity(now);
+        guestService.touch(actor.guestId());
+        return views.build(room, me, now);
+    }
+
+    // ================================================================ 조회
+
+    /** 1차 메뉴 검색: 방 후보 + 카탈로그(별칭 포함). 20건 페이지. */
+    @Transactional(readOnly = true)
+    public CatalogView catalog(Actor actor, String code, String q, int page) {
+        BattleRoom room = access.find(code);
+        access.requireSeat(room, actor);
+        int p = Math.max(0, page);
+        List<RoomMenu> inRoom = roomMenus.findByRoomIdOrderByPosition(room.getId());
+        String key = q == null ? "" : MenuKeys.normalize(q);
+        List<CatalogView.Item> items = new ArrayList<>();
+        Set<String> roomKeys = new HashSet<>();
+        for (RoomMenu m : inRoom) {
+            roomKeys.add(m.getNameKey());
+            if (key.isEmpty() || matches(m, key)) {
+                items.add(new CatalogView.Item(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name(), true));
+            }
+        }
+        if (!key.isEmpty()) {
+            // 별칭이 정확히 일치하면 그 정식 메뉴를 우선
+            menus.findByAliasKey(key).ifPresent(menu -> addCatalog(items, inRoom, roomKeys, menu));
+            for (Menu menu : menus.search(escapeLike(key), PageRequest.of(0, 50))) {
+                addCatalog(items, inRoom, roomKeys, menu);
+            }
+        }
+        boolean exact = !key.isEmpty() && (roomKeys.contains(key)
+                || menus.findByAliasKey(key).isPresent() || menus.findByCanonicalKey(key).isPresent()
+                || inRoom.stream().anyMatch(m -> m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).equals(key)));
+        int from = Math.min(p * CATALOG_PAGE, items.size());
+        int to = Math.min(from + CATALOG_PAGE, items.size());
+        return new CatalogView(items.subList(from, to), p, to < items.size(), exact);
+    }
+
+    /** 결과·결정 과정. 당시 참여자 전용. */
+    @Transactional(readOnly = true)
+    public ResultView result(Actor actor, String code) {
+        BattleRoom room = access.find(code);
+        access.requireSeat(room, actor);
+        Map<Long, RoomMenu> byId = new HashMap<>();
+        roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> byId.put(m.getId(), m));
+
+        ResultView.Suggest suggest = closedPhase(room, PhaseKind.SUGGEST).map(ph -> {
+            Payloads.Outcome o = payloads.read(ph.getOutcome(), Payloads.Outcome.class);
+            return new ResultView.Suggest(o.submitted(), o.members(), o.next().stream()
+                    .map(id -> counted(byId.get(id), o.counts().getOrDefault(id, 0))).toList());
+        }).orElse(null);
+
+        ResultView.Veto veto = closedPhase(room, PhaseKind.VETO).map(ph -> {
+            Payloads.Outcome o = payloads.read(ph.getOutcome(), Payloads.Outcome.class);
+            List<Long> candidates = payloads.readIds(ph.getCandidates());
+            Set<Long> survivors = new HashSet<>(o.next());
+            List<ResultView.MenuRef> alive = new ArrayList<>();
+            List<ResultView.Excluded> excluded = new ArrayList<>();
+            for (Long id : candidates) {
+                RoomMenu m = byId.get(id);
+                if (survivors.contains(id)) {
+                    alive.add(new ResultView.MenuRef(id.toString(), m.getName(), m.getNameEn()));
+                } else {
+                    Map<String, List<String>> r = o.reasons().getOrDefault(id, Map.of());
+                    Map<String, ResultView.ReasonGroup> groups = new LinkedHashMap<>();
+                    for (VetoReason reason : VetoReason.values()) {
+                        List<String> names = r.getOrDefault(reason.name(), List.of());
+                        groups.put(reason.name(), new ResultView.ReasonGroup(names.size(), names));
+                    }
+                    excluded.add(new ResultView.Excluded(id.toString(), m.getName(), m.getNameEn(), groups));
+                }
+            }
+            return new ResultView.Veto(o.submitted(), o.members(), alive, excluded);
+        }).orElse(null);
+
+        ResultView.Majority majority = closedPhase(room, PhaseKind.MAJORITY).map(ph -> {
+            Payloads.Outcome o = payloads.read(ph.getOutcome(), Payloads.Outcome.class);
+            List<ResultView.Counted> counts = payloads.readIds(ph.getCandidates()).stream()
+                    .map(id -> counted(byId.get(id), o.counts().getOrDefault(id, 0))).toList();
+            return new ResultView.Majority(o.submitted(), o.members(), counts,
+                    o.next().stream().map(String::valueOf).toList());
+        }).orElse(null);
+
+        ResultView.Decision decision = decisions.findById(room.getId()).map(d -> {
+            RoomMenu m = byId.get(d.getRoomMenuId());
+            String gameType = games.findById(room.getId()).map(RoomGame::getGameType).orElse(null);
+            return new ResultView.Decision(m.getId().toString(), m.getName(), m.getNameEn(), d.getMethod(), gameType);
+        }).orElse(null);
+
+        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority);
+    }
+
+    // ================================================================ 단계 마감과 전이
+
+    private void closePhase(BattleRoom room, RoomPhase phase, Instant now) {
+        Map<Long, Ballot> effective = effectiveBallots(room, phase);
+        int members = participants.findActiveByRoomId(room.getId()).size();
+        List<Long> candidates = payloads.readIds(phase.getCandidates());
+
+        switch (phase.getKind()) {
+            case SUGGEST -> {
+                Map<Long, Integer> counts = new HashMap<>();
+                for (Ballot b : effective.values()) {
+                    for (Long id : payloads.read(b.getPayload(), Payloads.Suggest.class).menuIds()) {
+                        counts.merge(id, 1, Integer::sum);
+                    }
+                }
+                // 합집합을 방 메뉴 순서(position)대로. 직접 추가한 메뉴도 포함된다.
+                List<Long> union = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream()
+                        .map(RoomMenu::getId).filter(counts::containsKey).toList();
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, counts, Map.of(), union)), now);
+                if (union.isEmpty()) {
+                    room.changeState(RoomState.NO_SUGGESTIONS);
+                } else {
+                    phases.save(new RoomPhase(room.getId(), PhaseKind.VETO, 1, payloads.write(union), now));
+                    room.changeState(RoomState.VETO);
+                }
+            }
+            case VETO -> {
+                Map<Long, Map<String, List<String>>> reasons = new HashMap<>();
+                for (Ballot b : effective.values()) {
+                    for (Payloads.VetoEntry v : payloads.read(b.getPayload(), Payloads.Veto.class).vetoes()) {
+                        reasons.computeIfAbsent(v.menuId(), k -> new LinkedHashMap<>())
+                                .computeIfAbsent(v.reason(), k -> new ArrayList<>())
+                                .add(b.getNicknameSnapshot());
+                    }
+                }
+                // 한 사람이라도 뺀 메뉴는 탈락
+                List<Long> survivors = candidates.stream().filter(id -> !reasons.containsKey(id)).toList();
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), reasons, survivors)), now);
+                if (survivors.isEmpty()) {
+                    room.close(CloseReason.ALL_VETOED, now);
+                } else if (survivors.size() == 1) {
+                    decide(room, survivors.get(0), DecisionMethod.VETO_SINGLE, now);
+                } else {
+                    room.changeState(RoomState.CHOOSE);
+                }
+            }
+            case MAJORITY -> {
+                Map<Long, Integer> counts = new HashMap<>();
+                for (Ballot b : effective.values()) {
+                    counts.merge(payloads.read(b.getPayload(), Payloads.Majority.class).menuId(), 1, Integer::sum);
+                }
+                int top = counts.values().stream().max(Integer::compare).orElse(0);
+                List<Long> winners = candidates.stream().filter(id -> counts.getOrDefault(id, 0) == top && top > 0).toList();
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, counts, Map.of(), winners)), now);
+                if (winners.size() == 1) {
+                    decide(room, winners.get(0), DecisionMethod.MAJORITY, now);
+                } else {
+                    openSupport(room, winners, now); // 공동 1위만 게임으로
+                }
+            }
+        }
+        phases.flush();
+    }
+
+    private void decide(BattleRoom room, Long roomMenuId, DecisionMethod method, Instant now) {
+        decisions.save(new RoomDecision(room.getId(), roomMenuId, method.name(), now));
+        room.close(CloseReason.DECIDED, now);
+    }
+
+    /** 3차 게임 응원 단계를 연다. 응원·배정·진행은 4단계에서 구현한다. */
+    private void openSupport(BattleRoom room, List<Long> candidates, Instant now) {
+        Instant deadline = now.plusSeconds(20);
+        games.save(new RoomGame(room.getId(), payloads.write(candidates), deadline));
+        room.setPhaseDueAt(deadline);
+        room.changeState(RoomState.SUPPORT);
+    }
+
+    // ================================================================ 입력 정규화
+
+    private Payloads.Suggest normalizeSuggest(BattleRoom room, BallotInput input) {
+        List<BallotInput.MenuChoice> choices = input.menus() == null ? List.of() : input.menus();
+        if (choices.size() > MAX_SUGGESTIONS) {
+            throw RoomAccess.invalid("menus", "메뉴는 최대 " + MAX_SUGGESTIONS + "개까지 고를 수 있어요.");
+        }
+        Map<Long, RoomMenu> roomById = new HashMap<>();
+        roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> roomById.put(m.getId(), m));
+        TreeSet<Long> ids = new TreeSet<>();
+        for (BallotInput.MenuChoice c : choices) {
+            if (c == null) throw RoomAccess.invalid("menus", "메뉴를 다시 골라 주세요.");
+            Long id;
+            if (c.menuId() != null) {
+                id = parseId(c.menuId(), "menus");
+                if (!roomById.containsKey(id)) throw RoomAccess.invalid("menus", "이 방의 메뉴가 아니에요.");
+            } else {
+                id = resolveCustom(room, c.customName(), c.category()).getId();
+            }
+            if (!ids.add(id)) throw RoomAccess.invalid("menus", "같은 메뉴를 두 번 고를 수 없어요.");
+        }
+        return new Payloads.Suggest(List.copyOf(ids));
+    }
+
+    /**
+     * 직접 입력한 이름을 방 메뉴로 바꾼다. 별칭·카탈로그 일치가 먼저, 없으면 새 메뉴로 추가.
+     * 방 잠금 안에서 표 저장과 같은 트랜잭션으로 원자적으로 저장된다.
+     */
+    private RoomMenu resolveCustom(BattleRoom room, String rawName, String rawCategory) {
+        String name = TextRules.clean(rawName, 1, 60);
+        if (name == null) throw RoomAccess.invalid("customName", "메뉴 이름은 1–60자로 입력해 주세요.");
+        String key = MenuKeys.normalize(name);
+        Optional<Menu> catalog = menus.findByAliasKey(key).or(() -> menus.findByCanonicalKey(key));
+        String nameKey = catalog.map(Menu::getCanonicalKey).orElse(key);
+
+        Optional<RoomMenu> existing = roomMenus.findByRoomIdAndNameKey(room.getId(), nameKey);
+        if (existing.isPresent()) return existing.get();
+
+        int position = roomMenus.maxPosition(room.getId()) + 1;
+        if (catalog.isPresent()) {
+            return roomMenus.saveAndFlush(RoomMenu.fromCatalog(room.getId(), catalog.get(), MenuOrigin.CATALOG, position));
+        }
+        MenuCategory category;
+        try {
+            category = MenuCategory.valueOf(rawCategory == null ? "" : rawCategory);
+        } catch (IllegalArgumentException e) {
+            throw RoomAccess.invalid("category", "분류를 골라 주세요.");
+        }
+        return roomMenus.saveAndFlush(RoomMenu.custom(room.getId(), key, name, category, position));
+    }
+
+    private Payloads.Veto normalizeVeto(RoomPhase phase, BallotInput input) {
+        List<BallotInput.VetoChoice> choices = input.vetoes() == null ? List.of() : input.vetoes();
+        Set<Long> candidates = new HashSet<>(payloads.readIds(phase.getCandidates()));
+        TreeMap<Long, String> byMenu = new TreeMap<>();
+        for (BallotInput.VetoChoice c : choices) {
+            if (c == null) throw RoomAccess.invalid("vetoes", "뺄 메뉴를 다시 골라 주세요.");
+            Long id = parseId(c.menuId(), "vetoes");
+            if (!candidates.contains(id)) throw RoomAccess.invalid("vetoes", "2차 후보가 아닌 메뉴예요.");
+            VetoReason reason;
+            try {
+                reason = VetoReason.valueOf(c.reason() == null ? "" : c.reason());
+            } catch (IllegalArgumentException e) {
+                throw RoomAccess.invalid("vetoes", "빼는 이유를 골라 주세요.");
+            }
+            if (byMenu.put(id, reason.name()) != null) {
+                throw RoomAccess.invalid("vetoes", "메뉴마다 이유는 하나만 고를 수 있어요.");
+            }
+        }
+        return new Payloads.Veto(byMenu.entrySet().stream()
+                .map(e -> new Payloads.VetoEntry(e.getKey(), e.getValue())).toList());
+    }
+
+    private Payloads.Majority normalizeMajority(RoomPhase phase, BallotInput input) {
+        Long id = parseId(input.menuId(), "menuId");
+        if (!payloads.readIds(phase.getCandidates()).contains(id)) {
+            throw RoomAccess.invalid("menuId", "후보 중에서 골라 주세요.");
+        }
+        return new Payloads.Majority(id);
+    }
+
+    // ================================================================ 내부 도우미
+
+    private RoomPhase requireOpenPhase(BattleRoom room, String phaseIdText) {
+        Long phaseId = parseId(phaseIdText, "phaseId");
+        RoomPhase open = phases.findFirstByRoomIdAndClosedAtIsNullOrderByIdDesc(room.getId()).orElse(null);
+        if (open == null || !open.getId().equals(phaseId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "PHASE_CLOSED", "이미 마감된 단계예요. 새로고침해 주세요.");
+        }
+        return open;
+    }
+
+    private Map<Long, Ballot> effectiveBallots(BattleRoom room, RoomPhase phase) {
+        List<Participant> all = participants.findByRoomIdOrderById(room.getId());
+        Set<Long> active = all.stream().filter(Participant::isActive).map(Participant::getId).collect(Collectors.toSet());
+        return Tally.effective(ballots.findByPhaseIdOrderBySubmittedAtAscIdAsc(phase.getId()), all, active);
+    }
+
+    private Optional<Ballot> myEffectiveBallot(BattleRoom room, RoomPhase phase, Participant me) {
+        return Optional.ofNullable(effectiveBallots(room, phase).get(me.getId()));
+    }
+
+    private boolean allSubmitted(BattleRoom room, RoomPhase phase) {
+        int members = participants.findActiveByRoomId(room.getId()).size();
+        return members > 0 && effectiveBallots(room, phase).size() >= members;
+    }
+
+    private boolean sameBallot(PhaseKind kind, String a, String b) {
+        return switch (kind) {
+            case SUGGEST -> payloads.read(a, Payloads.Suggest.class).equals(payloads.read(b, Payloads.Suggest.class));
+            case VETO -> payloads.read(a, Payloads.Veto.class).equals(payloads.read(b, Payloads.Veto.class));
+            case MAJORITY -> payloads.read(a, Payloads.Majority.class).equals(payloads.read(b, Payloads.Majority.class));
+        };
+    }
+
+    private Optional<RoomPhase> closedPhase(BattleRoom room, PhaseKind kind) {
+        return phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), kind)
+                .filter(ph -> ph.getOutcome() != null && !ph.getOutcome().contains("\"aborted\""));
+    }
+
+    private Payloads.Outcome lastOutcome(BattleRoom room, PhaseKind kind) {
+        return closedPhase(room, kind).map(ph -> payloads.read(ph.getOutcome(), Payloads.Outcome.class))
+                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "STATE_CHANGED", "방 상태가 바뀌었어요."));
+    }
+
+    private static boolean matches(RoomMenu m, String key) {
+        return m.getNameKey().contains(key)
+                || MenuKeys.normalize(m.getName()).contains(key)
+                || (m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).contains(key));
+    }
+
+    private static void addCatalog(List<CatalogView.Item> items, List<RoomMenu> inRoom, Set<String> roomKeys, Menu menu) {
+        if (roomKeys.contains(menu.getCanonicalKey())) {
+            // 이미 방에 있는 메뉴: 별칭으로 찾았어도 방 메뉴로 보여 준다
+            inRoom.stream().filter(m -> m.getNameKey().equals(menu.getCanonicalKey())).findFirst()
+                    .filter(m -> items.stream().noneMatch(i -> m.getId().toString().equals(i.roomMenuId())))
+                    .ifPresent(m -> items.add(0, new CatalogView.Item(m.getId().toString(), m.getName(),
+                            m.getNameEn(), m.getCategory().name(), true)));
+            return;
+        }
+        if (items.stream().anyMatch(i -> !i.inRoom() && i.name().equals(menu.getName()))) return;
+        items.add(new CatalogView.Item(null, menu.getName(), menu.getNameEn(), menu.getCategory().name(), false));
+    }
+
+    private static ResultView.Counted counted(RoomMenu m, int count) {
+        return new ResultView.Counted(m.getId().toString(), m.getName(), m.getNameEn(), count);
+    }
+
+    private static String escapeLike(String s) {
+        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    private static Long parseId(String text, String field) {
+        try {
+            return Long.valueOf(text);
+        } catch (RuntimeException e) {
+            throw RoomAccess.invalid(field, "잘못된 ID예요.");
+        }
+    }
+
+    private Instant now() {
+        return Instant.now(clock);
+    }
+}

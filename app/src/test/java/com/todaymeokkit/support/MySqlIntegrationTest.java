@@ -1,0 +1,149 @@
+package com.todaymeokkit.support;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.todaymeokkit.service.GuestService;
+import jakarta.servlet.http.Cookie;
+import java.time.Instant;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * 실제 MySQL(격리된 테스트 DB)에서 도는 통합 테스트 기반 (명세 §12).
+ * TEST_DB_URL, TEST_DB_USERNAME, TEST_DB_PASSWORD 환경변수가 있을 때만 실행된다.
+ * 예) TEST_DB_URL=jdbc:mysql://localhost:3306/menu_battle_test
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@RequiresMySql
+@Import(MySqlIntegrationTest.ClockConfig.class)
+public abstract class MySqlIntegrationTest {
+    public static final Instant T0 = Instant.parse("2026-12-01T03:00:00Z");
+
+    @TestConfiguration
+    static class ClockConfig {
+        @Bean
+        @Primary
+        MutableClock testClock() { return new MutableClock(T0); }
+    }
+
+    @DynamicPropertySource
+    static void datasource(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> System.getenv("TEST_DB_URL"));
+        registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("TEST_DB_USERNAME", "menu_app"));
+        registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("TEST_DB_PASSWORD", ""));
+        registry.add("app.scheduler.enabled", () -> "false"); // 시계를 테스트가 직접 움직인다
+    }
+
+    @Autowired protected MockMvc mvc;
+    @Autowired protected JdbcTemplate jdbc;
+    @Autowired protected MutableClock clock;
+    @Autowired protected ObjectMapper mapper;
+
+    /** 방 관련 데이터만 지운다. 카탈로그(menu, menu_alias)는 마이그레이션 시드를 유지한다. */
+    @BeforeEach
+    protected void cleanDatabase() {
+        clock.set(T0);
+        jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
+        jdbc.update("UPDATE participant SET merged_into = NULL");
+        for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",
+                "room_menu", "participant", "battle_room", "guest_identity", "app_user"}) {
+            jdbc.update("DELETE FROM " + table);
+        }
+    }
+
+    // ------------------------------------------------------------ HTTP helpers
+
+    protected JsonNode json(MvcResult r) throws Exception {
+        return mapper.readTree(r.getResponse().getContentAsString());
+    }
+
+    protected JsonNode json(ResultActions a) throws Exception {
+        return json(a.andReturn());
+    }
+
+    protected void captureCookie(Browser b, MvcResult r) {
+        for (String h : r.getResponse().getHeaders("Set-Cookie")) {
+            if (h.startsWith(GuestService.COOKIE + "=")) {
+                String value = h.substring(GuestService.COOKIE.length() + 1, h.indexOf(';'));
+                b.guest = value.isEmpty() ? null : new Cookie(GuestService.COOKIE, value);
+            }
+        }
+    }
+
+    protected ResultActions post(Browser b, String url, String body) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post(url).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body == null ? "" : body);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        return mvc.perform(req);
+    }
+
+    protected ResultActions getAs(Browser b, String url) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.get(url);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        return mvc.perform(req);
+    }
+
+    protected String createRoom(Browser host, String nickname) throws Exception {
+        MvcResult r = post(host, "/api/rooms", "{\"nickname\":\"" + nickname + "\"}")
+                .andExpect(status().isCreated()).andReturn();
+        captureCookie(host, r);
+        return json(r).get("code").asText();
+    }
+
+    protected ResultActions join(Browser b, String code, String nickname) throws Exception {
+        ResultActions a = post(b, "/api/rooms/" + code + "/participants", "{\"nickname\":\"" + nickname + "\"}");
+        captureCookie(b, a.andReturn());
+        return a;
+    }
+
+    /** 가입 후 이 브라우저에서 로그인. 로그인 세션을 browser.session에 담는다. */
+    protected MvcResult signupAndLogin(Browser b, String username, String displayName) throws Exception {
+        mvc.perform(MockMvcRequestBuilders.post("/signup").with(csrf())
+                        .param("username", username).param("displayName", displayName)
+                        .param("password", "password-123").param("passwordConfirm", "password-123"))
+                .andExpect(status().is3xxRedirection());
+        return login(b, username, "password-123");
+    }
+
+    protected MvcResult login(Browser b, String username, String password) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post("/login").with(csrf())
+                .param("username", username).param("password", password);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        MvcResult r = mvc.perform(req).andReturn();
+        captureCookie(b, r);
+        b.session = (org.springframework.mock.web.MockHttpSession) r.getRequest().getSession(false);
+        return r;
+    }
+
+    /** 브라우저 한 개(게스트 쿠키 하나)를 흉내 낸다. */
+    public static final class Browser {
+        public Cookie guest;
+        public org.springframework.mock.web.MockHttpSession session;
+
+        public Cookie[] cookies() {
+            return guest == null ? new Cookie[0] : new Cookie[]{guest};
+        }
+    }
+}

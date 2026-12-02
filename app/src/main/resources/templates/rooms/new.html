@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{room.new.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="#{room.new.title}">새 방 만들기</h1>
+  <p class="muted" th:text="#{room.new.lead}"></p>
+  <form method="post" th:action="@{/rooms}" class="stack">
+    <label for="nickname" th:text="#{room.nickname}">닉네임</label>
+    <input id="nickname" name="nickname" th:value="${nickname}" required minlength="2" maxlength="20"
+           autocomplete="nickname" aria-describedby="nickname-hint nickname-error">
+    <small id="nickname-hint" class="muted" th:text="#{room.nickname.hint}">2–20자</small>
+    <p id="nickname-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <div class="bottom-bar">
+      <button type="submit" class="btn primary block" th:text="#{room.new.submit}">방 만들기</button>
+    </div>
+  </form>
+</main>
+</body>
+</html>

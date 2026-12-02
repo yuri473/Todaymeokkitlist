@@ -32,6 +32,9 @@ spring:
       write-dates-as-timestamps: false
 
 server:
+  port: ${PORT:8080}
+  # 배포 시 HTTPS 프록시(nginx 등) 뒤에서 원래 scheme을 인식 → Secure 쿠키 판단에 사용
+  forward-headers-strategy: framework
   servlet:
     session:
       timeout: 30m
