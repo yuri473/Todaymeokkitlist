@@ -13,6 +13,13 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
 
     Optional<Participant> findByRoomIdAndUserId(Long roomId, Long userId);
 
+    /** 이 게스트 토큰의 모든 자리, 방 ID 오름차순 (가져오기 잠금 순서). */
+    List<Participant> findByGuestIdOrderByRoomIdAsc(Long guestId);
+
+    /** 계정의 활성 자리 전체 (내 기록). */
+    @Query("select p from Participant p where p.userId = :userId and p.mergedInto is null")
+    List<Participant> findActiveByUserId(@Param("userId") Long userId);
+
     /** 합쳐진(비활성) 자리까지 포함한 전체 자리. 집계 대표 자리 계산용. */
     List<Participant> findByRoomIdOrderById(Long roomId);
 

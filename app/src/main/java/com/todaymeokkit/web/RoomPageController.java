@@ -37,7 +37,8 @@ public class RoomPageController {
     }
 
     @GetMapping("/rooms/new")
-    public String newRoom() {
+    public String newRoom(Model model) {
+        ActorResolver.account().ifPresent(a -> model.addAttribute("nickname", a.getDisplayName()));
         return "rooms/new";
     }
 
@@ -81,6 +82,7 @@ public class RoomPageController {
         if ("CLOSED".equals(room.state())) return notice(model, res, HttpStatus.OK, "notice.closed");
         if (!"LOBBY".equals(room.state())) return notice(model, res, HttpStatus.CONFLICT, "notice.started");
         model.addAttribute("room", room);
+        ActorResolver.account().ifPresent(a -> model.addAttribute("nickname", a.getDisplayName()));
         return "rooms/join";
     }
 

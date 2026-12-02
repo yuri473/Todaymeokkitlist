@@ -92,7 +92,7 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
 - [x] 0. 프로젝트 골격: Gradle 멀티모듈, 계층 패키지, Flyway 스키마, Security/CSRF, 오류 형식, i18n, Builder CLI 뼈대
 - [x] 1. 환경·DB: 빈 MySQL 부팅, Entity 매핑(ddl-auto=validate 통과)
 - [x] 2. 게스트·방: 게스트 토큰, 방 생성/입장, heartbeat, 방장 넘겨받기, 1차 시작 (T02–T04 통합 테스트)
-- [ ] 3. 투표·계정: 1·2차, 다수결, 결과, 가입·로그인·가져오기 (T01, T05–T09)
+- [x] 3. 투표·계정: 1·2차, 다수결, 결과, 24시간 유휴 종료, 가입·로그인·게스트 기록 가져오기, 내 기록 (T01, T05–T09)
 - [ ] 4. 게임: 4종 + 독립 모드 (T10–T12, T15)
 - [ ] 5. 평가 기능: CSV, 모임 목록·추천, 영어, Builder (T13–T16)
 - [ ] 6. 제출 검증: 덤프 복원, ZIP 재현, PPT (T17)

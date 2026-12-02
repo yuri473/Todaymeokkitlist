@@ -65,7 +65,7 @@ public abstract class MySqlIntegrationTest {
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
         for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",
-                "room_menu", "participant", "battle_room", "guest_identity"}) {
+                "room_menu", "participant", "battle_room", "guest_identity", "app_user"}) {
             jdbc.update("DELETE FROM " + table);
         }
     }
@@ -115,6 +115,26 @@ public abstract class MySqlIntegrationTest {
         ResultActions a = post(b, "/api/rooms/" + code + "/participants", "{\"nickname\":\"" + nickname + "\"}");
         captureCookie(b, a.andReturn());
         return a;
+    }
+
+    /** 가입 후 이 브라우저에서 로그인. 로그인 세션을 browser.session에 담는다. */
+    protected MvcResult signupAndLogin(Browser b, String username, String displayName) throws Exception {
+        mvc.perform(MockMvcRequestBuilders.post("/signup").with(csrf())
+                        .param("username", username).param("displayName", displayName)
+                        .param("password", "password-123").param("passwordConfirm", "password-123"))
+                .andExpect(status().is3xxRedirection());
+        return login(b, username, "password-123");
+    }
+
+    protected MvcResult login(Browser b, String username, String password) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post("/login").with(csrf())
+                .param("username", username).param("password", password);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        MvcResult r = mvc.perform(req).andReturn();
+        captureCookie(b, r);
+        b.session = (org.springframework.mock.web.MockHttpSession) r.getRequest().getSession(false);
+        return r;
     }
 
     /** 브라우저 한 개(게스트 쿠키 하나)를 흉내 낸다. */

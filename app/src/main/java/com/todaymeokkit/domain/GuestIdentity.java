@@ -35,6 +35,11 @@ public class GuestIdentity {
         if (newExpiry.isAfter(expiresAt)) expiresAt = newExpiry;
     }
 
+    /** 계정에 귀속. 이후 이 토큰으로는 게스트로 방을 열 수 없다. */
+    public void claim(Long userId) {
+        this.claimedBy = userId;
+    }
+
     public Long getId() { return id; }
     public Instant getExpiresAt() { return expiresAt; }
     public Long getClaimedBy() { return claimedBy; }

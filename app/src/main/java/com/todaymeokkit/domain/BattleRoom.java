@@ -74,6 +74,12 @@ public class BattleRoom {
         this.stateVersion++;
     }
 
+    /** 계정 가져오기로 방장 자리가 바뀔 때. 활동 시각은 건드리지 않는다. */
+    public void moveHostTo(Long participantId) {
+        this.hostParticipantId = participantId;
+        this.stateVersion++;
+    }
+
     public void rename(String title) {
         this.title = title;
         this.stateVersion++;

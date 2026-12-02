@@ -45,7 +45,7 @@ public class RoomApiController {
     @PostMapping
     public ResponseEntity<RoomView> create(@Valid @RequestBody NicknameRequest body, Locale locale,
                                            HttpServletRequest req, HttpServletResponse res) {
-        RoomView view = rooms.create(actors.currentOrIssue(req, res), body.nickname(),
+        RoomView view = rooms.create(actors.currentOrIssue(req, res), ActorResolver.nicknameOrDisplayName(body.nickname()),
                 messages.getMessage("room.defaultTitle", null, locale));
         return ResponseEntity.created(URI.create("/api/rooms/" + view.code())).body(view);
     }
@@ -59,7 +59,8 @@ public class RoomApiController {
     public ResponseEntity<RoomView> join(@PathVariable("code") String code, @Valid @RequestBody NicknameRequest body,
                                          HttpServletRequest req, HttpServletResponse res) {
         timers.applyDue(code);
-        RoomService.JoinResult result = rooms.join(actors.currentOrIssue(req, res), code, body.nickname());
+        RoomService.JoinResult result = rooms.join(actors.currentOrIssue(req, res), code,
+                ActorResolver.nicknameOrDisplayName(body.nickname()));
         return result.created()
                 ? ResponseEntity.created(URI.create("/api/rooms/" + code)).body(result.room())
                 : ResponseEntity.ok(result.room());

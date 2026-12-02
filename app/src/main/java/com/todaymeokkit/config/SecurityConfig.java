@@ -1,6 +1,9 @@
 package com.todaymeokkit.config;
 
+import com.todaymeokkit.account.AccountService;
+import com.todaymeokkit.account.LoginHandlers;
 import com.todaymeokkit.api.ApiError;
+import com.todaymeokkit.service.GuestService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
@@ -29,7 +32,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper, LoginHandlers login,
+                                                   AccountService accounts) throws Exception {
         RequestMatcher api = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
         http
             .authorizeHttpRequests(auth -> auth
@@ -45,14 +49,23 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex
                 .defaultAuthenticationEntryPointFor((req, res, e) ->
                         writeJson(res, mapper, 401, "LOGIN_REQUIRED", "로그인이 필요해요."), api)
+                // 화면 요청은 Accept 헤더와 무관하게 로그인 페이지로 (로그인 후 원래 페이지로 돌아온다)
+                .defaultAuthenticationEntryPointFor(
+                        new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login"),
+                        org.springframework.security.web.util.matcher.AnyRequestMatcher.INSTANCE)
                 .defaultAccessDeniedHandlerFor((req, res, e) ->
                         writeJson(res, mapper, 403, "FORBIDDEN", "요청을 처리할 수 없어요. 새로고침 후 다시 시도해 주세요."), api))
+            .userDetailsService(accounts)
+            .addFilterBefore(login.limitFilter(),
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/", false)
+                .successHandler(login.successHandler())
+                .failureHandler(login.failureHandler())
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/logout") // POST 전용 (CSRF 활성 시 기본)
+                .deleteCookies("JSESSIONID", GuestService.COOKIE)
                 .logoutSuccessUrl("/"))
             .sessionManagement(s -> s.sessionFixation(f -> f.changeSessionId()))
             .headers(h -> h

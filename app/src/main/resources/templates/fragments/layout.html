@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,9 @@
     <a th:href="@{/me/rooms}" th:text="#{nav.history}">내 기록</a>
     <a th:href="@{/games/standalone.html}" th:text="#{nav.games}">미니게임</a>
     <a th:href="@{/(lang=#{nav.language.target})}" th:text="#{nav.language}">English</a>
+    <form sec:authorize="isAuthenticated()" method="post" th:action="@{/logout}" class="inline">
+      <button type="submit" class="linklike" th:text="#{nav.logout}">로그아웃</button>
+    </form>
   </nav>
 </header>
 </body>

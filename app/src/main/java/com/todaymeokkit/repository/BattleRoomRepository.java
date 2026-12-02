@@ -19,6 +19,10 @@ public interface BattleRoomRepository extends JpaRepository<BattleRoom, Long> {
     @Query("select r from BattleRoom r where r.code = :code")
     Optional<BattleRoom> findByCodeForUpdate(@Param("code") String code);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from BattleRoom r where r.id = :id")
+    Optional<BattleRoom> findByIdForUpdate(@Param("id") Long id);
+
     /** 유휴 만료 대상 (index room_expiry(state, last_activity_at)). */
     @Query("select r.code from BattleRoom r where r.state <> :closed and r.lastActivityAt <= :cutoff")
     List<String> findIdleCodes(@Param("closed") RoomState closed, @Param("cutoff") Instant cutoff);

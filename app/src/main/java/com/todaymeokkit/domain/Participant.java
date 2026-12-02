@@ -51,6 +51,17 @@ public class Participant {
     /** 집계 대표 자리 ID: 합쳐진 자리는 대표 자리로 센다. */
     public Long representativeId() { return mergedInto != null ? mergedInto : id; }
 
+    /** 같은 방에 계정 자리가 없을 때: 게스트 자리의 신원을 계정으로 바꾼다. */
+    public void convertToUser(Long userId) {
+        this.userId = userId;
+        this.guestId = null;
+    }
+
+    /** 같은 방에 계정 자리가 있을 때: 게스트 자리를 비활성화하고 계정 자리로 대표시킨다. */
+    public void mergeInto(Long representativeId) {
+        this.mergedInto = representativeId;
+    }
+
     public boolean isOnline(Instant now, int windowSeconds) {
         return !lastSeenAt.isBefore(now.minusSeconds(windowSeconds));
     }
