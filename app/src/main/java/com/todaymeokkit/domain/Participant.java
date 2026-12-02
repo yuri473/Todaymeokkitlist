@@ -48,6 +48,9 @@ public class Participant {
 
     public boolean isActive() { return mergedInto == null; }
 
+    /** 집계 대표 자리 ID: 합쳐진 자리는 대표 자리로 센다. */
+    public Long representativeId() { return mergedInto != null ? mergedInto : id; }
+
     public boolean isOnline(Instant now, int windowSeconds) {
         return !lastSeenAt.isBefore(now.minusSeconds(windowSeconds));
     }

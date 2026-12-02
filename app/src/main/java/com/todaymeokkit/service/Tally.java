@@ -1,0 +1,34 @@
+package com.todaymeokkit.service;
+
+import com.todaymeokkit.domain.Ballot;
+import com.todaymeokkit.domain.Participant;
+import java.util.*;
+
+/**
+ * 진행 중 집계 규칙: 활성 자리당 가장 최근 표 한 건만 센다 (명세 §3, §7).
+ * 계정 가져오기로 합쳐진 자리의 표는 대표 자리의 표로 보고, 확정 시각이 더 최근인 것(같으면 ID가 큰 것)을 쓴다.
+ */
+public final class Tally {
+    private Tally() {}
+
+    /** 대표 자리 ID → 유효한 표. 활성 대표 자리만 포함. */
+    public static Map<Long, Ballot> effective(List<Ballot> ballots, Collection<Participant> allSeats,
+                                              Set<Long> activeIds) {
+        Map<Long, Participant> byId = new HashMap<>();
+        for (Participant p : allSeats) byId.put(p.getId(), p);
+        Map<Long, Ballot> result = new LinkedHashMap<>();
+        for (Ballot b : ballots) {
+            Participant seat = byId.get(b.getParticipantId());
+            Long rep = seat == null ? b.getParticipantId() : seat.representativeId();
+            if (!activeIds.contains(rep)) continue;
+            Ballot current = result.get(rep);
+            if (current == null || newer(b, current)) result.put(rep, b);
+        }
+        return result;
+    }
+
+    private static boolean newer(Ballot a, Ballot b) {
+        int c = a.getSubmittedAt().compareTo(b.getSubmittedAt());
+        return c > 0 || (c == 0 && a.getId() > b.getId());
+    }
+}

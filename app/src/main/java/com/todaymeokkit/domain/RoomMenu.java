@@ -51,6 +51,17 @@ public class RoomMenu {
         return m;
     }
 
+    public static RoomMenu custom(Long roomId, String nameKey, String name, MenuCategory category, int position) {
+        RoomMenu m = new RoomMenu();
+        m.roomId = roomId;
+        m.nameKey = nameKey;
+        m.name = name;
+        m.category = category;
+        m.origin = MenuOrigin.CUSTOM;
+        m.position = (short) position;
+        return m;
+    }
+
     public Long getId() { return id; }
     public Long getRoomId() { return roomId; }
     public Long getCatalogMenuId() { return catalogMenuId; }

@@ -9,14 +9,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 방 생성·입장·방장 넘겨받기·시작 (명세 §3, §4).
+ * 방 생성·입장·방장 넘겨받기·대기실 설정·시작 (명세 §3, §4).
  * 모든 변경은 방 행을 SELECT FOR UPDATE로 잠근 뒤 같은 트랜잭션에서 검증하고 반영한다.
  */
 @Service
@@ -27,18 +26,25 @@ public class RoomService {
     private final RoomMenuRepository roomMenus;
     private final RoomPhaseRepository phases;
     private final GuestService guestService;
+    private final RoomAccess access;
+    private final RoomViewAssembler views;
+    private final Payloads payloads;
     private final Clock clock;
     private final AppProperties props;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
-                       Clock clock, AppProperties props) {
+                       RoomAccess access, RoomViewAssembler views, Payloads payloads, Clock clock,
+                       AppProperties props) {
         this.rooms = rooms;
         this.participants = participants;
         this.menus = menus;
         this.roomMenus = roomMenus;
         this.phases = phases;
         this.guestService = guestService;
+        this.access = access;
+        this.views = views;
+        this.payloads = payloads;
         this.clock = clock;
         this.props = props;
     }
@@ -63,7 +69,8 @@ public class RoomService {
             roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
         }
         guestService.touch(actor.guestId());
-        return view(room, host, now);
+        participants.flush();
+        return views.build(room, host, now);
     }
 
     public record JoinResult(RoomView room, boolean created) {}
@@ -75,14 +82,14 @@ public class RoomService {
     @Transactional
     public JoinResult join(Actor actor, String code, String rawNickname) {
         requireActor(actor);
-        BattleRoom room = lockRoom(code);
+        BattleRoom room = access.lock(code);
         Instant now = now();
 
-        Optional<Participant> existing = findSeat(room, actor);
+        Optional<Participant> existing = access.seat(room, actor);
         if (existing.isPresent()) {
             Participant p = existing.get();
             p.seen(now);
-            return new JoinResult(view(room, p, now), false);
+            return new JoinResult(views.build(room, p, now), false);
         }
 
         if (room.getState() == RoomState.CLOSED) {
@@ -100,37 +107,38 @@ public class RoomService {
         room.touchActivity(now);
         room.changeVersion();
         guestService.touch(actor.guestId());
-        return new JoinResult(view(room, p, now), true);
+        participants.flush();
+        return new JoinResult(views.build(room, p, now), true);
     }
 
     // ---------------------------------------------------------------- 조회
 
     @Transactional(readOnly = true)
     public RoomView get(Actor actor, String code) {
-        BattleRoom room = findRoom(code);
-        Participant me = requireSeat(room, actor);
-        return view(room, me, now());
+        BattleRoom room = access.find(code);
+        Participant me = access.requireSeat(room, actor);
+        return views.build(room, me, now());
     }
 
     /** 초대 링크 화면용. 참여 여부와 무관하게 공개해도 되는 정보만. */
     @Transactional(readOnly = true)
     public RoomSummary summary(Actor actor, String code) {
-        BattleRoom room = findRoom(code);
-        boolean host = findSeat(room, actor).map(room::isHost).orElse(false);
+        BattleRoom room = access.find(code);
+        boolean host = access.seat(room, actor).map(room::isHost).orElse(false);
         return new RoomSummary(room.getCode(), room.getTitle(), room.getState().name(),
                 participants.findActiveByRoomId(room.getId()).size(), host);
     }
 
     @Transactional(readOnly = true)
     public boolean isParticipant(Actor actor, String code) {
-        if (actor.isAnonymous() || !RoomCode.isValid(code)) return false;
-        return rooms.findByCode(code).flatMap(r -> findSeat(r, actor)).isPresent();
+        if (actor == null || actor.isAnonymous() || !RoomCode.isValid(code)) return false;
+        return rooms.findByCode(code).flatMap(r -> access.seat(r, actor)).isPresent();
     }
 
     /** 현재 신원의 진행 중인 방 목록(홈 '이어서 하기'). */
     @Transactional(readOnly = true)
     public List<RoomSummary> activeRooms(Actor actor) {
-        if (actor.isAnonymous()) return List.of();
+        if (actor == null || actor.isAnonymous()) return List.of();
         List<RoomSummary> result = new ArrayList<>();
         for (Participant p : participants.findOpenSeats(actor.userId(), actor.guestId(), RoomState.CLOSED)) {
             rooms.findById(p.getRoomId()).ifPresent(r -> result.add(new RoomSummary(
@@ -145,8 +153,8 @@ public class RoomService {
     /** 화면이 열린 동안 보내는 접속 신호. 방 활동 시각(만료)은 연장하지 않는다. */
     @Transactional
     public void heartbeat(Actor actor, String code) {
-        BattleRoom room = findRoom(code);
-        requireSeat(room, actor).seen(now());
+        BattleRoom room = access.find(code);
+        access.requireSeat(room, actor).seen(now());
     }
 
     /**
@@ -156,8 +164,8 @@ public class RoomService {
      */
     @Transactional
     public RoomView claimHost(Actor actor, String code) {
-        BattleRoom room = lockRoom(code);
-        Participant me = requireSeat(room, actor);
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireSeat(room, actor);
         Instant now = now();
         me.seen(now); // 버튼을 누른 것 자체가 접속 증거
 
@@ -165,101 +173,63 @@ public class RoomService {
             throw new ApiException(HttpStatus.CONFLICT, "ROOM_CLOSED", "이미 끝난 방이에요.");
         }
         if (room.isHost(me)) {
-            return view(room, me, now); // 이미 방장: 현재 상태 반환
+            return views.build(room, me, now); // 이미 방장: 현재 상태 반환
         }
+        participants.flush();
         List<Participant> active = participants.findActiveByRoomId(room.getId());
-        if (!eligibleClaimer(room, active, now).map(p -> p.getId().equals(me.getId())).orElse(false)) {
-            throw new ApiException(HttpStatus.CONFLICT, "HOST_CLAIM_NOT_ALLOWED",
-                    "지금은 방장을 넘겨받을 수 없어요.");
+        if (!HostRules.eligibleClaimer(room, active, now, props).map(p -> p.getId().equals(me.getId())).orElse(false)) {
+            throw new ApiException(HttpStatus.CONFLICT, "HOST_CLAIM_NOT_ALLOWED", "지금은 방장을 넘겨받을 수 없어요.");
         }
         room.assignHost(me.getId());
         room.touchActivity(now);
         guestService.touch(actor.guestId());
-        return view(room, me, now);
-    }
-
-    /** 방장이 claim-after 이상 응답이 없을 때, 넘겨받을 수 있는 한 명. */
-    private Optional<Participant> eligibleClaimer(BattleRoom room, List<Participant> active, Instant now) {
-        Optional<Participant> host = active.stream().filter(room::isHost).findFirst();
-        Instant hostSeen = host.map(Participant::getLastSeenAt).orElse(Instant.EPOCH);
-        if (hostSeen.isAfter(now.minusSeconds(props.host().claimAfterSeconds()))) {
-            return Optional.empty();
-        }
-        return active.stream()
-                .filter(p -> !room.isHost(p))
-                .filter(p -> p.isOnline(now, props.host().onlineWindowSeconds()))
-                .findFirst(); // active는 입장 순서 정렬
+        return views.build(room, me, now);
     }
 
     // ---------------------------------------------------------------- 방장 액션
 
     @Transactional
     public RoomView updateSettings(Actor actor, String code, String rawTitle, Integer stateVersion) {
-        BattleRoom room = lockRoom(code);
-        Participant me = requireHost(room, actor);
-        requireLobby(room);
-        checkVersion(room, stateVersion);
-        String title = TextRules.clean(rawTitle, TextRules.TITLE_MIN, TextRules.TITLE_MAX);
-        if (title == null) {
-            throw invalid("title", "방 제목은 2–40자로 입력해 주세요.");
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
+        if (room.getState() != RoomState.LOBBY) {
+            throw new ApiException(HttpStatus.CONFLICT, "ROOM_ALREADY_STARTED", "대기실에서만 바꿀 수 있어요.");
         }
+        RoomAccess.checkVersion(room, stateVersion);
+        String title = TextRules.clean(rawTitle, TextRules.TITLE_MIN, TextRules.TITLE_MAX);
+        if (title == null) throw RoomAccess.invalid("title", "방 제목은 2–40자로 입력해 주세요.");
         Instant now = now();
         room.rename(title);
         room.touchActivity(now);
         guestService.touch(actor.guestId());
-        return view(room, me, now);
+        return views.build(room, me, now);
     }
 
     /** 1차 시작: 멤버와 후보를 고정하고 SUGGEST 단계를 연다. */
     @Transactional
     public RoomView start(Actor actor, String code, Integer stateVersion) {
-        BattleRoom room = lockRoom(code);
-        Participant me = requireHost(room, actor);
+        BattleRoom room = access.lock(code);
+        Participant me = access.requireHost(room, actor);
         if (room.getState() != RoomState.LOBBY) {
             throw new ApiException(HttpStatus.CONFLICT, "ROOM_ALREADY_STARTED", "이미 시작된 방이에요.");
         }
-        checkVersion(room, stateVersion);
+        RoomAccess.checkVersion(room, stateVersion);
         int count = participants.findActiveByRoomId(room.getId()).size();
         if (count < props.room().minMembers()) {
             throw new ApiException(HttpStatus.CONFLICT, "NOT_ENOUGH_MEMBERS",
                     props.room().minMembers() + "명 이상 모여야 시작할 수 있어요.");
         }
         Instant now = now();
-        String candidates = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream()
-                .map(m -> m.getId().toString())
-                .collect(Collectors.joining(",", "[", "]"));
-        phases.save(new RoomPhase(room.getId(), PhaseKind.SUGGEST, 1, candidates, now));
+        List<Long> candidates = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream().map(RoomMenu::getId).toList();
+        phases.save(new RoomPhase(room.getId(), PhaseKind.SUGGEST, 1, payloads.write(candidates), now));
         room.changeState(RoomState.SUGGEST);
         room.touchActivity(now);
         guestService.touch(actor.guestId());
-        return view(room, me, now);
+        phases.flush();
+        return views.build(room, me, now);
     }
 
     // ---------------------------------------------------------------- 내부
-
-    private RoomView view(BattleRoom room, Participant me, Instant now) {
-        List<Participant> active = participants.findActiveByRoomId(room.getId());
-        int window = props.host().onlineWindowSeconds();
-        List<RoomView.Member> members = new ArrayList<>();
-        for (int i = 0; i < active.size(); i++) {
-            Participant p = active.get(i);
-            members.add(new RoomView.Member(p.getId().toString(), p.getNickname(), i + 1,
-                    room.isHost(p), p.isOnline(now, window), false));
-        }
-        boolean hostOnline = active.stream().filter(room::isHost).anyMatch(p -> p.isOnline(now, window));
-        boolean canClaim = !room.isHost(me) && room.getState() != RoomState.CLOSED
-                && eligibleClaimer(room, active, now).map(p -> p.getId().equals(me.getId())).orElse(false);
-        String phaseId = phases.findFirstByRoomIdAndClosedAtIsNullOrderByIdDesc(room.getId())
-                .map(ph -> ph.getId().toString()).orElse(null);
-        List<RoomView.MenuItem> menuItems = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream()
-                .map(m -> new RoomView.MenuItem(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name()))
-                .toList();
-        return new RoomView(room.getCode(), room.getTitle(), room.getState().name(), room.getStateVersion(),
-                now.toString(), phaseId, room.getPhaseDueAt() == null ? null : room.getPhaseDueAt().toString(),
-                active.size(), 0, hostOnline,
-                new RoomView.Self(me.getId().toString(), me.getNickname(), room.isHost(me), false, canClaim),
-                members, menuItems);
-    }
 
     private BattleRoom saveWithUniqueCode(String title, Instant now) {
         for (int attempt = 0; attempt < 5; attempt++) {
@@ -274,49 +244,6 @@ public class RoomService {
         throw new IllegalStateException("could not allocate room code");
     }
 
-    private BattleRoom findRoom(String code) {
-        if (!RoomCode.isValid(code)) throw notFound();
-        return rooms.findByCode(code).orElseThrow(RoomService::notFound);
-    }
-
-    private BattleRoom lockRoom(String code) {
-        if (!RoomCode.isValid(code)) throw notFound();
-        return rooms.findByCodeForUpdate(code).orElseThrow(RoomService::notFound);
-    }
-
-    private Optional<Participant> findSeat(BattleRoom room, Actor actor) {
-        Optional<Participant> seat = Optional.empty();
-        if (actor.userId() != null) seat = participants.findByRoomIdAndUserId(room.getId(), actor.userId());
-        else if (actor.guestId() != null) seat = participants.findByRoomIdAndGuestId(room.getId(), actor.guestId());
-        return seat.filter(Participant::isActive);
-    }
-
-    private Participant requireSeat(BattleRoom room, Actor actor) {
-        return findSeat(room, actor).orElseThrow(() -> room.getState() == RoomState.CLOSED
-                ? new ApiException(HttpStatus.CONFLICT, "ROOM_CLOSED", "이미 끝난 방이에요.")
-                : new ApiException(HttpStatus.UNAUTHORIZED, "PARTICIPATION_REQUIRED", "먼저 방에 입장해 주세요."));
-    }
-
-    private Participant requireHost(BattleRoom room, Actor actor) {
-        Participant me = requireSeat(room, actor);
-        if (!room.isHost(me)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "HOST_ONLY", "방장만 할 수 있어요.");
-        }
-        return me;
-    }
-
-    private static void requireLobby(BattleRoom room) {
-        if (room.getState() != RoomState.LOBBY) {
-            throw new ApiException(HttpStatus.CONFLICT, "ROOM_ALREADY_STARTED", "대기실에서만 바꿀 수 있어요.");
-        }
-    }
-
-    private static void checkVersion(BattleRoom room, Integer stateVersion) {
-        if (stateVersion != null && stateVersion != room.getStateVersion()) {
-            throw new ApiException(HttpStatus.CONFLICT, "STATE_CHANGED", "방 상태가 바뀌었어요. 새로고침해 주세요.");
-        }
-    }
-
     private static void requireActor(Actor actor) {
         if (actor == null || actor.isAnonymous()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "IDENTITY_REQUIRED", "신원을 확인할 수 없어요.");
@@ -325,16 +252,8 @@ public class RoomService {
 
     private static String nickname(String raw) {
         String n = TextRules.clean(raw, TextRules.NICKNAME_MIN, TextRules.NICKNAME_MAX);
-        if (n == null) throw invalid("nickname", "닉네임은 2–20자로 입력해 주세요.");
+        if (n == null) throw RoomAccess.invalid("nickname", "닉네임은 2–20자로 입력해 주세요.");
         return n;
-    }
-
-    private static ApiException invalid(String field, String message) {
-        return new ApiException(HttpStatus.BAD_REQUEST, "INVALID_INPUT", message, java.util.Map.of(field, message));
-    }
-
-    private static ApiException notFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "ROOM_NOT_FOUND", "방을 찾을 수 없어요. 링크나 코드를 확인해 주세요.");
     }
 
     private Instant now() {

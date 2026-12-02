@@ -47,6 +47,13 @@ public class RoomPhase {
         this.openedAt = now;
     }
 
+    public boolean isOpen() { return closedAt == null; }
+
+    public void close(String outcomeJson, Instant now) {
+        this.outcome = outcomeJson;
+        this.closedAt = now;
+    }
+
     public Long getId() { return id; }
     public Long getRoomId() { return roomId; }
     public PhaseKind getKind() { return kind; }

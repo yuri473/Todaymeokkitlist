@@ -27,49 +27,9 @@ import org.springframework.test.web.servlet.ResultActions;
 /** 인수 테스트 T02–T04 (명세 §11). */
 @com.todaymeokkit.support.RequiresMySql
 class RoomFlowTest extends MySqlIntegrationTest {
-    @Autowired ObjectMapper mapper;
     @Autowired RoomService roomService;
 
     // ------------------------------------------------------------ helpers
-
-    private JsonNode json(MvcResult r) throws Exception {
-        return mapper.readTree(r.getResponse().getContentAsString());
-    }
-
-    private void captureCookie(Browser b, MvcResult r) {
-        for (String h : r.getResponse().getHeaders("Set-Cookie")) {
-            if (h.startsWith(GuestService.COOKIE + "=")) {
-                String value = h.substring(GuestService.COOKIE.length() + 1, h.indexOf(';'));
-                b.guest = new Cookie(GuestService.COOKIE, value);
-            }
-        }
-    }
-
-    private ResultActions post(Browser b, String url, String body) throws Exception {
-        var req = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(url).with(csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(body == null ? "" : body);
-        if (b.guest != null) req.cookie(b.cookies());
-        return mvc.perform(req);
-    }
-
-    private ResultActions getAs(Browser b, String url) throws Exception {
-        var req = get(url);
-        if (b.guest != null) req.cookie(b.cookies());
-        return mvc.perform(req);
-    }
-
-    private String createRoom(Browser host, String nickname) throws Exception {
-        MvcResult r = post(host, "/api/rooms", "{\"nickname\":\"" + nickname + "\"}")
-                .andExpect(status().isCreated()).andReturn();
-        captureCookie(host, r);
-        return json(r).get("code").asText();
-    }
-
-    private ResultActions join(Browser b, String code, String nickname) throws Exception {
-        ResultActions a = post(b, "/api/rooms/" + code + "/participants", "{\"nickname\":\"" + nickname + "\"}");
-        captureCookie(b, a.andReturn());
-        return a;
-    }
 
     private Long guestId(Browser b) {
         return jdbc.queryForObject("SELECT p.guest_id FROM participant p ORDER BY p.id DESC LIMIT 1", Long.class);

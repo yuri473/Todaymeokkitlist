@@ -1,7 +1,18 @@
 package com.todaymeokkit.support;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.todaymeokkit.service.GuestService;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -39,15 +50,17 @@ public abstract class MySqlIntegrationTest {
         registry.add("spring.datasource.url", () -> System.getenv("TEST_DB_URL"));
         registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("TEST_DB_USERNAME", "menu_app"));
         registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("TEST_DB_PASSWORD", ""));
+        registry.add("app.scheduler.enabled", () -> "false"); // 시계를 테스트가 직접 움직인다
     }
 
     @Autowired protected MockMvc mvc;
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected MutableClock clock;
+    @Autowired protected ObjectMapper mapper;
 
     /** 방 관련 데이터만 지운다. 카탈로그(menu, menu_alias)는 마이그레이션 시드를 유지한다. */
     @BeforeEach
-    void cleanDatabase() {
+    protected void cleanDatabase() {
         clock.set(T0);
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
@@ -57,9 +70,57 @@ public abstract class MySqlIntegrationTest {
         }
     }
 
+    // ------------------------------------------------------------ HTTP helpers
+
+    protected JsonNode json(MvcResult r) throws Exception {
+        return mapper.readTree(r.getResponse().getContentAsString());
+    }
+
+    protected JsonNode json(ResultActions a) throws Exception {
+        return json(a.andReturn());
+    }
+
+    protected void captureCookie(Browser b, MvcResult r) {
+        for (String h : r.getResponse().getHeaders("Set-Cookie")) {
+            if (h.startsWith(GuestService.COOKIE + "=")) {
+                String value = h.substring(GuestService.COOKIE.length() + 1, h.indexOf(';'));
+                b.guest = value.isEmpty() ? null : new Cookie(GuestService.COOKIE, value);
+            }
+        }
+    }
+
+    protected ResultActions post(Browser b, String url, String body) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post(url).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body == null ? "" : body);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        return mvc.perform(req);
+    }
+
+    protected ResultActions getAs(Browser b, String url) throws Exception {
+        MockHttpServletRequestBuilder req = MockMvcRequestBuilders.get(url);
+        if (b.guest != null) req.cookie(b.cookies());
+        if (b.session != null) req.session(b.session);
+        return mvc.perform(req);
+    }
+
+    protected String createRoom(Browser host, String nickname) throws Exception {
+        MvcResult r = post(host, "/api/rooms", "{\"nickname\":\"" + nickname + "\"}")
+                .andExpect(status().isCreated()).andReturn();
+        captureCookie(host, r);
+        return json(r).get("code").asText();
+    }
+
+    protected ResultActions join(Browser b, String code, String nickname) throws Exception {
+        ResultActions a = post(b, "/api/rooms/" + code + "/participants", "{\"nickname\":\"" + nickname + "\"}");
+        captureCookie(b, a.andReturn());
+        return a;
+    }
+
     /** 브라우저 한 개(게스트 쿠키 하나)를 흉내 낸다. */
     public static final class Browser {
         public Cookie guest;
+        public org.springframework.mock.web.MockHttpSession session;
 
         public Cookie[] cookies() {
             return guest == null ? new Cookie[0] : new Cookie[]{guest};

@@ -79,6 +79,19 @@ public class BattleRoom {
         this.stateVersion++;
     }
 
+    /** 종료. 이미 마친 단계 결과는 그대로 둔다. */
+    public void close(CloseReason reason, Instant now) {
+        this.state = RoomState.CLOSED;
+        this.closeReason = reason.name();
+        this.closedAt = now;
+        this.phaseDueAt = null;
+        this.stateVersion++;
+    }
+
+    public void setPhaseDueAt(Instant dueAt) {
+        this.phaseDueAt = dueAt;
+    }
+
     public boolean isHost(Participant p) {
         return p != null && p.getId().equals(hostParticipantId);
     }

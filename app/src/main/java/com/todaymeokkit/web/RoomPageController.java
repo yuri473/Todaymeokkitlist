@@ -5,6 +5,7 @@ import com.todaymeokkit.config.AppProperties;
 import com.todaymeokkit.domain.Actor;
 import com.todaymeokkit.domain.RoomCode;
 import com.todaymeokkit.service.RoomService;
+import com.todaymeokkit.service.RoomTimerService;
 import com.todaymeokkit.service.RoomSummary;
 import com.todaymeokkit.service.RoomView;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,8 +25,11 @@ public class RoomPageController {
     private final ActorResolver actors;
     private final MessageSource messages;
     private final AppProperties props;
+    private final RoomTimerService timers;
 
-    public RoomPageController(RoomService rooms, ActorResolver actors, MessageSource messages, AppProperties props) {
+    public RoomPageController(RoomService rooms, ActorResolver actors, MessageSource messages, AppProperties props,
+                              RoomTimerService timers) {
+        this.timers = timers;
         this.rooms = rooms;
         this.actors = actors;
         this.messages = messages;
@@ -65,6 +69,7 @@ public class RoomPageController {
         if (canonical.isEmpty()) return notice(model, res, HttpStatus.NOT_FOUND, "notice.notFound");
         if (!canonical.get().equals(code)) return "redirect:/join/" + canonical.get();
 
+        timers.applyDue(code);
         Actor actor = actors.current(req);
         if (rooms.isParticipant(actor, code)) return "redirect:/rooms/" + code;
         RoomSummary room;
@@ -83,6 +88,7 @@ public class RoomPageController {
     public String join(@PathVariable("code") String code, @RequestParam(name = "nickname", defaultValue = "") String nickname, Model model,
                        HttpServletRequest req, HttpServletResponse res) {
         try {
+            timers.applyDue(code);
             rooms.join(actors.currentOrIssue(req, res), code, nickname);
             return "redirect:/rooms/" + code;
         } catch (ApiException e) {
