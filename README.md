@@ -8,7 +8,7 @@
 
 ## 기술 스택
 
-Java 17 · Spring Boot 3.5 · Gradle 8.14 (Wrapper) · MySQL 8 · Flyway · Spring Data JPA · Thymeleaf ·
+Java 17 · Spring Boot 3.5 · Gradle 9.9.1 (Wrapper) · MySQL 8 · Flyway · Spring Data JPA · Thymeleaf ·
 Spring Security · Bean Validation · JUnit 5 · 바닐라 JS(Fetch)
 
 ## 구조
