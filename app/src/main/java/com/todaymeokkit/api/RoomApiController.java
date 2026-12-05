@@ -22,13 +22,18 @@ public class RoomApiController {
     private final RoomService rooms;
     private final VotingService voting;
     private final GameService gameService;
+    private final CsvImportService csvImport;
+    private final CsvExportService csvExport;
     private final RoomTimerService timers;
     private final ActorResolver actors;
     private final MessageSource messages;
 
     public RoomApiController(RoomService rooms, VotingService voting, GameService gameService,
+                             CsvImportService csvImport, CsvExportService csvExport,
                              RoomTimerService timers, ActorResolver actors, MessageSource messages) {
         this.gameService = gameService;
+        this.csvImport = csvImport;
+        this.csvExport = csvExport;
         this.rooms = rooms;
         this.voting = voting;
         this.timers = timers;
@@ -176,5 +181,47 @@ public class RoomApiController {
                                            HttpServletRequest req) {
         GameService.ActionResult r = gameService.record(actor(code, req), code, body.elapsedMs());
         return ResponseEntity.status(HttpStatus.CREATED).body(r.room());
+    }
+
+    // ------------------------------------------------------------ CSV (명세 §9)
+
+    private static final java.util.Set<String> CSV_TYPES = java.util.Set.of(
+            "text/csv", "text/plain", "application/csv", "application/vnd.ms-excel", "application/octet-stream");
+
+    @PostMapping(value = "/{code}/menu-imports", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CsvImportService.ImportResult> importMenus(
+            @PathVariable("code") String code,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            HttpServletRequest req) throws java.io.IOException {
+        String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+        String type = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT).split(";")[0].strip();
+        // 브라우저마다 .csv 의 MIME이 달라(윈도우는 vnd.ms-excel) 확장자와 MIME을 함께 본다
+        if (!filename.endsWith(".csv") || !(type.isEmpty() || CSV_TYPES.contains(type))) {
+            throw new ApiException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_FORMAT", ".csv 파일만 올릴 수 있어요.");
+        }
+        if (file.getSize() > CsvImportService.MAX_BYTES) {
+            throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "CSV 파일은 64KB 이하로 올려 주세요.");
+        }
+        CsvImportService.ImportResult r = csvImport.importCsv(actor(code, req), code, file.getBytes());
+        return ResponseEntity.status(HttpStatus.CREATED).body(r);
+    }
+
+    @DeleteMapping("/{code}/menus/{menuId}")
+    public ResponseEntity<Void> removeMenu(@PathVariable("code") String code, @PathVariable("menuId") String menuId,
+                                           HttpServletRequest req) {
+        csvImport.removeCsvMenu(actor(code, req), code, menuId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{code}/result.csv")
+    public ResponseEntity<byte[]> resultCsv(@PathVariable("code") String code, HttpServletRequest req) {
+        byte[] body = csvExport.resultCsv(actor(code, req), code);
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        org.springframework.http.ContentDisposition.attachment()
+                                .filename("menu-result-" + code + ".csv").build().toString())
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(body);
     }
 }

@@ -26,6 +26,8 @@ spring:
     multipart:
       max-file-size: 64KB
       max-request-size: 128KB
+      # 컨트롤러 인자 해석 시점에 파싱 → 크기 초과도 JSON 오류(413)로 응답
+      resolve-lazily: true
   jackson:
     time-zone: UTC
     serialization:

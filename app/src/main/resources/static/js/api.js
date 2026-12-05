@@ -26,6 +26,7 @@
       const err = new Error((data && data.error && data.error.message) || 'request failed');
       err.status = res.status;
       err.code = data && data.error && data.error.code;
+      err.rows = data && data.error && data.error.rows;
       throw err;
     }
     return { data, rtt, receivedAt };
