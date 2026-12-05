@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${group.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container" id="group" th:data-id="${group.id}" th:data-me="${me}">
+  <h1 id="group-name" th:text="${group.name}">목록</h1>
+  <div id="group-body"></div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div class="bottom-bar" id="actions"></div>
+</main>
+<script th:src="@{/js/group.js}" defer></script>
+</body>
+</html>

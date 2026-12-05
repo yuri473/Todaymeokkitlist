@@ -1,5 +1,6 @@
 package com.todaymeokkit.service;
 
+import com.todaymeokkit.account.GroupService;
 import com.todaymeokkit.api.ApiException;
 import com.todaymeokkit.config.AppProperties;
 import com.todaymeokkit.domain.*;
@@ -29,13 +30,15 @@ public class RoomService {
     private final RoomAccess access;
     private final RoomViewAssembler views;
     private final Payloads payloads;
+    private final GroupService groups;
     private final Clock clock;
     private final AppProperties props;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
-                       RoomAccess access, RoomViewAssembler views, Payloads payloads, Clock clock,
-                       AppProperties props) {
+                       RoomAccess access, RoomViewAssembler views, Payloads payloads, GroupService groups,
+                       Clock clock, AppProperties props) {
+        this.groups = groups;
         this.rooms = rooms;
         this.participants = participants;
         this.menus = menus;
@@ -54,6 +57,12 @@ public class RoomService {
     /** 새 방을 만들고 만든 사람을 방장으로 등록한다. 삽입 순서: 방 → 참여자 → 방장 FK. */
     @Transactional
     public RoomView create(Actor actor, String rawNickname, String defaultTitlePattern) {
+        return create(actor, rawNickname, defaultTitlePattern, null);
+    }
+
+    /** groupId가 있으면 그 메뉴 목록(현재 멤버만)으로 시작한다. */
+    @Transactional
+    public RoomView create(Actor actor, String rawNickname, String defaultTitlePattern, String groupIdText) {
         requireActor(actor);
         String nickname = nickname(rawNickname);
         String title = TextRules.clean(String.format(defaultTitlePattern, nickname), TextRules.TITLE_MIN, TextRules.TITLE_MAX);
@@ -64,9 +73,14 @@ public class RoomService {
         Participant host = participants.save(Participant.forActor(room.getId(), actor, nickname, now));
         room.assignHost(host.getId());
 
-        int position = 1;
-        for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
-            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
+        Long groupId = parseGroupId(groupIdText);
+        if (groupId != null) {
+            applyGroup(room, actor, groupId);
+        } else {
+            int position = 1;
+            for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
+                roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
+            }
         }
         guestService.touch(actor.guestId());
         participants.flush();
@@ -190,6 +204,13 @@ public class RoomService {
 
     @Transactional
     public RoomView updateSettings(Actor actor, String code, String rawTitle, Integer stateVersion) {
+        return updateSettings(actor, code, rawTitle, null, false, stateVersion);
+    }
+
+    /** 방 설정(PUT): 제목과 메뉴 목록. changeGroup=false면 목록은 그대로 둔다. */
+    @Transactional
+    public RoomView updateSettings(Actor actor, String code, String rawTitle, String groupIdText, boolean changeGroup,
+                                   Integer stateVersion) {
         BattleRoom room = access.lock(code);
         Participant me = access.requireHost(room, actor);
         if (room.getState() != RoomState.LOBBY) {
@@ -199,10 +220,60 @@ public class RoomService {
         String title = TextRules.clean(rawTitle, TextRules.TITLE_MIN, TextRules.TITLE_MAX);
         if (title == null) throw RoomAccess.invalid("title", "방 제목은 2–40자로 입력해 주세요.");
         Instant now = now();
-        room.rename(title);
+        if (!title.equals(room.getTitle())) room.rename(title);
+        if (changeGroup) {
+            Long groupId = parseGroupId(groupIdText);
+            if (!java.util.Objects.equals(groupId, room.getGroupId())) {
+                if (groupId == null) restoreDefaults(room);
+                else applyGroup(room, actor, groupId);
+            }
+        }
         room.touchActivity(now);
         guestService.touch(actor.guestId());
+        roomMenus.flush();
         return views.build(room, me, now);
+    }
+
+    /**
+     * 대기실에서 메뉴 목록 선택: 대표/이전 목록 메뉴를 그 목록의 20개로 바꾼다. CSV 후보는 유지하고,
+     * CSV와 이름이 같은 목록 메뉴는 건너뛴다. 시작 후에는 목록 편집의 영향을 받지 않는다(복사본).
+     */
+    private void applyGroup(BattleRoom room, Actor actor, Long groupId) {
+        List<Menu> list = groups.menusForRoom(actor.userId(), groupId);
+        replaceBaseMenus(room, list, MenuOrigin.GROUP);
+        room.useGroup(groupId);
+    }
+
+    private void restoreDefaults(BattleRoom room) {
+        replaceBaseMenus(room, menus.findByDefaultPositionNotNullOrderByDefaultPosition(), MenuOrigin.DEFAULT);
+        room.useGroup(null);
+    }
+
+    private void replaceBaseMenus(BattleRoom room, List<Menu> list, MenuOrigin origin) {
+        roomMenus.deleteByRoomAndOrigins(room.getId(), java.util.List.of(MenuOrigin.DEFAULT, MenuOrigin.GROUP));
+        roomMenus.flush();
+        java.util.Set<String> kept = new java.util.HashSet<>();
+        java.util.Set<Integer> usedPositions = new java.util.HashSet<>();
+        for (RoomMenu m : roomMenus.findByRoomIdOrderByPosition(room.getId())) {
+            kept.add(m.getNameKey());
+            usedPositions.add((int) m.getPosition());
+        }
+        int position = 1;
+        for (Menu menu : list) {
+            if (kept.contains(menu.getCanonicalKey())) continue;
+            while (usedPositions.contains(position)) position++;
+            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, origin, position));
+            usedPositions.add(position);
+        }
+    }
+
+    private static Long parseGroupId(String text) {
+        if (text == null || text.isBlank()) return null;
+        try {
+            return Long.valueOf(text);
+        } catch (NumberFormatException e) {
+            throw RoomAccess.invalid("groupId", "잘못된 목록 ID예요.");
+        }
     }
 
     /** 1차 시작: 멤버와 후보를 고정하고 SUGGEST 단계를 연다. */

@@ -73,7 +73,8 @@ public class RoomViewAssembler {
                 new RoomView.Self(me.getId().toString(), me.getNickname(), room.isHost(me), mine != null, canClaim),
                 members, menuItems, candidateIds(room, open), mySuggestions(room, me, allSeats, activeIds),
                 open.map(ph -> myBallot(ph, mine)).orElse(null), decision(room),
-                game(room, me, allSeats, activeIds, now));
+                game(room, me, allSeats, activeIds, now),
+                room.getGroupId() == null ? null : room.getGroupId().toString());
     }
 
     private static final Set<RoomState> GAME_STATES = EnumSet.of(RoomState.SUPPORT, RoomState.LADDER_PICK,

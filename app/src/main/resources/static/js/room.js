@@ -65,6 +65,7 @@
     const isLobbyHost = v.state === 'LOBBY' && v.self.host;
     $('settings').hidden = !isLobbyHost;
     if (isLobbyHost && document.activeElement !== $('title-input')) $('title-input').value = v.title;
+    if (isLobbyHost) { renderCsvList(v); loadGroups(v); }
 
     const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY'].includes(v.state);
     $('progress').hidden = !hasPhase;
@@ -107,6 +108,59 @@
       const left = Math.max(0, Math.ceil((Date.parse(e.dataset.deadline) - serverNow()) / 1000));
       e.textContent = t('support.left', { s: left });
     });
+  }
+
+  // ------------------------------------------------------------ CSV (방장·대기실)
+
+  function renderCsvList(v) {
+    const csv = v.menus.filter((m) => m.origin === 'CSV');
+    $('csv-list-title').textContent = csv.length ? t('csv.list', { n: csv.length }) : '';
+    const key = csv.map((m) => m.id).join(',');
+    if ($('csv-list').dataset.key === key) return;
+    $('csv-list').dataset.key = key;
+    $('csv-list').replaceChildren(...csv.map((m) => el('li', { class: 'row' },
+      el('span', { text: m.name + ' · ' + t('cat.' + m.category) }),
+      el('button', { type: 'button', class: 'btn small', text: '✕', 'aria-label': t('csv.remove', { name: m.name }),
+        onclick: () => act(async () => { await Api.del(R + '/menus/' + m.id); return Api.get(R); }, t('csv.removed')) }))));
+  }
+
+  // 내 메뉴 목록 선택: 계정이면 /api/groups가 목록을 주고, 게스트면 401이라 숨긴다
+  let groupsLoaded = false;
+  async function loadGroups(v) {
+    const sel = $('group-select');
+    if (groupsLoaded) { if (document.activeElement !== sel) sel.value = v.groupId || ''; return; }
+    groupsLoaded = true;
+    try {
+      const { data: groups } = await Api.get('/api/groups');
+      if (!groups.length) return;
+      sel.replaceChildren(el('option', { value: '', text: t('room.groupDefault') }),
+        ...groups.map((g) => el('option', { value: g.id, text: g.name })));
+      sel.value = v.groupId || '';
+      $('group-field').hidden = false;
+      sel.addEventListener('change', () => act(() => Api.put(R + '/settings', {
+        title: $('title-input').value, groupId: sel.value || null, stateVersion: view && view.stateVersion }), t('saved')));
+    } catch (e) { /* 게스트: 목록 없음 */ }
+  }
+
+  async function uploadCsv(ev) {
+    ev.preventDefault();
+    const file = $('csv-file').files[0];
+    $('csv-errors').replaceChildren();
+    if (!file) { setStatus(t('csv.choose')); return; }
+    const form = new FormData();
+    form.append('file', file);
+    try {
+      const { data } = await Api.post(R + '/menu-imports', form);
+      $('csv-file').value = '';
+      setStatus(t('csv.added', { n: data.added.length }));
+      stageKey = null;
+      render(data.room);
+    } catch (e) {
+      setStatus(e.message || t('error'));
+      if (e.rows) {
+        $('csv-errors').replaceChildren(...e.rows.map((r) => el('li', { class: 'error small', text: t('csv.row', r) })));
+      }
+    }
   }
 
   function renderMembers(v) {
@@ -550,6 +604,7 @@
 
   async function stageClosed(stage, v) {
     setActions(el('a', { class: 'btn primary block', href: '/rooms/new', text: t('result.newRoom') }),
+      v.self.host ? el('a', { class: 'btn block', href: R + '/result.csv', download: '', text: t('csv.download') }) : null,
       el('a', { class: 'btn block', href: '/', text: t('result.home') }));
     let r;
     try { ({ data: r } = await Api.get(R + '/result')); } catch (e) { handleError(e); return; }
@@ -683,6 +738,13 @@
     $('settings-summary').textContent = t('settings');
     $('title-label').textContent = t('titleLabel');
     $('settings-save').textContent = t('save');
+    $('group-label').textContent = t('room.group');
+    $('csv-title').textContent = t('csv.title');
+    $('csv-hint').textContent = t('csv.hint');
+    $('csv-sample').textContent = t('csv.sample');
+    $('csv-file-label').textContent = t('csv.file');
+    $('csv-upload').textContent = t('csv.upload');
+    $('csv-form').addEventListener('submit', uploadCsv);
 
     $('copy-link').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(location.origin + '/join/' + code); setStatus(t('copied')); }

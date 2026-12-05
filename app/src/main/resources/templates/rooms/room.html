@@ -27,8 +27,25 @@
     <form id="settings-form" class="stack">
       <label for="title-input" id="title-label"></label>
       <input id="title-input" name="title" required minlength="2" maxlength="40">
+      <div id="group-field" hidden>
+        <label for="group-select" id="group-label"></label>
+        <select id="group-select"></select>
+      </div>
       <button type="submit" class="btn" id="settings-save"></button>
     </form>
+    <section class="csv-box" aria-labelledby="csv-title">
+      <h3 id="csv-title"></h3>
+      <p class="muted small" id="csv-hint"></p>
+      <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a>
+      <form id="csv-form" class="stack">
+        <label for="csv-file" id="csv-file-label"></label>
+        <input type="file" id="csv-file" name="file" accept=".csv,text/csv">
+        <button type="submit" class="btn" id="csv-upload"></button>
+      </form>
+      <ul id="csv-errors" class="list errors" aria-live="polite"></ul>
+      <p class="muted small" id="csv-list-title"></p>
+      <ul id="csv-list" class="list"></ul>
+    </section>
   </details>
 
   <section id="stage" class="card" aria-live="polite"></section>

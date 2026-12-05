@@ -38,10 +38,10 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/rooms/**", "/rooms", "/join", "/join/**", "/signup", "/login",
-                        "/group-invites/**", "/games/**", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
+                        "/games/**", "/css/**", "/js/**", "/samples/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/api/rooms", "/api/rooms/**").permitAll()
-                .requestMatchers("/me/**", "/groups/**", "/api/me/**", "/api/groups/**",
-                        "/api/group-invites/**").authenticated()
+                .requestMatchers("/me/**", "/groups/**", "/group-invites/**", "/api/me/**", "/api/groups", "/api/groups/**",
+                        "/api/group-invites/**", "/api/menus").authenticated()
                 .anyRequest().denyAll())
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())

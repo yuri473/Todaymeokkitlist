@@ -40,6 +40,18 @@ public class Menu {
 
     protected Menu() {}
 
+    /** 모임 교체 추천으로 확정된 직접 추가 메뉴를 카탈로그에 올린다. 성분 정보는 UNKNOWN. */
+    public static Menu userAdded(String canonicalKey, String name, MenuCategory category, String sourceRef) {
+        Menu m = new Menu();
+        m.canonicalKey = canonicalKey;
+        m.name = name;
+        m.category = category;
+        m.allergenStatus = "UNKNOWN";
+        m.allergenTags = "[]";
+        m.sourceRef = sourceRef;
+        return m;
+    }
+
     public Long getId() { return id; }
     public String getCanonicalKey() { return canonicalKey; }
     public String getName() { return name; }

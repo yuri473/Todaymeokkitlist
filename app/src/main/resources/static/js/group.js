@@ -1,0 +1,144 @@
+// 메뉴 목록(모임) 화면: 20개 메뉴, 새 방, 날짜별 최종 메뉴, 멤버, 초대, 교체 추천
+(function () {
+  const root = document.getElementById('group');
+  const id = root.dataset.id;
+  const me = root.dataset.me;
+  const G = '/api/groups/' + encodeURIComponent(id);
+  const $ = (x) => document.getElementById(x);
+  const EN = t('lang') === 'en';
+  let data = null;
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    }
+    kids.forEach((c) => c && e.append(c));
+    return e;
+  }
+  const btn = (text, onclick, cls) => el('button', { type: 'button', class: 'btn ' + (cls || ''), text, onclick });
+  const status = (m) => { $('status').textContent = m || ''; };
+  const name = (m) => (EN && m.nameEn) ? m.nameEn : m.name;
+  const dateText = (iso) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(new Date(iso));
+
+  async function load() {
+    try { ({ data } = await Api.get(G)); render(); } catch (e) { status(e.message); }
+  }
+  async function act(fn, ok) {
+    try { const r = await fn(); if (r && r.data && r.data.menus) { data = r.data; render(); } else await load(); status(ok || ''); }
+    catch (e) { status(e.message || t('error')); }
+  }
+
+  function render() {
+    const body = $('group-body');
+    body.replaceChildren(menusSection(), historySection(), membersSection(), data.owner ? inviteSection() : null,
+      data.owner ? recommendSection() : null);
+    $('actions').replaceChildren(btn(t('group.newRoom'), async () => {
+      try {
+        const { data: room } = await Api.post('/api/rooms', { groupId: id });
+        location.href = '/rooms/' + encodeURIComponent(room.code);
+      } catch (e) { status(e.message); }
+    }, 'primary block'));
+  }
+
+  function menusSection() {
+    const grid = el('div', { class: 'menu-grid' });
+    for (const m of data.menus) {
+      const card = el('div', { class: 'menu-card static' }, el('span', { text: m.position + '. ' + name(m) }),
+        el('small', { class: 'muted', text: t('cat.' + m.category) }));
+      if (data.owner) card.append(btn(t('group.replace'), () => replaceBox(card, m), 'small link'));
+      grid.append(card);
+    }
+    return el('section', null, el('h2', { text: t('group.menus') }), grid);
+  }
+
+  /** 한 칸 바꾸기: 카탈로그 검색 → 선택하면 20개 전체를 PUT */
+  function replaceBox(card, slot) {
+    const input = el('input', { type: 'search', placeholder: t('group.replaceWith', { name: name(slot) }), 'aria-label': t('group.replaceWith', { name: name(slot) }) });
+    const results = el('ul', { class: 'list results' });
+    let timer;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const q = input.value.trim();
+        if (!q) { results.replaceChildren(); return; }
+        const { data: items } = await Api.get('/api/menus?q=' + encodeURIComponent(q));
+        const inList = new Set(data.menus.map((m) => m.menuId));
+        results.replaceChildren(...items.filter((i) => !inList.has(i.id)).slice(0, 6).map((i) =>
+          el('li', null, btn(name(i) + ' · ' + t('cat.' + i.category), () => {
+            const ids = data.menus.map((m) => m.menuId);
+            ids[slot.position - 1] = i.id;
+            act(() => Api.put(G + '/menus', { menuIds: ids }), t('group.replaced'));
+          }, 'link'))));
+      }, 250);
+    });
+    card.replaceChildren(input, results);
+    input.focus();
+  }
+
+  function historySection() {
+    const list = el('ul', { class: 'list' });
+    for (const h of data.history) {
+      const menuText = h.finalMenu ? ((EN && h.finalMenuEn) ? h.finalMenuEn : h.finalMenu) : t('group.noDecision');
+      const label = dateText(h.closedAt) + ' · ' + menuText;
+      list.append(el('li', null, h.code ? el('a', { href: '/rooms/' + h.code, text: label }) : el('span', { text: label })));
+    }
+    if (!data.history.length) list.append(el('li', { class: 'muted', text: t('group.historyEmpty') }));
+    return el('section', null, el('h2', { text: t('group.history') }), list);
+  }
+
+  function membersSection() {
+    const list = el('ul', { class: 'list members' });
+    for (const m of data.members) {
+      const li = el('li', null, el('span', { class: 'name', text: m.displayName }),
+        m.owner ? el('span', { class: 'tag host', text: t('group.owner') }) : null);
+      if (data.owner && !m.owner) {
+        li.append(btn(t('group.kick'), () => {
+          if (confirm(t('group.kickConfirm', { name: m.displayName }))) act(() => Api.del(G + '/members/' + m.userId));
+        }, 'small'));
+      }
+      if (!data.owner && m.userId === me) {
+        li.append(btn(t('group.leave'), async () => {
+          if (!confirm(t('group.leaveConfirm'))) return;
+          try { await Api.del(G + '/members/' + me); location.href = '/me/lists'; } catch (e) { status(e.message); }
+        }, 'small'));
+      }
+      list.append(li);
+    }
+    return el('section', null, el('h2', { text: t('group.members') }), list);
+  }
+
+  function inviteSection() {
+    const out = el('div');
+    const make = btn(t('group.inviteMake'), async () => {
+      try {
+        const { data: inv } = await Api.post(G + '/invites');
+        const url = location.origin + inv.path;
+        const field = el('input', { type: 'text', readonly: true, value: url, 'aria-label': t('group.invite') });
+        out.replaceChildren(field, btn(t('copyLink'), async () => {
+          try { await navigator.clipboard.writeText(url); status(t('copied')); } catch (e) { field.select(); status(t('copyFailed')); }
+        }, 'small'), el('p', { class: 'muted small', text: t('group.inviteHint') }));
+        make.textContent = t('group.inviteRotate');
+      } catch (e) { status(e.message); }
+    });
+    return el('section', { class: 'card' }, el('h2', { text: t('group.invite') }), make, out);
+  }
+
+  function recommendSection() {
+    const box = el('section', { class: 'card' }, el('h2', { text: t('group.recommend') }),
+      el('p', { class: 'muted small', text: t('group.recommendLead') }));
+    if (!data.recommendations.length) box.append(el('p', { class: 'muted', text: t('group.recommendNone') }));
+    for (const r of data.recommendations) {
+      const select = el('select', { 'aria-label': t('group.recommendPosition') },
+        ...data.menus.map((m) => el('option', { value: m.position, text: m.position + '. ' + name(m) })));
+      box.append(el('div', { class: 'row' }, el('span', { text: t('group.recommendItem', { name: name(r), n: r.rooms }) }),
+        select, btn(t('group.recommendApply'), () =>
+          act(() => Api.post(G + '/recommendations', { key: r.key, position: Number(select.value) }), t('group.replaced')), 'small')));
+    }
+    return box;
+  }
+
+  document.addEventListener('DOMContentLoaded', load);
+})();

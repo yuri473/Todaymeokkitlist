@@ -20,7 +20,26 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> handleApi(ApiException e) {
         return ResponseEntity.status(e.status())
-                .body(ApiError.of(e.code(), e.getMessage(), e.fields(), requestId()));
+                .body(ApiError.of(e.code(), e.getMessage(), e.fields(), requestId(), e.rows()));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleTooLarge(Exception e) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(ApiError.of("FILE_TOO_LARGE", "CSV 파일은 64KB 이하로 올려 주세요.", Map.of(), requestId()));
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ApiError> handleMultipart(Exception e) {
+        return ResponseEntity.badRequest()
+                .body(ApiError.of("FILE_REQUIRED", "CSV 파일을 선택해 주세요.", Map.of(), requestId()));
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMediaType(Exception e) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ApiError.of("UNSUPPORTED_FORMAT", "지원하지 않는 형식이에요.", Map.of(), requestId()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -29,7 +29,9 @@ public record RoomView(
         MyBallot myBallot,
         Decision decision,
         /** 3차 게임 진행 상태. 게임 단계가 아니면 null. */
-        Game game) {
+        Game game,
+        /** 대기실에서 고른 메뉴 목록(모임). 없으면 null. */
+        String groupId) {
 
     public record Phase(String id, String kind, int attempt) {}
 

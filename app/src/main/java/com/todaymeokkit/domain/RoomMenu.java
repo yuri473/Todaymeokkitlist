@@ -62,6 +62,20 @@ public class RoomMenu {
         return m;
     }
 
+    /** CSV 후보. 이름은 원문 그대로, 카탈로그와 같은 메뉴면 연결만 해 둔다. */
+    public static RoomMenu csv(Long roomId, String nameKey, String name, MenuCategory category, Long catalogMenuId,
+                               int position) {
+        RoomMenu m = new RoomMenu();
+        m.roomId = roomId;
+        m.catalogMenuId = catalogMenuId;
+        m.nameKey = nameKey;
+        m.name = name;
+        m.category = category;
+        m.origin = MenuOrigin.CSV;
+        m.position = (short) position;
+        return m;
+    }
+
     public Long getId() { return id; }
     public Long getRoomId() { return roomId; }
     public Long getCatalogMenuId() { return catalogMenuId; }
