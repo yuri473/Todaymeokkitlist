@@ -80,6 +80,12 @@ public class BattleRoom {
         this.stateVersion++;
     }
 
+    /** 대기실에서 메뉴 목록(모임) 선택/해제. */
+    public void useGroup(Long groupId) {
+        this.groupId = groupId;
+        this.stateVersion++;
+    }
+
     public void rename(String title) {
         this.title = title;
         this.stateVersion++;

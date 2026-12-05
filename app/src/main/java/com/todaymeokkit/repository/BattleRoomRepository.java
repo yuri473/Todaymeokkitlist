@@ -23,6 +23,10 @@ public interface BattleRoomRepository extends JpaRepository<BattleRoom, Long> {
     @Query("select r from BattleRoom r where r.id = :id")
     Optional<BattleRoom> findByIdForUpdate(@Param("id") Long id);
 
+    /** 모임 공동 기록: 이 목록으로 진행해 끝난 방 (index group_history(group_id, closed_at)). */
+    @Query("select r from BattleRoom r where r.groupId = :groupId and r.state = :closed order by r.closedAt desc, r.id desc")
+    List<BattleRoom> findClosedByGroup(@Param("groupId") Long groupId, @Param("closed") RoomState closed);
+
     /** 기한이 된 타이머 (index room_timer(phase_due_at)). */
     @Query("select r.code from BattleRoom r where r.state <> :closed and r.phaseDueAt is not null and r.phaseDueAt <= :now")
     List<String> findDueCodes(@Param("closed") RoomState closed, @Param("now") Instant now);

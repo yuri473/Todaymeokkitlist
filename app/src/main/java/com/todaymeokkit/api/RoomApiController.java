@@ -53,7 +53,7 @@ public class RoomApiController {
     public ResponseEntity<RoomView> create(@Valid @RequestBody NicknameRequest body, Locale locale,
                                            HttpServletRequest req, HttpServletResponse res) {
         RoomView view = rooms.create(actors.currentOrIssue(req, res), ActorResolver.nicknameOrDisplayName(body.nickname()),
-                messages.getMessage("room.defaultTitle", null, locale));
+                messages.getMessage("room.defaultTitle", null, locale), body.groupId());
         return ResponseEntity.created(URI.create("/api/rooms/" + view.code())).body(view);
     }
 
@@ -92,7 +92,8 @@ public class RoomApiController {
     @PutMapping("/{code}/settings")
     public RoomView settings(@PathVariable("code") String code, @Valid @RequestBody SettingsRequest body,
                              HttpServletRequest req) {
-        return rooms.updateSettings(actor(code, req), code, body.title(), body.stateVersion());
+        return rooms.updateSettings(actor(code, req), code, body.getTitle(), body.getGroupId(), body.groupIdPresent(),
+                body.getStateVersion());
     }
 
     @PostMapping("/{code}/start")

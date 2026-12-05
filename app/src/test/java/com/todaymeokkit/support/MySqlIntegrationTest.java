@@ -71,9 +71,11 @@ public abstract class MySqlIntegrationTest {
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
         for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",
-                "room_menu", "participant", "battle_room", "guest_identity", "app_user"}) {
+                "room_menu", "participant", "battle_room", "guest_identity", "group_menu", "group_member", "menu_group", "app_user"}) {
             jdbc.update("DELETE FROM " + table);
         }
+        // 교체 추천으로 카탈로그에 올라간 메뉴 (참조하는 행을 지운 뒤)
+        jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'group:%'");
     }
 
     // ------------------------------------------------------------ HTTP helpers

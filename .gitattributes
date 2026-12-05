@@ -2,3 +2,5 @@
 *.bat text eol=crlf
 gradlew text eol=lf
 *.jar binary
+# 샘플 CSV는 BOM·CRLF를 그대로 유지
+app/src/main/resources/static/samples/*.csv binary

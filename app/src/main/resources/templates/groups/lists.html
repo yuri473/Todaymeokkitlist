@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{group.lists.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="#{group.lists.title}">내 메뉴 목록</h1>
+  <p class="muted" th:text="#{group.lists.lead}"></p>
+  <ul class="list" th:if="${!groups.isEmpty()}">
+    <li th:each="g : ${groups}">
+      <a th:href="@{/groups/{id}(id=${g.id})}" th:text="${g.name}">목록</a>
+      <span class="tag host" th:if="${g.owner}" th:text="#{group.lists.owner}">소유</span>
+      <span class="muted small" th:text="#{group.lists.members(${g.memberCount})}"></span>
+    </li>
+  </ul>
+  <p class="muted" th:if="${groups.isEmpty()}" th:text="#{group.lists.empty}"></p>
+  <form method="post" th:action="@{/me/lists}" class="stack card">
+    <label for="name" th:text="#{group.create.name}">새 목록 이름</label>
+    <input id="name" name="name" th:value="${name}" required maxlength="40" th:placeholder="#{group.create.placeholder}">
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <button type="submit" class="btn primary" th:text="#{group.create.submit}">목록 만들기</button>
+  </form>
+</main>
+</body>
+</html>
