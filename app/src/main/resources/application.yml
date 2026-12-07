@@ -66,6 +66,9 @@ app:
     five-seconds-lead-seconds: 5
     record-grace-seconds: 2
     animation-ms: 4000
+  rate-limit:
+    # 방 만들기·입장 POST, IP당 1분 (명세 §9). 환경변수 APP_RATELIMIT_CREATEJOINPERMINUTE 로 바꿀 수 있다
+    create-join-per-minute: 20
   csv:
     max-bytes: 65536
     max-added: 36

@@ -33,7 +33,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper mapper, LoginHandlers login,
-                                                   AccountService accounts) throws Exception {
+                                                   AccountService accounts,
+                                                   org.springframework.web.servlet.LocaleResolver locales,
+                                                   com.todaymeokkit.web.ServerText text) throws Exception {
         RequestMatcher api = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
         http
             .authorizeHttpRequests(auth -> auth
@@ -42,19 +44,24 @@ public class SecurityConfig {
                 .requestMatchers("/api/rooms", "/api/rooms/**").permitAll()
                 .requestMatchers("/me/**", "/groups/**", "/group-invites/**", "/api/me/**", "/api/groups", "/api/groups/**",
                         "/api/group-invites/**", "/api/menus").authenticated()
-                .anyRequest().denyAll())
+                // 그 밖의 경로는 컨트롤러가 없으면 404. 로그인 화면으로 보내지 않는다
+                .anyRequest().permitAll())
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .exceptionHandling(ex -> ex
                 .defaultAuthenticationEntryPointFor((req, res, e) ->
-                        writeJson(res, mapper, 401, "LOGIN_REQUIRED", "로그인이 필요해요."), api)
+                        writeJson(res, mapper, 401, "LOGIN_REQUIRED", text.translate("로그인이 필요해요.", locales.resolveLocale(req))), api)
                 // 화면 요청은 Accept 헤더와 무관하게 로그인 페이지로 (로그인 후 원래 페이지로 돌아온다)
                 .defaultAuthenticationEntryPointFor(
                         new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login"),
                         org.springframework.security.web.util.matcher.AnyRequestMatcher.INSTANCE)
                 .defaultAccessDeniedHandlerFor((req, res, e) ->
-                        writeJson(res, mapper, 403, "FORBIDDEN", "요청을 처리할 수 없어요. 새로고침 후 다시 시도해 주세요."), api))
+                        writeJson(res, mapper, 403, "FORBIDDEN", text.translate("요청을 처리할 수 없어요. 새로고침 후 다시 시도해 주세요.",
+                                locales.resolveLocale(req))), api)
+                // 화면 요청의 거부(CSRF 등)는 오류 화면으로. 핸들러가 하나뿐이면 모든 요청에 쓰이므로 명시한다
+                .defaultAccessDeniedHandlerFor(new org.springframework.security.web.access.AccessDeniedHandlerImpl(),
+                        org.springframework.security.web.util.matcher.AnyRequestMatcher.INSTANCE))
             .userDetailsService(accounts)
             .addFilterBefore(login.limitFilter(),
                     org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)

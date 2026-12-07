@@ -42,6 +42,9 @@
     return s;
   }
 
+  // 앱에서 고른 언어를 독립 미니게임 페이지와 공유 (같은 브라우저에 저장)
+  try { if (dict.lang) localStorage.setItem('tmk-lang', dict.lang); } catch (e) { /* 저장 불가 환경 */ }
+
   window.Api = {
     get: (u) => api('GET', u),
     post: (u, b) => api('POST', u, b),

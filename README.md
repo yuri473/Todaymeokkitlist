@@ -63,6 +63,14 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 
 > 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
 
+## 운영 메모
+
+- **오류 ID**: 오류 화면과 API 오류(`error.requestId`)의 ID가 서버 로그 줄 앞 `[...]`과 같다. 문의를 받으면 그 ID로 로그를 찾는다.
+- **요청 제한**: 방 만들기·입장은 IP당 1분 20회(명세 §9). 한 공유기(같은 공인 IP)로 여러 명이 동시에 시연할 때는
+  `APP_RATELIMIT_CREATEJOINPERMINUTE=100`처럼 환경변수로 올릴 수 있다. 로그인 실패는 IP+아이디 5분 5회.
+- **언어**: 기본 한국어, 홈 메뉴의 English로 바꾸면 같은 브라우저에 저장된다. 서버 메시지 번역은
+  `app/src/main/resources/i18n/server-en.tsv`(한국어 원문 → 영어)에 있다.
+
 ## 독립 미니게임
 
 서버 없이 `app/src/main/resources/static/games/standalone.html`을 브라우저로 바로 열면 된다.
@@ -108,5 +116,6 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
   - [x] CSV 후보 업로드·결과 CSV 다운로드 (T14)
   - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전, 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
   - [x] Menu Data Builder: 식약처 통합식품영양성분정보 354,831행 → 메뉴 723개, MySQL 반영·재실행 변경 0 (T16) — [data-builder/README.md](data-builder/README.md), [data/sources.md](data/sources.md)
-  - [ ] 영어 UI 최종 점검
+  - [x] 영어 UI 최종 점검: 서버 오류·폼·CSV 행 오류까지 번역(i18n/server-en.tsv), 독립 게임도 앱 언어를 따름
+  - [x] 보안 마무리: 방 만들기·입장 IP당 1분 20회 제한, 없는 경로는 404 오류 화면(오류 ID), 로그에 초대 토큰 가림
 - [ ] 6. 제출 검증: 덤프 복원, ZIP 재현, PPT (T17)

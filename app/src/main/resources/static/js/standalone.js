@@ -36,7 +36,11 @@
     },
   };
   const TYPES = ['ROULETTE', 'PINBALL', 'LADDER', 'FIVE_SECONDS'];
-  let lang = (function () { try { return localStorage.getItem('tmk-lang') || 'ko'; } catch (e) { return 'ko'; } })();
+  // 저장된 언어(앱에서 고른 값 포함) → 앱의 lang 쿠키 → 기본 한국어
+  let lang = (function () {
+    try { const v = localStorage.getItem('tmk-lang'); if (v === 'en' || v === 'ko') return v; } catch (e) { /* file:// 등 */ }
+    return /(?:^|; )lang=en/.test(document.cookie) ? 'en' : 'ko';
+  })();
   let type = 'ROULETTE';
   let busy = false;
   let fiveRun = null;

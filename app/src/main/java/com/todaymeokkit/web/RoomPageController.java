@@ -26,9 +26,11 @@ public class RoomPageController {
     private final MessageSource messages;
     private final AppProperties props;
     private final RoomTimerService timers;
+    private final ServerText text;
 
     public RoomPageController(RoomService rooms, ActorResolver actors, MessageSource messages, AppProperties props,
-                              RoomTimerService timers) {
+                              RoomTimerService timers, ServerText text) {
+        this.text = text;
         this.timers = timers;
         this.rooms = rooms;
         this.actors = actors;
@@ -51,7 +53,7 @@ public class RoomPageController {
             return "redirect:/rooms/" + view.code();
         } catch (ApiException e) {
             model.addAttribute("nickname", nickname);
-            model.addAttribute("error", e.getMessage());
+            model.addAttribute("error", text.translate(e.getMessage(), locale));
             res.setStatus(e.status().value());
             return "rooms/new";
         }
@@ -88,7 +90,7 @@ public class RoomPageController {
 
     @PostMapping("/join/{code}")
     public String join(@PathVariable("code") String code, @RequestParam(name = "nickname", defaultValue = "") String nickname, Model model,
-                       HttpServletRequest req, HttpServletResponse res) {
+                       Locale locale, HttpServletRequest req, HttpServletResponse res) {
         try {
             timers.applyDue(code);
             rooms.join(actors.currentOrIssue(req, res), code, nickname);
@@ -101,7 +103,7 @@ public class RoomPageController {
                 default -> {
                     model.addAttribute("room", rooms.summary(actors.current(req), code));
                     model.addAttribute("nickname", nickname);
-                    model.addAttribute("error", e.getMessage());
+                    model.addAttribute("error", text.translate(e.getMessage(), locale));
                     res.setStatus(e.status().value());
                     yield "rooms/join";
                 }
