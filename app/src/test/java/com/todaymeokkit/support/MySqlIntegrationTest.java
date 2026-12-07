@@ -76,6 +76,9 @@ public abstract class MySqlIntegrationTest {
         }
         // 교체 추천으로 카탈로그에 올라간 메뉴 (참조하는 행을 지운 뒤)
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'group:%'");
+        // Menu Data Builder 테스트 행(확장 메뉴)과 그 별칭
+        jdbc.update("DELETE a FROM menu_alias a JOIN menu m ON m.id = a.menu_id WHERE m.source_ref LIKE 'mfds-nutri-std:%'");
+        jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'mfds-nutri-std:%'");
     }
 
     // ------------------------------------------------------------ HTTP helpers

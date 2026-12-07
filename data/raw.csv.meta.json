@@ -1,0 +1,10 @@
+{
+  "format": "mfds-nutri-std",
+  "sourceFile": "mfds-nutri-std.csv.gz",
+  "sourceSha256": "385cd19f51442d81cefc06ea337cfc02f962398210f574228d5ce50bfd2e65da",
+  "sourceEncoding": "UTF-8",
+  "sourceColumns": 45,
+  "sourceRows": 354831,
+  "excludedProcessedFood": 335162,
+  "keptFoodRows": 19669
+}

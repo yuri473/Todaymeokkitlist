@@ -17,5 +17,7 @@ bin/
 *.log
 .env
 application-local.yml
-# 재배포 금지 원천 데이터는 커밋하지 않는다 (명세 §10)
-data/raw/
+# 원천 데이터: 압축 보관본(.csv.gz)만 커밋, 풀어 둔 원본·다운로드 중 파일은 제외
+data/source/*.csv
+data/source/*.part
+data/raw.csv.tmp
