@@ -28,8 +28,12 @@ app/                     웹 앱 (Spring Boot)
     static/games/        독립 미니게임 (standalone.html, 서버 없이 file:// 로 동작)
     static/js/game-core.js  게임 계산·그리기 공용 코어 (방 화면과 독립 페이지가 같이 사용)
     messages*.properties 한국어(기본) / 영어
-data-builder/            Menu Data Builder CLI (웹과 별도 프로그램)
-data/rules/              Builder 규칙 파일 (aliases.csv 등)
+data-builder/            Menu Data Builder CLI (웹과 별도 프로그램, README 참고)
+data/source/             공공데이터 원본 보관본 (gzip)
+data/raw.csv             원본 → 중간 CSV (음식 행)
+data/rules/              Builder 규칙 파일 (별칭·제외·분류)
+data/output/             Builder 실제 실행 결과 (정제 데이터·검수 목록·리포트)
+data/sources.md          데이터 출처·이용조건·매핑·처리 통계
 docs/                    기획서 · 명세서
 evidence/                평가 증빙 (테스트 기록, Builder 실제 출력)
 ```
@@ -103,5 +107,6 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
 - [ ] 5. 평가 기능 (T13–T16)
   - [x] CSV 후보 업로드·결과 CSV 다운로드 (T14)
   - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전, 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
-  - [ ] Menu Data Builder (T16), 영어 UI 최종 점검
+  - [x] Menu Data Builder: 식약처 통합식품영양성분정보 354,831행 → 메뉴 723개, MySQL 반영·재실행 변경 0 (T16) — [data-builder/README.md](data-builder/README.md), [data/sources.md](data/sources.md)
+  - [ ] 영어 UI 최종 점검
 - [ ] 6. 제출 검증: 덤프 복원, ZIP 재현, PPT (T17)
