@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 public class GroupPageController {
     private final GroupService groups;
+    private final ServerText text;
 
-    public GroupPageController(GroupService groups) {
+    public GroupPageController(GroupService groups, ServerText text) {
         this.groups = groups;
+        this.text = text;
     }
 
     @GetMapping("/me/lists")
@@ -26,12 +28,13 @@ public class GroupPageController {
 
     @PostMapping("/me/lists")
     public String create(@AuthenticationPrincipal AccountPrincipal user,
-                         @RequestParam(name = "name", defaultValue = "") String name, Model model, HttpServletResponse res) {
+                         @RequestParam(name = "name", defaultValue = "") String name, Model model,
+                         java.util.Locale locale, HttpServletResponse res) {
         try {
             return "redirect:/groups/" + groups.create(user.getId(), name).id();
         } catch (ApiException e) {
             model.addAttribute("groups", groups.mine(user.getId()));
-            model.addAttribute("error", e.getMessage());
+            model.addAttribute("error", text.translate(e.getMessage(), locale));
             model.addAttribute("name", name);
             res.setStatus(400);
             return "groups/lists";

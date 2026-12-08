@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+  <h1 th:text="${status == 404} ? #{error.page.notFound} : (${status == 403} ? #{error.page.forbidden} : #{error.page.other})">오류</h1>
+  <p class="muted" th:text="#{error.page.status(${status})}"></p>
+  <p class="muted small" th:if="${requestId}" th:text="#{error.page.requestId(${requestId})}"></p>
+  <a class="btn primary" th:href="@{/}" th:text="#{common.home}">홈으로</a>
+</main>
+</body>
+</html>

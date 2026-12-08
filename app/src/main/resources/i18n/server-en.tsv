@@ -1,0 +1,86 @@
+# 서버 메시지 영어 번역 (gettext 방식: 원문 한국어 → 영어). {0},{1}은 숫자·이름 자리.
+# 형식: 한국어<TAB>영어. 영어 모드에서만 쓰이고, 한국어 모드는 원문 그대로다.
+이미 투표를 확정했어요.	You've already submitted.
+CSV 파일은 64KB 이하로 올려 주세요.	CSV files must be 64KB or smaller.
+CSV 파일을 선택해 주세요.	Please choose a CSV file.
+이 메뉴 목록의 멤버만 쓸 수 있어요.	Only members of this list can use it.
+메뉴 목록을 찾을 수 없어요.	Menu list not found.
+지금은 방장을 넘겨받을 수 없어요.	You can't become the host right now.
+방장만 할 수 있어요.	Only the host can do this.
+신원을 확인할 수 없어요.	We couldn't identify you. Please reload.
+초대 링크가 올바르지 않거나 새로 바뀌었어요.	This invite link is invalid or was replaced.
+모임 멤버가 아니에요.	Not a member of this list.
+이 방의 메뉴가 아니에요.	That menu isn't in this room.
+이번 경기 참가자가 아니에요.	You're not playing in this round.
+응원한 사람만 참가할 수 있어요.	Only people who cheered can play.
+한 표 이상 들어와야 마감할 수 있어요.	At least one submission is needed to close.
+준비한 사람이 없어요.	Nobody is ready.
+기록을 받을 수 있는 시간이 아니에요.	Records aren't being accepted right now.
+소유자는 모임을 나갈 수 없어요.	The owner can't leave the list.
+목록 소유자만 할 수 있어요.	Only the list owner can do this.
+먼저 방에 입장해 주세요.	Please join the room first.
+이미 마감된 단계예요. 새로고침해 주세요.	This round has already closed. Please reload.
+준비한 사람이 있으면 게임으로 진행해 주세요.	Some people are ready, so start the game with them.
+추천 목록이 바뀌었어요. 새로고침해 주세요.	The suggestions changed. Please reload.
+이미 기록을 냈어요.	You've already submitted a record.
+대기실에서만 CSV를 올릴 수 있어요.	CSV upload is only available in the waiting room.
+대기실에서만 바꿀 수 있어요.	This can only be changed in the waiting room.
+대기실에서만 지울 수 있어요.	This can only be removed in the waiting room.
+이미 시작된 방이라 새로 들어갈 수 없어요.	This room has already started, so new people can't join.
+이미 시작된 방이에요.	This room has already started.
+이미 끝난 방이에요.	This room has ended.
+방을 찾을 수 없어요. 링크나 코드를 확인해 주세요.	Room not found. Please check the link or code.
+방 상태가 바뀌었어요. 새로고침해 주세요.	The room changed. Please reload.
+방 상태가 바뀌었어요.	The room changed.
+이미 응원할 메뉴를 골랐어요.	You've already picked a menu to cheer for.
+.csv 파일만 올릴 수 있어요.	Only .csv files can be uploaded.
+분류를 골라 주세요.	Please choose a category.
+마감을 확인해 주세요.	Please confirm closing.
+메뉴 이름은 1–60자로 입력해 주세요.	Menu names must be 1–60 characters.
+기록은 0–10000ms 사이여야 해요.	The record must be between 0 and 10000 ms.
+잘못된 목록 ID예요.	Invalid list ID.
+CSV로 추가한 메뉴만 지울 수 있어요.	Only menus added from CSV can be removed.
+게임 후보 중에서 골라 주세요.	Please pick one of the game candidates.
+잘못된 ID예요.	Invalid ID.
+후보 중에서 골라 주세요.	Please pick one of the candidates.
+같은 메뉴를 두 번 넣을 수 없어요.	The same menu can't be added twice.
+메뉴는 정확히 20개여야 해요.	The list must have exactly 20 menus.
+없는 메뉴예요.	That menu doesn't exist.
+같은 메뉴를 두 번 고를 수 없어요.	You can't pick the same menu twice.
+메뉴는 최대 {0}개까지 고를 수 있어요.	You can pick up to {0} menus.
+메뉴를 다시 골라 주세요.	Please choose the menus again.
+MAJORITY 또는 GAME 중 하나를 골라 주세요.	Please choose MAJORITY or GAME.
+목록 이름은 1–40자로 입력해 주세요.	List names must be 1–40 characters.
+닉네임은 2–20자로 입력해 주세요.	Nicknames must be 2–20 characters.
+1–20 중 바꿀 칸을 골라 주세요.	Please choose a slot from 1 to 20.
+1–{0} 중에서 골라 주세요.	Please choose a number from 1 to {0}.
+출발 번호를 골라 주세요.	Please choose a starting number.
+방 제목은 2–40자로 입력해 주세요.	Room titles must be 2–40 characters.
+방 제목을 입력해 주세요.	Please enter a room title.
+방법을 골라 주세요.	Please choose a method.
+2차 후보가 아닌 메뉴예요.	That menu isn't a round-2 candidate.
+메뉴마다 이유는 하나만 고를 수 있어요.	Choose only one reason per menu.
+빼는 이유를 골라 주세요.	Please choose a reason to skip.
+뺄 메뉴를 다시 골라 주세요.	Please choose the menus to skip again.
+방이 가득 찼어요. (최대 {0}명)	The room is full (max {0}).
+{0}명 이상 모여야 시작할 수 있어요.	At least {0} people are needed to start.
+입력값을 확인해 주세요.	Please check your input.
+요청 형식이 올바르지 않아요.	The request format is invalid.
+잠시 후 다시 시도해 주세요.	Something went wrong. Please try again shortly.
+지원하지 않는 형식이에요.	Unsupported format.
+로그인이 필요해요.	Please log in.
+요청을 처리할 수 없어요. 새로고침 후 다시 시도해 주세요.	The request couldn't be processed. Please reload and try again.
+요청이 너무 많아요. 잠시 후 다시 시도해 주세요.	Too many requests. Please try again in a moment.
+CSV에 고칠 곳이 있어요. 아무것도 추가하지 않았어요.	The CSV has problems, so nothing was added.
+UTF-8 인코딩이 아니에요. 엑셀에서는 'CSV UTF-8'로 저장해 주세요.	The file isn't UTF-8. In Excel, save it as "CSV UTF-8".
+닫는 따옴표 뒤에 글자가 있어요.	There are characters after a closing quote.
+따옴표 위치가 올바르지 않아요.	A quote is in the wrong place.
+따옴표가 닫히지 않았어요.	A quote isn't closed.
+{0}행과 같은 메뉴예요.	Same menu as row {0}.
+첫 줄은 name,category 헤더여야 해요.	The first line must be the header name,category.
+추가할 메뉴가 없어요.	There are no menus to add.
+이미 후보에 있는 메뉴예요. ({0})	Already a candidate ({0}).
+메뉴 이름은 1–60자, 제어문자 없이 입력해 주세요.	Menu names must be 1–60 characters without control characters.
+분류는 KOREAN, CHINESE, JAPANESE, WESTERN, OTHER 중 하나예요.	Category must be one of KOREAN, CHINESE, JAPANESE, WESTERN, OTHER.
+열은 name,category 두 개여야 해요.	Each row needs exactly two columns: name,category.
+CSV로 추가할 수 있는 메뉴는 모두 {0}개까지예요. (지금 {1}개)	Up to {0} menus can be added from CSV in total (currently {1}).

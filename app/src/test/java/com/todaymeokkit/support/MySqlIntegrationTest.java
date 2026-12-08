@@ -62,12 +62,14 @@ public abstract class MySqlIntegrationTest {
     @Autowired protected MutableClock clock;
     @Autowired protected ObjectMapper mapper;
     @Autowired protected ScriptedRandom random;
+    @Autowired protected com.todaymeokkit.config.RateLimitFilter rateLimit;
 
     /** 방 관련 데이터만 지운다. 카탈로그(menu, menu_alias)는 마이그레이션 시드를 유지한다. */
     @BeforeEach
     protected void cleanDatabase() {
         clock.set(T0);
         random.reset();
+        rateLimit.reset();
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
         for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",
@@ -103,14 +105,14 @@ public abstract class MySqlIntegrationTest {
     protected ResultActions post(Browser b, String url, String body) throws Exception {
         MockHttpServletRequestBuilder req = MockMvcRequestBuilders.post(url).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body == null ? "" : body);
-        if (b.guest != null) req.cookie(b.cookies());
+        if (b.cookies().length > 0) req.cookie(b.cookies());
         if (b.session != null) req.session(b.session);
         return mvc.perform(req);
     }
 
     protected ResultActions getAs(Browser b, String url) throws Exception {
         MockHttpServletRequestBuilder req = MockMvcRequestBuilders.get(url);
-        if (b.guest != null) req.cookie(b.cookies());
+        if (b.cookies().length > 0) req.cookie(b.cookies());
         if (b.session != null) req.session(b.session);
         return mvc.perform(req);
     }
@@ -152,9 +154,14 @@ public abstract class MySqlIntegrationTest {
     public static final class Browser {
         public Cookie guest;
         public org.springframework.mock.web.MockHttpSession session;
+        /** 'en'이면 영어 모드(홈 메뉴에서 English를 고른 브라우저) */
+        public String lang;
 
         public Cookie[] cookies() {
-            return guest == null ? new Cookie[0] : new Cookie[]{guest};
+            java.util.List<Cookie> out = new java.util.ArrayList<>();
+            if (guest != null) out.add(guest);
+            if (lang != null) out.add(new Cookie("lang", lang));
+            return out.toArray(new Cookie[0]);
         }
     }
 }

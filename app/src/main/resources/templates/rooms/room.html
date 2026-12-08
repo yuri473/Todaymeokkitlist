@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}">
+<main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}"
+      th:data-account="${#authorization.expression('isAuthenticated()')}">
   <p class="state-badge" id="state-label"></p>
   <h1 id="room-title"></h1>
   <p class="row">

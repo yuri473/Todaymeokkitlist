@@ -22,6 +22,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestIdFilter extends OncePerRequestFilter {
     public static final String MDC_KEY = "requestId";
+    /** 오류 화면(ERROR 디스패치)에서도 같은 ID를 쓰도록 요청 속성으로도 남긴다. */
+    public static final String ATTR = RequestIdFilter.class.getName() + ".id";
+    private static final java.util.regex.Pattern SECRET_PATH =
+            java.util.regex.Pattern.compile("^(/group-invites/)[^/]+");
     private static final Logger log = LoggerFactory.getLogger("access");
 
     @Override
@@ -30,13 +34,19 @@ public class RequestIdFilter extends OncePerRequestFilter {
         String requestId = UUID.randomUUID().toString();
         long start = System.nanoTime();
         MDC.put(MDC_KEY, requestId);
+        req.setAttribute(ATTR, requestId);
         res.setHeader("X-Request-Id", requestId);
         try {
             chain.doFilter(req, res);
         } finally {
             long ms = (System.nanoTime() - start) / 1_000_000;
-            log.info("{} {} -> {} ({} ms)", req.getMethod(), req.getRequestURI(), res.getStatus(), ms);
+            // 쿼리 문자열은 남기지 않고, 경로 속 초대 토큰은 가린다 (명세 §9)
+            log.info("{} {} -> {} ({} ms)", req.getMethod(), maskPath(req.getRequestURI()), res.getStatus(), ms);
             MDC.remove(MDC_KEY);
         }
+    }
+
+    static String maskPath(String uri) {
+        return uri == null ? "" : SECRET_PATH.matcher(uri).replaceFirst("$1***");
     }
 }

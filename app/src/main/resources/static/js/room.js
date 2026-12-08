@@ -124,10 +124,11 @@
         onclick: () => act(async () => { await Api.del(R + '/menus/' + m.id); return Api.get(R); }, t('csv.removed')) }))));
   }
 
-  // 내 메뉴 목록 선택: 계정이면 /api/groups가 목록을 주고, 게스트면 401이라 숨긴다
+  // 내 메뉴 목록 선택: 로그인한 방장만 (게스트는 요청하지 않는다)
   let groupsLoaded = false;
   async function loadGroups(v) {
     const sel = $('group-select');
+    if (root.dataset.account !== 'true') return;
     if (groupsLoaded) { if (document.activeElement !== sel) sel.value = v.groupId || ''; return; }
     groupsLoaded = true;
     try {
