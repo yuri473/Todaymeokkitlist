@@ -21,7 +21,55 @@ subprojects {
         }
         tasks.withType(Test).configureEach {
             useJUnitPlatform()
+            // TEST_DB_URL을 넣거나 빼면 테스트를 다시 실행한다 (없으면 MySQL 통합 테스트는 건너뜀)
+            inputs.property('testDbUrl', providers.environmentVariable('TEST_DB_URL').orElse(''))
             systemProperty 'file.encoding', 'UTF-8'
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 제출 ZIP (명세 §12): ./gradlew packageSubmission → build/submission/오늘뭐빼-기말프로젝트.zip
+// 테스트·DB 없이 파일만 모은다. 빌드 산출물·IDE 설정·풀어 둔 원본 CSV·비밀 파일은 넣지 않는다.
+// ---------------------------------------------------------------------------
+tasks.register('packageSubmission', Zip) {
+    group = 'distribution'
+    description = '평가 제출용 ZIP을 만든다 (README, 명세서, website-export, db, presentation, standalone-games, evidence)'
+    archiveFileName = '오늘뭐빼-기말프로젝트.zip'
+    destinationDirectory = layout.buildDirectory.dir('submission')
+    metadataCharset = 'UTF-8'
+    // Gradle 9 ZIP은 기본으로 권한을 644로 맞추므로 gradlew만 실행 권한을 준다
+    eachFile { if (it.name == 'gradlew') it.permissions { unix('rwxr-xr-x') } }
+    def root = rootDir
+
+    from(file("$root/submission/README.md"))
+    from(file("$root/docs/MENU_BATTLE_SPEC.md"))
+
+    into('website-export') {
+        from(root) {
+            include 'settings.gradle', 'build.gradle', 'gradlew', 'gradlew.bat', 'gradle/**',
+                    'README.md', '.gitignore', '.gitattributes',
+                    'app/build.gradle', 'app/src/**',
+                    'data-builder/build.gradle', 'data-builder/README.md', 'data-builder/src/**',
+                    'data/rules/**', 'data/raw.csv', 'data/raw.csv.meta.json', 'data/source/*.csv.gz',
+                    'data/output/**', 'data/sources.md', 'docs/**', 'db/**'
+            exclude '**/build/**', '**/.gradle/**', '**/bin/**', '**/.settings/**', '**/*.tmp', '**/.env'
+        }
+    }
+    into('db') { from("$root/db") { include 'menu_battle.sql' } }
+    into('presentation') { from("$root/presentation") { include '*.pptx' } }
+    // 서버 없이 여는 독립 미니게임: 상대 경로 구조 그대로 (games/standalone.html → ../js, ../css)
+    into('standalone-games') {
+        from("$root/app/src/main/resources/static") {
+            include 'games/standalone.html', 'js/game-core.js', 'js/standalone.js', 'css/app.css'
+        }
+        from("$root/submission/standalone-games-README.txt") { rename { 'README.txt' } }
+    }
+    into('evidence') {
+        from("$root/evidence")
+        into('builder') {
+            from("$root/data/sources.md")
+            from("$root/data/output") { into 'output' }
         }
     }
 }
