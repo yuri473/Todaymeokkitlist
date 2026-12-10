@@ -3,10 +3,10 @@
 <head th:replace="~{fragments/layout :: head(#{room.new.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
+<main class="container form-shell">
   <h1 th:text="#{room.new.title}">새 방 만들기</h1>
   <p class="muted" th:text="#{room.new.lead}"></p>
-  <form method="post" th:action="@{/rooms}" class="stack">
+  <form method="post" th:action="@{/rooms}" class="stack form-card">
     <label for="nickname" th:text="#{room.nickname}">닉네임</label>
     <input id="nickname" name="nickname" th:value="${nickname}" required minlength="2" maxlength="20"
            autocomplete="nickname" aria-describedby="nickname-hint nickname-error">

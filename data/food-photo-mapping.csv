@@ -1,0 +1,104 @@
+﻿canonical_key,name_ko,name_en,category,family,feature_tags_ko,dietary_status,photo_file,photo_source,photo_license,review_status
+김치찌개,김치찌개,Kimchi Stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,김치찌개.webp,,,PENDING_REVIEW
+된장찌개,된장찌개,Soybean paste stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,된장찌개.webp,,,PENDING_REVIEW
+순두부찌개,순두부찌개,Soft tofu stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,순두부찌개.webp,,,PENDING_REVIEW
+부대찌개,부대찌개,Army stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,부대찌개.webp,,,PENDING_REVIEW
+동태찌개,동태찌개,Pollock stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,동태찌개.webp,,,PENDING_REVIEW
+감자탕,감자탕,Pork bone stew,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,감자탕.webp,,,PENDING_REVIEW
+육개장,육개장,Spicy beef soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,육개장.webp,,,PENDING_REVIEW
+설렁탕,설렁탕,Ox bone soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,설렁탕.webp,,,PENDING_REVIEW
+갈비탕,갈비탕,Short rib soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,갈비탕.webp,,,PENDING_REVIEW
+삼계탕,삼계탕,Ginseng chicken soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,삼계탕.webp,,,PENDING_REVIEW
+국밥,국밥,Gukbap,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,국밥.webp,,,PENDING_REVIEW
+콩나물국밥,콩나물국밥,Bean sprout rice soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,콩나물국밥.webp,,,PENDING_REVIEW
+순대국,순대국,Blood sausage soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,순대국.webp,,,PENDING_REVIEW
+추어탕,추어탕,Loach soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,추어탕.webp,,,PENDING_REVIEW
+곰탕,곰탕,Beef soup,KOREAN,stew,국물|따뜻함|푸짐함,UNKNOWN,곰탕.webp,,,PENDING_REVIEW
+비빔밥,비빔밥,Bibimbap,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,비빔밥.webp,,,PENDING_REVIEW
+돌솥비빔밥,돌솥 비빔밥,Stone pot bibimbap,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,돌솥 비빔밥.webp,,,PENDING_REVIEW
+김치볶음밥,김치 볶음밥,Kimchi fried rice,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,김치 볶음밥.webp,,,PENDING_REVIEW
+볶음밥,볶음밥,Fried rice,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,볶음밥.webp,,,PENDING_REVIEW
+오므라이스,오므라이스,Omelet rice,WESTERN,rice,밥|푸짐함|개별 주문,UNKNOWN,오므라이스.webp,,,PENDING_REVIEW
+카레라이스,카레라이스,Curry rice,OTHER,rice,밥|푸짐함|개별 주문,UNKNOWN,카레라이스.webp,,,PENDING_REVIEW
+오징어덮밥,오징어 덮밥,Squid rice bowl,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,오징어 덮밥.webp,,,PENDING_REVIEW
+회덮밥,회덮밥,Sashimi rice bowl,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,회덮밥.webp,,,PENDING_REVIEW
+김밥,김밥,Gimbap,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,김밥.webp,,,PENDING_REVIEW
+충무김밥,충무김밥,Chungmu gimbap,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,충무김밥.webp,,,PENDING_REVIEW
+주먹밥,주먹밥,Rice balls,KOREAN,rice,밥|푸짐함|개별 주문,UNKNOWN,주먹밥.webp,,,PENDING_REVIEW
+유부초밥,유부 초밥,Inari sushi,JAPANESE,rice,밥|푸짐함|개별 주문,UNKNOWN,유부 초밥.webp,,,PENDING_REVIEW
+칼국수,칼국수,Knife-cut noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,칼국수.webp,,,PENDING_REVIEW
+잔치국수,잔치국수,Banquet noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,잔치국수.webp,,,PENDING_REVIEW
+비빔국수,비빔국수,Spicy mixed noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,비빔국수.webp,,,PENDING_REVIEW
+냉면,냉면,Cold noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,냉면.webp,,,PENDING_REVIEW
+물냉면,물냉면,Cold broth noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,물냉면.webp,,,PENDING_REVIEW
+비빔냉면,비빔냉면,Spicy cold noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,비빔냉면.webp,,,PENDING_REVIEW
+막국수,막국수,Buckwheat noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,막국수.webp,,,PENDING_REVIEW
+쫄면,쫄면,Chewy spicy noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,쫄면.webp,,,PENDING_REVIEW
+수제비,수제비,Hand-torn noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,수제비.webp,,,PENDING_REVIEW
+쌀국수,쌀국수,Pho,OTHER,noodles,면|개별 주문,UNKNOWN,쌀국수.webp,,,PENDING_REVIEW
+우동,우동,Udon,JAPANESE,noodles,면|개별 주문,UNKNOWN,우동.webp,,,PENDING_REVIEW
+메밀국수,메밀국수,Buckwheat noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,메밀국수.webp,,,PENDING_REVIEW
+라멘,라멘,Ramen,JAPANESE,noodles,면|개별 주문,UNKNOWN,라멘.webp,,,PENDING_REVIEW
+라면,라면,Instant noodles,KOREAN,noodles,면|개별 주문,UNKNOWN,라면.webp,,,PENDING_REVIEW
+짜장면,짜장면,Jajangmyeon,CHINESE,noodles,면|개별 주문,UNKNOWN,짜장면.webp,,,PENDING_REVIEW
+짬뽕,짬뽕,Jjamppong,CHINESE,noodles,면|개별 주문,UNKNOWN,짬뽕.webp,,,PENDING_REVIEW
+볶음우동,볶음 우동,Stir-fried udon,JAPANESE,noodles,면|개별 주문,UNKNOWN,볶음 우동.webp,,,PENDING_REVIEW
+탄탄면,탄탄면,Dandan noodles,CHINESE,noodles,면|개별 주문,UNKNOWN,탄탄면.webp,,,PENDING_REVIEW
+팟타이,팟타이,Pad Thai,OTHER,noodles,면|개별 주문,UNKNOWN,팟타이.webp,,,PENDING_REVIEW
+삼겹살,삼겹살,Grilled Pork Belly,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,삼겹살.webp,,,PENDING_REVIEW
+곱창구이,곱창구이,Grilled intestines,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,곱창구이.webp,,,PENDING_REVIEW
+막창구이,막창구이,Grilled tripe,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,막창구이.webp,,,PENDING_REVIEW
+장어구이,장어구이,Grilled eel,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,장어구이.webp,,,PENDING_REVIEW
+고등어구이,고등어구이,Grilled mackerel,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,고등어구이.webp,,,PENDING_REVIEW
+갈치구이,갈치구이,Grilled hairtail,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,갈치구이.webp,,,PENDING_REVIEW
+닭갈비,닭갈비,Dakgalbi,KOREAN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,닭갈비.webp,,,PENDING_REVIEW
+스테이크,스테이크,Steak,WESTERN,grilled,구이|푸짐함|함께 나눠 먹기,UNKNOWN,스테이크.webp,,,PENDING_REVIEW
+돈가스,돈가스,Pork Cutlet,JAPANESE,fried,튀김|바삭함|기름짐,UNKNOWN,돈가스.webp,,,PENDING_REVIEW
+치킨,치킨,Fried Chicken,OTHER,fried,튀김|바삭함|기름짐,UNKNOWN,치킨.webp,,,PENDING_REVIEW
+탕수육,탕수육,Sweet and sour pork,CHINESE,fried,튀김|바삭함|기름짐,UNKNOWN,탕수육.webp,,,PENDING_REVIEW
+깐풍기,깐풍기,Spicy fried chicken,CHINESE,fried,튀김|바삭함|기름짐,UNKNOWN,깐풍기.webp,,,PENDING_REVIEW
+깐쇼새우,깐쇼새우,Chili shrimp,CHINESE,fried,튀김|바삭함|기름짐,UNKNOWN,깐쇼새우.webp,,,PENDING_REVIEW
+새우튀김,새우튀김,Fried shrimp,KOREAN,fried,튀김|바삭함|기름짐,UNKNOWN,새우튀김.webp,,,PENDING_REVIEW
+오징어튀김,오징어튀김,Fried squid,KOREAN,fried,튀김|바삭함|기름짐,UNKNOWN,오징어튀김.webp,,,PENDING_REVIEW
+감자튀김,감자튀김,French fries,KOREAN,fried,튀김|바삭함|기름짐,UNKNOWN,감자튀김.webp,,,PENDING_REVIEW
+떡볶이,떡볶이,Tteokbokki,KOREAN,snack,가벼움|개별 주문,UNKNOWN,떡볶이.webp,,,PENDING_REVIEW
+라볶이,라볶이,Ramyeon tteokbokki,KOREAN,snack,가벼움|개별 주문,UNKNOWN,라볶이.webp,,,PENDING_REVIEW
+순대,순대,Korean blood sausage,KOREAN,snack,가벼움|개별 주문,UNKNOWN,순대.webp,,,PENDING_REVIEW
+만두,만두,Dumplings,KOREAN,snack,가벼움|개별 주문,UNKNOWN,만두.webp,,,PENDING_REVIEW
+군만두,군만두,Pan-fried dumplings,KOREAN,snack,가벼움|개별 주문,UNKNOWN,군만두.webp,,,PENDING_REVIEW
+물만두,물만두,Boiled dumplings,KOREAN,snack,가벼움|개별 주문,UNKNOWN,물만두.webp,,,PENDING_REVIEW
+핫도그,핫도그,Corn dog,WESTERN,snack,가벼움|개별 주문,UNKNOWN,핫도그.webp,,,PENDING_REVIEW
+토스트,토스트,Toast,WESTERN,snack,가벼움|개별 주문,UNKNOWN,토스트.webp,,,PENDING_REVIEW
+샌드위치,샌드위치,Sandwich,WESTERN,snack,가벼움|개별 주문,UNKNOWN,샌드위치.webp,,,PENDING_REVIEW
+피자,피자,Pizza,WESTERN,western,푸짐함|개별 주문,UNKNOWN,피자.webp,,,PENDING_REVIEW
+파스타,파스타,Pasta,WESTERN,western,푸짐함|개별 주문,UNKNOWN,파스타.webp,,,PENDING_REVIEW
+햄버거,햄버거,Burger,WESTERN,western,푸짐함|개별 주문,UNKNOWN,햄버거.webp,,,PENDING_REVIEW
+스파게티,스파게티,Spaghetti,WESTERN,western,푸짐함|개별 주문,UNKNOWN,스파게티.webp,,,PENDING_REVIEW
+리조또,리조또,Risotto,WESTERN,western,푸짐함|개별 주문,UNKNOWN,리조또.webp,,,PENDING_REVIEW
+그라탕,그라탕,Gratin,WESTERN,western,푸짐함|개별 주문,UNKNOWN,그라탕.webp,,,PENDING_REVIEW
+샐러드,샐러드,Salad,OTHER,western,푸짐함|개별 주문,UNKNOWN,샐러드.webp,,,PENDING_REVIEW
+마라탕,마라탕,Malatang,CHINESE,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,마라탕.webp,,,PENDING_REVIEW
+샤브샤브,샤브샤브,Shabu-shabu,OTHER,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,샤브샤브.webp,,,PENDING_REVIEW
+곱창전골,곱창전골,Intestine hot pot,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,곱창전골.webp,,,PENDING_REVIEW
+버섯전골,버섯전골,Mushroom hot pot,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,버섯전골.webp,,,PENDING_REVIEW
+낙지전골,낙지전골,Octopus hot pot,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,낙지전골.webp,,,PENDING_REVIEW
+해물탕,해물탕,Seafood stew,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,해물탕.webp,,,PENDING_REVIEW
+아귀찜,아귀찜,Braised monkfish,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,아귀찜.webp,,,PENDING_REVIEW
+해물찜,해물찜,Braised seafood,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,해물찜.webp,,,PENDING_REVIEW
+족발,족발,Pig trotters,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,족발.webp,,,PENDING_REVIEW
+수육,수육,Boiled pork,KOREAN,hotpot,국물|따뜻함|함께 나눠 먹기,UNKNOWN,수육.webp,,,PENDING_REVIEW
+초밥,초밥,Sushi,JAPANESE,seafood,개별 주문|가벼움,UNKNOWN,초밥.webp,,,PENDING_REVIEW
+물회,물회,Cold raw fish soup,KOREAN,seafood,개별 주문|가벼움,UNKNOWN,물회.webp,,,PENDING_REVIEW
+갈치조림,갈치조림,Braised hairtail,KOREAN,stew,따뜻함|생선|푸짐함,UNKNOWN,갈치조림.webp,,,PENDING_REVIEW
+고등어조림,고등어조림,Braised mackerel,KOREAN,stew,따뜻함|생선|푸짐함,UNKNOWN,고등어조림.webp,,,PENDING_REVIEW
+두부조림,두부조림,Braised tofu,KOREAN,stew,따뜻함|두부|담백함,UNKNOWN,두부조림.webp,,,PENDING_REVIEW
+닭볶음탕,닭볶음탕,Spicy braised chicken,KOREAN,stew,따뜻함|닭고기|매운맛,UNKNOWN,닭볶음탕.webp,,,PENDING_REVIEW
+낙지볶음,낙지볶음,Stir-fried octopus,KOREAN,stirfry,볶음|매운맛|푸짐함,UNKNOWN,낙지볶음.webp,,,PENDING_REVIEW
+오징어볶음,오징어볶음,Stir-fried squid,KOREAN,stirfry,볶음|매운맛|푸짐함,UNKNOWN,오징어볶음.webp,,,PENDING_REVIEW
+제육볶음,제육볶음,Spicy pork stir-fry,KOREAN,stirfry,볶음|돼지고기|매운맛,UNKNOWN,제육볶음.webp,,,PENDING_REVIEW
+잡채,잡채,Japchae,KOREAN,noodles,면|볶음|개별 주문,UNKNOWN,잡채.webp,,,PENDING_REVIEW
+유산슬,유산슬,Stir-fried seafood and vegetables,CHINESE,stirfry,볶음|푸짐함|함께 나눠 먹기,UNKNOWN,유산슬.webp,,,PENDING_REVIEW
+팔보채,팔보채,Eight treasure stir-fry,CHINESE,stirfry,볶음|푸짐함|함께 나눠 먹기,UNKNOWN,팔보채.webp,,,PENDING_REVIEW
+마파두부,마파두부,Mapo tofu,CHINESE,stirfry,두부|매운맛|따뜻함,UNKNOWN,마파두부.webp,,,PENDING_REVIEW
+깐풍새우,깐풍새우,Spicy fried shrimp,CHINESE,fried,튀김|바삭함|갑각류,UNKNOWN,깐풍새우.webp,,,PENDING_REVIEW
+콩국수,콩국수,Soy milk noodles,KOREAN,noodles,면|차가움|고소함,UNKNOWN,콩국수.webp,,,PENDING_REVIEW

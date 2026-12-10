@@ -3,19 +3,38 @@
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
-  <h1 th:text="#{app.title}">오늘 뭐 빼?</h1>
-  <a class="btn primary block" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
-  <form class="join" method="get" th:action="@{/join}">
-    <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
-    <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off">
-    <button type="submit" class="btn" th:text="#{home.join}">입장</button>
-  </form>
-  <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
-  <section aria-labelledby="continue-title">
-    <h2 id="continue-title" th:text="#{home.continue}">이어서 하기</h2>
-    <ul id="active-rooms" class="list" aria-live="polite"></ul>
-    <p id="active-empty" class="muted" hidden th:text="#{home.continue.empty}">진행 중인 방이 없어요.</p>
+<main class="container home-shell">
+  <section class="home-intro">
+    <p class="eyebrow" th:text="#{home.eyebrow}">함께 먹는 한 끼</p>
+    <h1 th:text="#{home.headline}">오늘 뭐 먹지?</h1>
+    <p class="muted" th:text="#{home.lead}">먹고 싶은 메뉴를 모으고, 서로의 의견으로 결정해요.</p>
+    <div class="home-steps" aria-hidden="true">
+      <span th:text="#{home.step1}">01 제안</span>
+      <span th:text="#{home.step2}">02 제외</span>
+      <span th:text="#{home.step3}">03 결정</span>
+    </div>
+  </section>
+  <section class="home-entry">
+    <div class="card entry-card">
+      <h2 th:text="#{home.newTitle}">새 모임 시작하기</h2>
+      <p class="muted" th:text="#{home.newHint}">방을 만들고 친구에게 링크를 보내세요.</p>
+      <a class="btn primary block" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+    </div>
+    <div class="card entry-card">
+      <h2 th:text="#{home.joinTitle}">초대받았나요?</h2>
+      <form class="join" method="get" th:action="@{/join}">
+        <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
+        <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off" required>
+        <button type="submit" class="btn" th:text="#{home.join}">입장</button>
+      </form>
+      <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
+    </div>
+    <section class="card" id="continue-section" aria-labelledby="continue-title" hidden>
+      <h2 id="continue-title" th:text="#{home.continue}">이어서 하기</h2>
+      <ul id="active-rooms" class="list" aria-live="polite"></ul>
+      <p id="active-error" class="error" role="status" hidden th:text="#{home.continue.error}"></p>
+      <button id="active-retry" type="button" class="btn small" hidden th:text="#{home.retry}">다시 시도</button>
+    </section>
   </section>
 </main>
 <script th:src="@{/js/home.js}" defer></script>

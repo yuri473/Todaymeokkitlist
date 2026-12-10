@@ -5,6 +5,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}"
       th:data-account="${#authorization.expression('isAuthenticated()')}">
+  <div class="room-heading">
   <p class="state-badge" id="state-label"></p>
   <h1 id="room-title"></h1>
   <p class="row">
@@ -12,6 +13,7 @@
     <button type="button" class="btn small" id="copy-link"></button>
   </p>
 
+  </div>
   <div id="claim-banner" class="banner" hidden>
     <p id="claim-lead"></p>
     <button type="button" class="btn primary" id="claim-btn"></button>
@@ -19,7 +21,10 @@
 
   <p id="progress" class="muted" aria-live="polite" hidden></p>
 
-  <section aria-label="participants">
+  <div class="room-layout">
+  <aside class="room-side">
+  <section class="card participants" aria-label="participants">
+    <h2 th:text="#{room.participants}">참가자</h2>
     <ul id="members" class="list members"></ul>
   </section>
 
@@ -49,11 +54,15 @@
     </section>
   </details>
 
+  </aside>
+  <div class="room-main">
   <section id="stage" class="card" aria-live="polite"></section>
 
   <p id="status" class="status" role="status" aria-live="polite"></p>
 
   <div class="bottom-bar" id="actions"></div>
+  </div>
+  </div>
 </main>
 <script th:src="@{/js/game-core.js}" defer></script>
 <script th:src="@{/js/room.js}" defer></script>

@@ -20,6 +20,16 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     @Query("select p from Participant p where p.userId = :userId and p.mergedInto is null")
     List<Participant> findActiveByUserId(@Param("userId") Long userId);
 
+    @Query("""
+            select p from Participant p, BattleRoom r
+            where p.roomId = r.id and p.userId = :userId and p.mergedInto is null
+              and r.state = :closed and r.id <> :currentRoom
+            order by r.closedAt desc, r.id desc
+            """)
+    List<Participant> findPreviousClosedSeats(@Param("userId") Long userId,
+            @Param("currentRoom") Long currentRoom, @Param("closed") RoomState closed,
+            org.springframework.data.domain.Pageable page);
+
     /** 합쳐진(비활성) 자리까지 포함한 전체 자리. 집계 대표 자리 계산용. */
     List<Participant> findByRoomIdOrderById(Long roomId);
 

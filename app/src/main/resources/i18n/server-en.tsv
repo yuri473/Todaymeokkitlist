@@ -84,3 +84,10 @@ UTF-8 인코딩이 아니에요. 엑셀에서는 'CSV UTF-8'로 저장해 주세
 분류는 KOREAN, CHINESE, JAPANESE, WESTERN, OTHER 중 하나예요.	Category must be one of KOREAN, CHINESE, JAPANESE, WESTERN, OTHER.
 열은 name,category 두 개여야 해요.	Each row needs exactly two columns: name,category.
 CSV로 추가할 수 있는 메뉴는 모두 {0}개까지예요. (지금 {1}개)	Up to {0} menus can be added from CSV in total (currently {1}).
+직접 제안한 메뉴는 제외할 수 없어요.	You cannot exclude your own suggestion.
+현재 단계에서 가능한 결정 방법을 골라 주세요.	Choose a decision method available at this stage.
+다시 추천하거나 종료해 주세요.	Choose another recommendation or end.
+제시된 특징만 한 번씩 선택해 주세요.	Select only the offered features once each.
+추천 후보를 중복 없이 골라 주세요.	Choose recommendation candidates without duplicates.
+이미 모임에 연결된 방이에요.	This room is already linked to a meetup.
+카탈로그 메뉴와 분류가 일치해야 해요.	The category must match the catalog menu.

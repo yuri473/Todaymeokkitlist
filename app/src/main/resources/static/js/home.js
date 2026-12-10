@@ -1,7 +1,9 @@
 // 홈: '이어서 하기' 목록
 (function () {
   const list = document.getElementById('active-rooms');
-  const empty = document.getElementById('active-empty');
+  const section = document.getElementById('continue-section');
+  const error = document.getElementById('active-error');
+  const retry = document.getElementById('active-retry');
 
   async function load() {
     try {
@@ -18,10 +20,15 @@
         li.append(a, meta);
         list.append(li);
       }
-      empty.hidden = data.length > 0;
+      section.hidden = data.length === 0;
+      error.hidden = true;
+      retry.hidden = true;
     } catch (e) {
-      empty.hidden = false;
+      section.hidden = false;
+      error.hidden = false;
+      retry.hidden = false;
     }
   }
+  retry.addEventListener('click', load);
   document.addEventListener('DOMContentLoaded', load);
 })();

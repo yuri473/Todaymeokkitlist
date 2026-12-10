@@ -66,6 +66,15 @@ public class GameService {
         room.changeState(RoomState.SUPPORT);
     }
 
+    /** 동점 메뉴만 같은 확률로 추첨한다. 방 잠금 내부에서 한 번 결과를 저장한다. */
+    public void openUniformRoulette(BattleRoom room, List<Long> candidates, Instant now) {
+        RoomGame game = new RoomGame(room.getId(), payloads.write(candidates), now);
+        game.assign(GameType.ROULETTE);
+        GameState state = GameState.opened("MAJORITY_TIE").withSupports(Map.of());
+        uniformRoulette(room, game, state, candidates, now);
+        games.save(game);
+    }
+
     // ================================================================ 사용자 액션
 
     /** 응원: 최초 선택이 확정. 같은 메뉴 재시도는 200, 다른 메뉴는 409. */

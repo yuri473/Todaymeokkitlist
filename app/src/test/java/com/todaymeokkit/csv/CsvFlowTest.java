@@ -157,11 +157,11 @@ class CsvFlowTest extends MySqlIntegrationTest {
             post(a, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"menus\":[]}");
             post(b, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"menus\":[]}");
             phase = json(getAs(host, "/api/rooms/" + code)).get("phaseId").asText();
-            post(host, "/api/rooms/" + code + "/phases/" + phase + "/ballots",
-                    "{\"vetoes\":[{\"menuId\":\"" + chicken + "\",\"reason\":\"PREFERENCE\"}]}");
+            post(host, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[]}");
             post(a, "/api/rooms/" + code + "/phases/" + phase + "/ballots",
                     "{\"vetoes\":[{\"menuId\":\"" + pizza + "\",\"reason\":\"CANNOT_EAT\"}]}");
-            post(b, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[]}");
+            post(b, "/api/rooms/" + code + "/phases/" + phase + "/ballots",
+                    "{\"vetoes\":[{\"menuId\":\"" + chicken + "\",\"reason\":\"PREFERENCE\"}]}");
             return code; // 생존 1개(=SUM) → 자동 확정
         }
 

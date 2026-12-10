@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 1차 제안 · 2차 제외 · 3차 방법 선택 · 다수결 (명세 §4).
- * 단계별로 한 번 확정, 전원 확정 시 자동 진행, 방장은 한 표 이상이면 조기 마감.
+ * 마감 전 표 수정 가능, 전원 확정 시 자동 진행, 방장은 한 표 이상이면 조기 마감.
  * 같은 방의 모든 변경은 방 행 잠금으로 직렬화되어 마지막 표가 동시에 들어와도 전이는 한 번만 일어난다.
  */
 @Service
@@ -37,12 +37,13 @@ public class VotingService {
     private final Payloads payloads;
     private final Clock clock;
     private final AppProperties props;
+    private final RecommendationService recommendations;
 
     public VotingService(RoomAccess access, RoomViewAssembler views, ParticipantRepository participants,
                          RoomPhaseRepository phases, BallotRepository ballots, RoomMenuRepository roomMenus,
                          MenuRepository menus, RoomGameRepository games, RoomDecisionRepository decisions,
                          GuestService guestService, GameService gameService, Payloads payloads, Clock clock,
-                         AppProperties props) {
+                         AppProperties props, RecommendationService recommendations) {
         this.gameService = gameService;
         this.access = access;
         this.views = views;
@@ -57,6 +58,7 @@ public class VotingService {
         this.payloads = payloads;
         this.clock = clock;
         this.props = props;
+        this.recommendations = recommendations;
     }
 
     public record SubmitResult(RoomView room, boolean created) {}
@@ -65,7 +67,7 @@ public class VotingService {
 
     /**
      * 현재 단계에 표를 확정한다.
-     * 같은 내용 재시도는 기존 표로 200, 다른 내용은 409 BALLOT_LOCKED.
+     * 같은 내용 재시도는 기존 표로 200, 다른 내용은 마감 전 수정.
      * phaseId가 현재 열린 단계가 아니면(늦은 요청) 409 PHASE_CLOSED.
      */
     @Transactional
@@ -77,8 +79,10 @@ public class VotingService {
 
         String payload = switch (phase.getKind()) {
             case SUGGEST -> payloads.write(normalizeSuggest(room, input));
-            case VETO -> payloads.write(normalizeVeto(phase, input));
+            case VETO -> payloads.write(normalizeVeto(room, me, phase, input));
             case MAJORITY -> payloads.write(normalizeMajority(phase, input));
+            case REASONS -> payloads.write(recommendations.validate(room, me, input));
+            case RECOMMEND -> payloads.write(normalizeRecommendation(phase, input));
         };
 
         Optional<Ballot> existing = myEffectiveBallot(room, phase, me);
@@ -86,17 +90,28 @@ public class VotingService {
             if (sameBallot(phase.getKind(), existing.get().getPayload(), payload)) {
                 return new SubmitResult(views.build(room, me, now), false);
             }
-            throw new ApiException(HttpStatus.CONFLICT, "BALLOT_LOCKED", "이미 투표를 확정했어요.");
         }
-
-        ballots.saveAndFlush(new Ballot(room.getId(), phase.getId(), me, payload, now));
+        // 병합된 자리의 과거 표는 그대로 두고 현재 대표 자리의 표만 저장한다.
+        Ballot own = null;
+        for (Ballot ballot : ballots.findByPhaseIdOrderBySubmittedAtAscIdAsc(phase.getId())) {
+            if (ballot.getParticipantId().equals(me.getId())) {
+                own = ballot;
+                break;
+            }
+        }
+        if (own == null) {
+            ballots.saveAndFlush(new Ballot(room.getId(), phase.getId(), me, payload, now));
+        } else {
+            own.revise(payload, now, me.getNickname());
+            ballots.saveAndFlush(own);
+        }
         room.touchActivity(now);
         room.changeVersion();
         guestService.touch(actor.guestId());
         if (allSubmitted(room, phase)) {
             closePhase(room, phase, now);
         }
-        return new SubmitResult(views.build(room, me, now), true);
+        return new SubmitResult(views.build(room, me, now), existing.isEmpty());
     }
 
     /** 방장 조기 마감. 한 표 이상 있어야 한다. */
@@ -163,16 +178,34 @@ public class VotingService {
     public RoomView chooseMethod(Actor actor, String code, String method) {
         BattleRoom room = access.lock(code);
         Participant me = access.requireHost(room, actor);
+        if (room.getState() == RoomState.FAILED) {
+            Instant now = now();
+            if ("RECOMMEND".equals(method)) {
+                RoomPhase veto = closedPhase(room, PhaseKind.VETO).orElseThrow();
+                phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.REASONS, 1, veto.getCandidates(), now));
+                room.changeState(RoomState.REASONS);
+            } else if ("END".equals(method)) {
+                room.close(CloseReason.ALL_VETOED, now);
+            } else {
+                throw RoomAccess.invalid("method", "다시 추천하거나 종료해 주세요.");
+            }
+            room.touchActivity(now);
+            guestService.touch(actor.guestId());
+            return views.build(room, me, now);
+        }
         RoomAccess.requireState(room, RoomState.CHOOSE);
-        List<Long> survivors = lastOutcome(room, PhaseKind.VETO).next();
+        boolean runoffDone = closedPhase(room, PhaseKind.MAJORITY).isPresent();
+        List<Long> survivors = lastOutcome(room, runoffDone ? PhaseKind.MAJORITY : PhaseKind.VETO).next();
         Instant now = now();
-        if ("MAJORITY".equals(method)) {
+        if ("MAJORITY".equals(method) && !runoffDone) {
             phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.MAJORITY, 1, payloads.write(survivors), now));
             room.changeState(RoomState.MAJORITY);
         } else if ("GAME".equals(method)) {
-            gameService.openSupport(room, survivors, "GAME", now);
+            gameService.openUniformRoulette(room, survivors, now);
+        } else if ("END".equals(method)) {
+            room.close(CloseReason.TIE_ENDED, now);
         } else {
-            throw RoomAccess.invalid("method", "MAJORITY 또는 GAME 중 하나를 골라 주세요.");
+            throw RoomAccess.invalid("method", "현재 단계에서 가능한 결정 방법을 골라 주세요.");
         }
         room.touchActivity(now);
         guestService.touch(actor.guestId());
@@ -241,7 +274,7 @@ public class VotingService {
                     Map<String, ResultView.ReasonGroup> groups = new LinkedHashMap<>();
                     for (VetoReason reason : VetoReason.values()) {
                         List<String> names = r.getOrDefault(reason.name(), List.of());
-                        groups.put(reason.name(), new ResultView.ReasonGroup(names.size(), names));
+                        groups.put(reason.name(), new ResultView.ReasonGroup(names.size(), List.of()));
                     }
                     excluded.add(new ResultView.Excluded(id.toString(), m.getName(), m.getNameEn(), groups));
                 }
@@ -267,7 +300,15 @@ public class VotingService {
                 .filter(g -> room.getState() == RoomState.CLOSED && g.getGameType() != null)
                 .map(g -> gameSummary(g, byId)).orElse(null);
 
-        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority, game);
+        ResultView.Majority recommendation = closedPhase(room, PhaseKind.RECOMMEND).map(ph -> {
+            Payloads.Outcome outcome = payloads.read(ph.getOutcome(), Payloads.Outcome.class);
+            List<ResultView.Counted> counts = new ArrayList<>();
+            for (Long id : payloads.readIds(ph.getCandidates()))
+                counts.add(counted(byId.get(id), outcome.counts().getOrDefault(id, 0)));
+            return new ResultView.Majority(outcome.submitted(), outcome.members(), counts,
+                    outcome.next().stream().map(String::valueOf).toList());
+        }).orElse(null);
+        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority, game, recommendation);
     }
 
     private ResultView.Game gameSummary(RoomGame g, Map<Long, RoomMenu> byId) {
@@ -320,16 +361,48 @@ public class VotingService {
                                 .add(b.getNicknameSnapshot());
                     }
                 }
-                // 한 사람이라도 뺀 메뉴는 탈락
-                List<Long> survivors = candidates.stream().filter(id -> !reasons.containsKey(id)).toList();
-                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), reasons, survivors)), now);
+                Tally.PreferenceOutcome tally = Tally.preferences(candidates,
+                        lastOutcome(room, PhaseKind.SUGGEST).counts(), reasons);
+                List<Long> survivors = tally.winners();
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, tally.scores(), reasons, survivors)), now);
                 if (survivors.isEmpty()) {
-                    room.close(CloseReason.ALL_VETOED, now);
+                    room.changeState(RoomState.FAILED);
                 } else if (survivors.size() == 1) {
                     decide(room, survivors.get(0), DecisionMethod.VETO_SINGLE, now);
                 } else {
                     room.changeState(RoomState.CHOOSE);
                 }
+            }
+            case REASONS -> {
+                List<Long> recommended = recommendations.generate(room, candidates, effective);
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), Map.of(), recommended)), now);
+                if (recommended.isEmpty()) {
+                    room.close(CloseReason.RECOMMENDATION_FAILED, now);
+                } else {
+                    phases.save(new RoomPhase(room.getId(), PhaseKind.RECOMMEND, 1, payloads.write(recommended), now));
+                    room.changeState(RoomState.RECOMMEND);
+                }
+            }
+            case RECOMMEND -> {
+                Map<Long, Integer> counts = new HashMap<>();
+                for (Ballot ballot : effective.values()) {
+                    for (Long id : payloads.read(ballot.getPayload(), Payloads.Suggest.class).menuIds()) {
+                        counts.merge(id, 1, Integer::sum);
+                    }
+                }
+                int top = 0;
+                List<Long> winners = new ArrayList<>();
+                for (Long id : candidates) {
+                    int count = counts.getOrDefault(id, 0);
+                    if (count == 0 || count < top) continue;
+                    if (count > top) {
+                        top = count;
+                        winners.clear();
+                    }
+                    winners.add(id);
+                }
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, counts, Map.of(), winners)), now);
+                room.close(winners.isEmpty() ? CloseReason.RECOMMENDATION_FAILED : CloseReason.RECOMMENDED, now);
             }
             case MAJORITY -> {
                 Map<Long, Integer> counts = new HashMap<>();
@@ -342,7 +415,7 @@ public class VotingService {
                 if (winners.size() == 1) {
                     decide(room, winners.get(0), DecisionMethod.MAJORITY, now);
                 } else {
-                    gameService.openSupport(room, winners, "MAJORITY_TIE", now); // 공동 1위만 게임으로
+                    room.changeState(RoomState.CHOOSE); // 재동점: 룰렛 또는 공동 종료
                 }
             }
         }
@@ -405,7 +478,13 @@ public class VotingService {
         return roomMenus.saveAndFlush(RoomMenu.custom(room.getId(), key, name, category, position));
     }
 
-    private Payloads.Veto normalizeVeto(RoomPhase phase, BallotInput input) {
+    private Payloads.Veto normalizeVeto(BattleRoom room, Participant me, RoomPhase phase, BallotInput input) {
+        List<Long> ownSuggestions = List.of();
+        Optional<RoomPhase> suggestion = closedPhase(room, PhaseKind.SUGGEST);
+        if (suggestion.isPresent()) {
+            Ballot own = effectiveBallots(room, suggestion.get()).get(me.getId());
+            if (own != null) ownSuggestions = payloads.read(own.getPayload(), Payloads.Suggest.class).menuIds();
+        }
         List<BallotInput.VetoChoice> choices = input.vetoes() == null ? List.of() : input.vetoes();
         Set<Long> candidates = new HashSet<>(payloads.readIds(phase.getCandidates()));
         TreeMap<Long, String> byMenu = new TreeMap<>();
@@ -413,6 +492,7 @@ public class VotingService {
             if (c == null) throw RoomAccess.invalid("vetoes", "뺄 메뉴를 다시 골라 주세요.");
             Long id = parseId(c.menuId(), "vetoes");
             if (!candidates.contains(id)) throw RoomAccess.invalid("vetoes", "2차 후보가 아닌 메뉴예요.");
+            if (ownSuggestions.contains(id)) throw RoomAccess.invalid("vetoes", "직접 제안한 메뉴는 제외할 수 없어요.");
             VetoReason reason;
             try {
                 reason = VetoReason.valueOf(c.reason() == null ? "" : c.reason());
@@ -425,6 +505,19 @@ public class VotingService {
         }
         return new Payloads.Veto(byMenu.entrySet().stream()
                 .map(e -> new Payloads.VetoEntry(e.getKey(), e.getValue())).toList());
+    }
+
+    private Payloads.Suggest normalizeRecommendation(RoomPhase phase, BallotInput input) {
+        Set<Long> allowed = new HashSet<>(payloads.readIds(phase.getCandidates()));
+        Set<Long> selected = new TreeSet<>();
+        if (input.recommendationIds() != null) {
+            for (String value : input.recommendationIds()) {
+                Long id = parseId(value, "recommendationIds");
+                if (!allowed.contains(id) || !selected.add(id))
+                    throw RoomAccess.invalid("recommendationIds", "추천 후보를 중복 없이 골라 주세요.");
+            }
+        }
+        return new Payloads.Suggest(List.copyOf(selected));
     }
 
     private Payloads.Majority normalizeMajority(RoomPhase phase, BallotInput input) {
@@ -463,9 +556,10 @@ public class VotingService {
 
     private boolean sameBallot(PhaseKind kind, String a, String b) {
         return switch (kind) {
-            case SUGGEST -> payloads.read(a, Payloads.Suggest.class).equals(payloads.read(b, Payloads.Suggest.class));
+            case SUGGEST, RECOMMEND -> payloads.read(a, Payloads.Suggest.class).equals(payloads.read(b, Payloads.Suggest.class));
             case VETO -> payloads.read(a, Payloads.Veto.class).equals(payloads.read(b, Payloads.Veto.class));
             case MAJORITY -> payloads.read(a, Payloads.Majority.class).equals(payloads.read(b, Payloads.Majority.class));
+            case REASONS -> payloads.read(a, Payloads.Reasons.class).equals(payloads.read(b, Payloads.Reasons.class));
         };
     }
 

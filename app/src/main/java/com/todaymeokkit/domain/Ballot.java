@@ -5,7 +5,7 @@ import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** 한 단계에서 한 자리가 한 번 확정한 표. payload는 API 입력의 정규형 JSON. */
+/** 한 단계에서 한 자리의 현재 표. payload는 API 입력의 정규형 JSON. */
 @Entity
 @Table(name = "ballot")
 public class Ballot {
@@ -41,6 +41,12 @@ public class Ballot {
         this.nicknameSnapshot = participant.getNickname();
         this.payload = payload;
         this.submittedAt = now;
+    }
+
+    public void revise(String payload, Instant now, String nickname) {
+        this.payload = payload;
+        this.submittedAt = now;
+        this.nicknameSnapshot = nickname;
     }
 
     public Long getId() { return id; }

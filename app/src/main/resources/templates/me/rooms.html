@@ -24,13 +24,14 @@
     <ul class="list">
       <li th:each="r : ${history.past}">
         <a th:href="@{/rooms/{c}(c=${r.code})}" th:text="${r.title}">방</a>
+        <a class="btn small" th:href="@{/api/me/rooms/{code}/result.csv(code=${r.code})}" th:text="#{js.csv.download}">CSV</a>
         <div class="muted small">
           <span th:if="${r.closedAt != null}"
                 th:text="${#temporals.format(T(java.time.LocalDateTime).ofInstant(r.closedAt, T(java.time.ZoneId).of('Asia/Seoul')), 'yyyy-MM-dd')}"></span>
           ·
           <strong th:if="${r.finalMenu != null}"
                   th:text="${#locale.language == 'en' and r.finalMenuEn != null} ? ${r.finalMenuEn} : ${r.finalMenu}"></strong>
-          <span th:if="${r.finalMenu == null}" th:text="#{me.noDecision}">결정 없음</span>
+          <span th:if="${r.finalMenu == null}" th:text="#{${'js.result.reason.' + r.closeReason}}">결정 없음</span>
         </div>
       </li>
     </ul>

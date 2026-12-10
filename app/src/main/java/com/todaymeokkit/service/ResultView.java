@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * 결과 (명세 §8 GET R/result). 당시 참여자에게만 제공한다.
- * 2차 제외 이유의 닉네임은 참여자 전용이며 CSV에는 담지 않는다.
+ * 의견은 집계 인원만 제공한다.
  */
 public record ResultView(
         String state,
@@ -14,7 +14,7 @@ public record ResultView(
         Suggest suggest,
         Veto veto,
         Majority majority,
-        Game game) {
+        Game game, Majority recommendation) {
 
     /** 3차 게임 요약: 종류, 실제 결정 방식, 응원 수, 5초 기록(닉네임별 오차·팀 평균), 사다리 출발/도착. */
     public record Game(String type, String via, List<Counted> supports, String fiveOutcome,

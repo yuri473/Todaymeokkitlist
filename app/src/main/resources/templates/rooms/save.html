@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{room.save.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container form-shell">
+  <h1 th:text="#{room.save.title}">모임 저장</h1>
+  <p class="muted" th:text="#{room.save.lead}"></p>
+  <form class="stack form-card" method="post" th:action="@{/me/rooms/{code}/save(code=${code})}">
+    <label for="name" th:text="#{room.save.name}">모임 이름</label>
+    <input id="name" name="name" required maxlength="40" th:value="${name}">
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <button class="btn primary block" type="submit" th:text="#{room.save.title}">모임 저장</button>
+    <a class="btn block" th:href="@{/rooms/{code}(code=${code})}" th:text="#{room.save.cancel}">나중에 하기</a>
+  </form>
+</main>
+</body>
+</html>

@@ -24,7 +24,7 @@
   const dateText = (iso) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(new Date(iso));
 
   async function load() {
-    try { ({ data } = await Api.get(G)); render(); } catch (e) { status(e.message); }
+    try { ({ data } = await Api.get(G)); render(); } catch (e) { status(e.message); $('actions').replaceChildren(btn(t('retry'), load, 'block')); }
   }
   async function act(fn, ok) {
     try { const r = await fn(); if (r && r.data && r.data.menus) { data = r.data; render(); } else await load(); status(ok || ''); }
@@ -35,6 +35,7 @@
     const body = $('group-body');
     body.replaceChildren(menusSection(), historySection(), membersSection(), data.owner ? inviteSection() : null,
       data.owner ? recommendSection() : null);
+    for (const node of [...body.childNodes]) if (node.nodeType === Node.TEXT_NODE && node.textContent === 'null') node.remove();
     $('actions').replaceChildren(btn(t('group.newRoom'), async () => {
       try {
         const { data: room } = await Api.post('/api/rooms', { groupId: id });
@@ -51,7 +52,27 @@
       if (data.owner) card.append(btn(t('group.replace'), () => replaceBox(card, m), 'small link'));
       grid.append(card);
     }
-    return el('section', null, el('h2', { text: t('group.menus') }), grid);
+    const section = el('section', null, el('h2', { text: t('group.menus') }), grid);
+    if (data.owner) {
+      const file = el('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': t('csv.choose') });
+      const errors = el('ul', { class: 'list errors' });
+      const upload = btn(t('group.csv'), async () => {
+        if (!file.files.length) { status(t('csv.choose')); return; }
+        if (!confirm(t('group.csvConfirm'))) return;
+        const form = new FormData(); form.append('file', file.files[0]);
+        try {
+          const response = await Api.post(G + '/menu-imports', form);
+          data = response.data; render(); status(t('saved'));
+        } catch (e) {
+          status(e.message || t('error'));
+          errors.replaceChildren();
+          for (const row of e.rows || []) errors.append(el('li', { class: 'error', text: t('csv.row', row) }));
+        }
+      }, 'block');
+      section.append(el('div', { class: 'card stack' }, el('p', { text: t('group.csvHint') }),
+        el('a', { href: '/samples/group-menus.csv', download: '', text: t('group.csvSample') }), file, upload, errors));
+    }
+    return section;
   }
 
   /** 한 칸 바꾸기: 카탈로그 검색 → 선택하면 20개 전체를 PUT */

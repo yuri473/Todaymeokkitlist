@@ -19,11 +19,13 @@ public class RoomViewAssembler {
     private final GamePlayerRepository gamePlayers;
     private final Payloads payloads;
     private final AppProperties props;
+    private final RecommendationService recommendations;
+    private final FoodFeatures foodFeatures;
 
     public RoomViewAssembler(ParticipantRepository participants, RoomMenuRepository roomMenus,
                              RoomPhaseRepository phases, BallotRepository ballots, RoomGameRepository games,
                              RoomDecisionRepository decisions, GamePlayerRepository gamePlayers, Payloads payloads,
-                             AppProperties props) {
+                             AppProperties props, RecommendationService recommendations, FoodFeatures foodFeatures) {
         this.gamePlayers = gamePlayers;
         this.participants = participants;
         this.roomMenus = roomMenus;
@@ -33,6 +35,8 @@ public class RoomViewAssembler {
         this.decisions = decisions;
         this.payloads = payloads;
         this.props = props;
+        this.recommendations = recommendations;
+        this.foodFeatures = foodFeatures;
     }
 
     public RoomView build(BattleRoom room, Participant me, Instant now) {
@@ -58,7 +62,7 @@ public class RoomViewAssembler {
                 && HostRules.eligibleClaimer(room, active, now, props).map(p -> p.getId().equals(me.getId())).orElse(false);
 
         List<RoomView.MenuItem> menuItems = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream()
-                .map(m -> new RoomView.MenuItem(m.getId().toString(), m.getName(), m.getNameEn(),
+                .map(m -> new RoomView.MenuItem(m.getId().toString(), m.getName(), foodFeatures.englishName(m.getNameKey(), m.getNameEn()),
                         m.getCategory().name(), m.getOrigin().name()))
                 .toList();
 
@@ -74,7 +78,36 @@ public class RoomViewAssembler {
                 members, menuItems, candidateIds(room, open), mySuggestions(room, me, allSeats, activeIds),
                 open.map(ph -> myBallot(ph, mine)).orElse(null), decision(room),
                 game(room, me, allSeats, activeIds, now),
-                room.getGroupId() == null ? null : room.getGroupId().toString());
+                room.getGroupId() == null ? null : room.getGroupId().toString(),
+                room.getState() == RoomState.CHOOSE && phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.MAJORITY)
+                        .filter(ph -> ph.getOutcome() != null).isPresent(),
+                room.getState() == RoomState.REASONS ? recommendations.questions(room, me) : List.of(),
+                room.getState() == RoomState.SUGGEST ? pastExcluded(room, me) : List.of());
+    }
+
+    /** 본인 최근 종료 방 하나의 실제 절대 제외 메뉴만 현재 후보와 대조한다. */
+    private List<String> pastExcluded(BattleRoom room, Participant me) {
+        if (me.getUserId() == null) return List.of();
+        List<Participant> previous = participants.findPreviousClosedSeats(me.getUserId(), room.getId(),
+                RoomState.CLOSED, org.springframework.data.domain.PageRequest.of(0, 1));
+        if (previous.isEmpty()) return List.of();
+        Participant seat = previous.get(0);
+        var phase = phases.findFirstByRoomIdAndKindOrderByAttemptDesc(seat.getRoomId(), PhaseKind.VETO);
+        if (phase.isEmpty() || phase.get().getOutcome() == null) return List.of();
+        List<Participant> all = participants.findByRoomIdOrderById(seat.getRoomId());
+        Ballot ballot = Tally.effective(ballots.findByPhaseIdOrderBySubmittedAtAscIdAsc(phase.get().getId()),
+                all, Set.of(seat.getId())).get(seat.getId());
+        if (ballot == null) return List.of();
+        Set<String> excluded = new HashSet<>();
+        for (var entry : payloads.read(ballot.getPayload(), Payloads.Veto.class).vetoes()) {
+            if ("CANNOT_EAT".equals(entry.reason()))
+                roomMenus.findById(entry.menuId()).ifPresent(menu -> excluded.add(menu.getNameKey()));
+        }
+        List<String> result = new ArrayList<>();
+        for (RoomMenu menu : roomMenus.findByRoomIdOrderByPosition(room.getId())) {
+            if (excluded.contains(menu.getNameKey())) result.add(menu.getId().toString());
+        }
+        return result;
     }
 
     private static final Set<RoomState> GAME_STATES = EnumSet.of(RoomState.SUPPORT, RoomState.LADDER_PICK,
@@ -138,8 +171,10 @@ public class RoomViewAssembler {
 
     private List<String> candidateIds(BattleRoom room, Optional<RoomPhase> open) {
         List<Long> ids = switch (room.getState()) {
-            case VETO, MAJORITY -> open.map(ph -> payloads.readIds(ph.getCandidates())).orElse(List.of());
-            case CHOOSE -> phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.VETO)
+            case VETO, MAJORITY, REASONS, RECOMMEND -> open.map(ph -> payloads.readIds(ph.getCandidates())).orElse(List.of());
+            case CHOOSE -> phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.MAJORITY)
+                    .filter(ph -> ph.getOutcome() != null)
+                    .or(() -> phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.VETO))
                     .filter(ph -> ph.getOutcome() != null)
                     .map(ph -> payloads.read(ph.getOutcome(), Payloads.Outcome.class).next())
                     .orElse(List.of());
@@ -166,6 +201,8 @@ public class RoomViewAssembler {
                     .menuIds().stream().map(String::valueOf).toList(), null, null);
             case VETO -> new RoomView.MyBallot(null, payloads.read(mine.getPayload(), Payloads.Veto.class)
                     .vetoes().stream().map(v -> new RoomView.VetoItem(v.menuId().toString(), v.reason())).toList(), null);
+            case REASONS -> null;
+            case RECOMMEND -> new RoomView.MyBallot(payloads.read(mine.getPayload(), Payloads.Suggest.class).menuIds().stream().map(String::valueOf).toList(), null, null);
             case MAJORITY -> new RoomView.MyBallot(null, null,
                     payloads.read(mine.getPayload(), Payloads.Majority.class).menuId().toString());
         };

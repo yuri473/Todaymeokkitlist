@@ -3,13 +3,13 @@
 <head th:replace="~{fragments/layout :: head(#{auth.login})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
+<main class="container form-shell">
   <h1 th:text="#{auth.login}">로그인</h1>
   <p class="muted" th:text="#{auth.login.lead}"></p>
   <p class="status" role="status" th:if="${param.signedUp}" th:text="#{auth.login.signedUp}"></p>
   <p class="error" role="alert" th:if="${param.error}" th:text="#{auth.login.error}"></p>
   <p class="error" role="alert" th:if="${param.locked}" th:text="#{auth.login.locked}"></p>
-  <form method="post" th:action="@{/login}" class="stack">
+  <form method="post" th:action="@{/login}" class="stack form-card">
     <label for="username" th:text="#{auth.username}">아이디</label>
     <input id="username" name="username" required maxlength="24" autocomplete="username"
            autocapitalize="none" spellcheck="false" th:value="${param.username}">

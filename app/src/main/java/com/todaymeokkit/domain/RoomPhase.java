@@ -17,7 +17,7 @@ public class RoomPhase {
     private Long roomId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "enum('SUGGEST','VETO','MAJORITY')")
+    @Column(nullable = false, columnDefinition = "enum('SUGGEST','VETO','MAJORITY','REASONS','RECOMMEND')")
     private PhaseKind kind;
 
     @Column(nullable = false)

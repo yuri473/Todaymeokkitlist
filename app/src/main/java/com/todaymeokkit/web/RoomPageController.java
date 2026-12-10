@@ -119,6 +119,32 @@ public class RoomPageController {
         return "rooms/room";
     }
 
+    @GetMapping("/me/rooms/{code}/save")
+    public String saveForm(@PathVariable("code") String code, Model model, HttpServletRequest req,
+                           HttpServletResponse res) {
+        RoomView view = rooms.get(actors.current(req), code);
+        if (!view.self().host() || !"CLOSED".equals(view.state()) || view.groupId() != null)
+            return "redirect:/rooms/" + code;
+        model.addAttribute("code", code);
+        model.addAttribute("name", view.title());
+        return "rooms/save";
+    }
+
+    @PostMapping("/me/rooms/{code}/save")
+    public String save(@PathVariable("code") String code, @RequestParam(name = "name", defaultValue = "") String name,
+                       Model model, Locale locale, HttpServletRequest req, HttpServletResponse res) {
+        try {
+            String id = rooms.saveNewGroup(actors.current(req), code, name);
+            return "redirect:/groups/" + id;
+        } catch (ApiException e) {
+            model.addAttribute("code", code);
+            model.addAttribute("name", name);
+            model.addAttribute("error", text.translate(e.getMessage(), locale));
+            res.setStatus(e.status().value());
+            return "rooms/save";
+        }
+    }
+
     private static String notice(Model model, HttpServletResponse res, HttpStatus status, String messageKey) {
         res.setStatus(status.value());
         model.addAttribute("noticeKey", messageKey);

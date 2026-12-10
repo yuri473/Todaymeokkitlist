@@ -12,8 +12,11 @@
   <span class="brand" id="brand">오늘 뭐 빼? · 미니게임</span>
   <nav><button type="button" class="linklike" id="lang-toggle">English</button></nav>
 </header>
-<main class="container" id="app">
+<main class="container standalone-shell" id="app">
+  <h1 id="game-heading"></h1>
+  <p class="muted" id="game-description"></p>
   <div class="chips" role="tablist" id="tabs"></div>
+  <div class="standalone-layout">
   <section class="card" id="setup">
     <label for="menus" id="menus-label"></label>
     <textarea id="menus" rows="6"></textarea>
@@ -23,9 +26,12 @@
       <span class="muted small" id="count"></span>
     </p>
   </section>
+  <div class="standalone-play">
   <section class="card" id="stage" aria-live="polite"></section>
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <div class="bottom-bar" id="actions"></div>
+  </div>
+  </div>
 </main>
 <script src="../js/game-core.js"></script>
 <script src="../js/standalone.js"></script>

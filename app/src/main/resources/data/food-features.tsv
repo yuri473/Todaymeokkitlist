@@ -1,0 +1,103 @@
+김치찌개	stew	Kimchi Stew	broth,warm,hearty
+된장찌개	stew	Soybean paste stew	broth,warm,hearty
+순두부찌개	stew	Soft tofu stew	broth,warm,hearty
+부대찌개	stew	Army stew	broth,warm,hearty
+동태찌개	stew	Pollock stew	broth,warm,hearty
+감자탕	stew	Pork bone stew	broth,warm,hearty
+육개장	stew	Spicy beef soup	broth,warm,hearty
+설렁탕	stew	Ox bone soup	broth,warm,hearty
+갈비탕	stew	Short rib soup	broth,warm,hearty
+삼계탕	stew	Ginseng chicken soup	broth,warm,hearty
+국밥	stew	Gukbap	broth,warm,hearty
+콩나물국밥	stew	Bean sprout rice soup	broth,warm,hearty
+순대국	stew	Blood sausage soup	broth,warm,hearty
+추어탕	stew	Loach soup	broth,warm,hearty
+곰탕	stew	Beef soup	broth,warm,hearty
+비빔밥	rice	Bibimbap	rice,hearty,individual
+돌솥비빔밥	rice	Stone pot bibimbap	rice,hearty,individual
+김치볶음밥	rice	Kimchi fried rice	rice,hearty,individual
+볶음밥	rice	Fried rice	rice,hearty,individual
+오므라이스	rice	Omelet rice	rice,hearty,individual
+카레라이스	rice	Curry rice	rice,hearty,individual
+오징어덮밥	rice	Squid rice bowl	rice,hearty,individual
+회덮밥	rice	Sashimi rice bowl	rice,hearty,individual
+김밥	rice	Gimbap	rice,hearty,individual
+충무김밥	rice	Chungmu gimbap	rice,hearty,individual
+주먹밥	rice	Rice balls	rice,hearty,individual
+유부초밥	rice	Inari sushi	rice,hearty,individual
+칼국수	noodles	Knife-cut noodles	noodles,individual
+잔치국수	noodles	Banquet noodles	noodles,individual
+비빔국수	noodles	Spicy mixed noodles	noodles,individual
+냉면	noodles	Cold noodles	noodles,individual
+물냉면	noodles	Cold broth noodles	noodles,individual
+비빔냉면	noodles	Spicy cold noodles	noodles,individual
+막국수	noodles	Buckwheat noodles	noodles,individual
+쫄면	noodles	Chewy spicy noodles	noodles,individual
+수제비	noodles	Hand-torn noodles	noodles,individual
+쌀국수	noodles	Pho	noodles,individual
+우동	noodles	Udon	noodles,individual
+메밀국수	noodles	Buckwheat noodles	noodles,individual
+라멘	noodles	Ramen	noodles,individual
+라면	noodles	Instant noodles	noodles,individual
+짜장면	noodles	Jajangmyeon	noodles,individual
+짬뽕	noodles	Jjamppong	noodles,individual
+볶음우동	noodles	Stir-fried udon	noodles,individual
+탄탄면	noodles	Dandan noodles	noodles,individual
+팟타이	noodles	Pad Thai	noodles,individual
+삼겹살	grilled	Grilled Pork Belly	grilled,hearty,sharing
+곱창구이	grilled	Grilled intestines	grilled,hearty,sharing
+막창구이	grilled	Grilled tripe	grilled,hearty,sharing
+장어구이	grilled	Grilled eel	grilled,hearty,sharing
+고등어구이	grilled	Grilled mackerel	grilled,hearty,sharing
+갈치구이	grilled	Grilled hairtail	grilled,hearty,sharing
+닭갈비	grilled	Dakgalbi	grilled,hearty,sharing
+스테이크	grilled	Steak	grilled,hearty,sharing
+돈가스	fried	Pork Cutlet	fried,crispy,rich
+치킨	fried	Fried Chicken	fried,crispy,rich
+탕수육	fried	Sweet and sour pork	fried,crispy,rich
+깐풍기	fried	Spicy fried chicken	fried,crispy,rich
+깐쇼새우	fried	Chili shrimp	fried,crispy,rich
+새우튀김	fried	Fried shrimp	fried,crispy,rich
+오징어튀김	fried	Fried squid	fried,crispy,rich
+감자튀김	fried	French fries	fried,crispy,rich
+떡볶이	snack	Tteokbokki	light,individual
+라볶이	snack	Ramyeon tteokbokki	light,individual
+순대	snack	Korean blood sausage	light,individual
+만두	snack	Dumplings	light,individual
+군만두	snack	Pan-fried dumplings	light,individual
+물만두	snack	Boiled dumplings	light,individual
+핫도그	snack	Corn dog	light,individual
+토스트	snack	Toast	light,individual
+샌드위치	snack	Sandwich	light,individual
+피자	western	Pizza	hearty,individual
+파스타	western	Pasta	hearty,individual
+햄버거	western	Burger	hearty,individual
+스파게티	western	Spaghetti	hearty,individual
+리조또	western	Risotto	hearty,individual
+그라탕	western	Gratin	hearty,individual
+샐러드	western	Salad	hearty,individual
+마라탕	hotpot	Malatang	broth,warm,sharing
+샤브샤브	hotpot	Shabu-shabu	broth,warm,sharing
+곱창전골	hotpot	Intestine hot pot	broth,warm,sharing
+버섯전골	hotpot	Mushroom hot pot	broth,warm,sharing
+낙지전골	hotpot	Octopus hot pot	broth,warm,sharing
+해물탕	hotpot	Seafood stew	broth,warm,sharing
+아귀찜	hotpot	Braised monkfish	broth,warm,sharing
+해물찜	hotpot	Braised seafood	broth,warm,sharing
+족발	hotpot	Pig trotters	broth,warm,sharing
+수육	hotpot	Boiled pork	broth,warm,sharing
+초밥	seafood	Sushi	individual,light
+물회	seafood	Cold raw fish soup	individual,light
+갈치조림	stew	Braised hairtail	warm,fish,hearty
+고등어조림	stew	Braised mackerel	warm,fish,hearty
+두부조림	stew	Braised tofu	warm,tofu,mild
+닭볶음탕	stew	Spicy braised chicken	warm,chicken,spicy
+낙지볶음	stirfry	Stir-fried octopus	stirfried,spicy,hearty
+오징어볶음	stirfry	Stir-fried squid	stirfried,spicy,hearty
+제육볶음	stirfry	Spicy pork stir-fry	stirfried,pork,spicy
+잡채	noodles	Japchae	noodles,stirfried,individual
+유산슬	stirfry	Stir-fried seafood and vegetables	stirfried,hearty,sharing
+팔보채	stirfry	Eight treasure stir-fry	stirfried,hearty,sharing
+마파두부	stirfry	Mapo tofu	tofu,spicy,warm
+깐풍새우	fried	Spicy fried shrimp	fried,crispy,shellfish
+콩국수	noodles	Soy milk noodles	noodles,cold,nutty
