@@ -66,7 +66,7 @@ class PolishTest extends MySqlIntegrationTest {
         noKorean("too many", post(host, r + "/phases/" + phase + "/ballots", four));
         noKorean("no category", post(host, r + "/phases/" + phase + "/ballots", "{\"menus\":[{\"customName\":\"Mystery\"}]}"));
         post(host, r + "/phases/" + phase + "/ballots", "{\"menus\":[]}");
-        noKorean("locked", post(host, r + "/phases/" + phase + "/ballots", "{\"menus\":[{\"menuId\":\"" + menus.get(0).get("id").asText() + "\"}]}"));
+        // 마감 전 표 수정이 허용되어 '이미 제출' 오류는 없어졌다 (응답은 메뉴 이름이 든 방 상태)
         noKorean("stale phase", post(host, r + "/phases/999999/ballots", "{\"menus\":[]}"));
         // MVC 폼 오류
         MvcResult form = mvc.perform(MockMvcRequestBuilders.post("/rooms").with(csrf()).cookie(new Cookie("lang", "en"))

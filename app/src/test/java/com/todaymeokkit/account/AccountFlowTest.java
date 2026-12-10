@@ -186,11 +186,12 @@ class AccountFlowTest extends MySqlIntegrationTest {
             // 방장은 계정 자리로 이동
             getAs(device2, "/api/rooms/" + code).andExpect(jsonPath("$.self.host").value(true));
             getAs(device1, "/api/rooms/" + code).andExpect(jsonPath("$.self.host").value(true));
-            // 이미 낸 표가 있으니 계정으로 다시 내면 '같은 표면 200, 다르면 409' 규칙 적용 (최신 = 피자)
+            // 마감 전에는 계정 자리에서도 표를 고칠 수 있다 (치킨으로 바꿨다가 다시 피자로)
             post(device2, "/api/rooms/" + code + "/phases/" + phaseId(device2, code) + "/ballots",
-                    "{\"menus\":[{\"menuId\":\"" + chicken + "\"}]}").andExpect(status().isConflict());
+                    "{\"menus\":[{\"menuId\":\"" + chicken + "\"}]}").andExpect(status().isOk());
             post(device2, "/api/rooms/" + code + "/phases/" + phaseId(device2, code) + "/ballots",
                     "{\"menus\":[{\"menuId\":\"" + pizza + "\"}]}").andExpect(status().isOk());
+            getAs(device2, "/api/rooms/" + code).andExpect(jsonPath("$.myBallot.menuIds[0]").value(pizza));
 
             ballot(junho, code, "{\"menus\":[]}");
             JsonNode veto = json(getAs(junho, "/api/rooms/" + code));
