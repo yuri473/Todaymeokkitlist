@@ -119,3 +119,20 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
   - [x] 영어 UI 최종 점검: 서버 오류·폼·CSV 행 오류까지 번역(i18n/server-en.tsv), 독립 게임도 앱 언어를 따름
   - [x] 보안 마무리: 방 만들기·입장 IP당 1분 20회 제한, 없는 경로는 404 오류 화면(오류 ID), 로그에 초대 토큰 가림
 - [x] 6. 제출 검증 (T17): 데모 데이터(`--app.demo-seed=true`), DB 덤프 [db/menu_battle.sql](db/menu_battle.sql), 제출 ZIP(`./gradlew packageSubmission`), 발표 자료 [presentation/](presentation/), 증빙 [evidence/](evidence/) — 평가 대응표·테스트 결과(102개 통과)·검증 기록·화면 캡처
+
+### 음식 사진 수집
+`data/food-photo-mapping.csv`는 기존 카탈로그/기본 메뉴와 대조한 초안입니다. 사진은 권리 확인 후 `app/src/main/resources/static/images/menus/`에 CSV의 photo_file 이름(한글 이름 그대로, WebP)으로 저장하세요. photo_source/photo_license를 기록하세요. 음식 특징은 일반 경향이며 식이 안전 정보가 아닙니다. 미확보 사진은 화면에 '사진 준비 중'으로 표시됩니다.
+
+### 1차 UX 개선본 실행 주의 (feature/ux-redesign)
+원본과 별도 MySQL 스키마를 사용하세요. 기존 DB 덤프 및 발표 자료는 원본 기준입니다. Flyway가 V1~V3를 순서대로 적용합니다. Java 17 또는 기존 Gradle 설정을 사용하며, 의존성 설치 환경에서 실행:
+
+```sh
+export DB_URL='jdbc:mysql://localhost:3306/menu_battle_ux'
+export DB_USERNAME='menu_app'
+# DB_PASSWORD는 자신이 설정한 테스트 DB 비밀번호(코드에 저장하지 않음)
+./gradlew :app:bootRun
+```
+
+브라우저 http://localhost:8080 에서 새 방 생성 및 초대 링크로 다른 세션 입장. 카탈로그 전체를 쓰려면 기존 data-builder/README.md의 별도 적재 절차를 따릅니다. 독립 게임은 `app/src/main/resources/static/games/standalone.html` 파일을 직접 열면 됩니다.
+
+실측: 직접 javac/JUnit 비DB 26개 성공, JS 구문 검사 성공. 현재 환경에서 Gradle/MySQL 통합·브라우저 실사용 검증은 미수행입니다. 다음 재개 지점 및 권한/DB 검증은 docs/PROJECT_STATE.md, 실제 근거는 docs/TEST_EVIDENCE.md를 참고하세요.

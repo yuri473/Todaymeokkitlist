@@ -57,6 +57,44 @@ public class CsvExportService {
         return out.toString().getBytes(StandardCharsets.UTF_8);
     }
 
+    /** 회원 자신의 종료 기록만, 개인별 표 없이 현재 언어에 맞춰 출력한다. */
+    @Transactional(readOnly = true)
+    public byte[] historyCsv(Actor actor, String code, Locale locale) {
+        BattleRoom room = access.find(code);
+        access.requireSeat(room, actor);
+        RoomAccess.requireState(room, RoomState.CLOSED);
+        if (actor.userId() == null) throw new com.todaymeokkit.api.ApiException(
+                org.springframework.http.HttpStatus.UNAUTHORIZED, "LOGIN_REQUIRED", "로그인이 필요해요.");
+        boolean english = "en".equals(locale.getLanguage());
+        StringBuilder out = new StringBuilder("﻿");
+        out.append(english ? "menu,stage,selected_count,status" : "메뉴,단계,의견인원,상태").append("\r\n");
+        Long winner = decisions.findById(room.getId()).map(RoomDecision::getRoomMenuId).orElse(null);
+        for (PhaseKind kind : List.of(PhaseKind.SUGGEST, PhaseKind.MAJORITY, PhaseKind.RECOMMEND)) {
+            var phase = phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), kind);
+            if (phase.isEmpty() || phase.get().getOutcome() == null || phase.get().getOutcome().contains("\"aborted\"")) continue;
+            var outcome = payloads.read(phase.get().getOutcome(), Payloads.Outcome.class);
+            String stage = switch (kind) {
+                case SUGGEST -> english ? "Suggestion" : "제안";
+                case MAJORITY -> english ? "Runoff" : "결선";
+                case RECOMMEND -> english ? "Recommendation" : "추천";
+                default -> kind.name();
+            };
+            for (Long id : kind == PhaseKind.SUGGEST ? outcome.next() : payloads.readIds(phase.get().getCandidates())) {
+                int count = outcome.counts().getOrDefault(id, 0);
+                if (count == 0) continue;
+                RoomMenu menu = roomMenus.findById(id).orElseThrow();
+                String name = english && menu.getNameEn() != null ? menu.getNameEn() : menu.getName();
+                String status = english ? "Recorded" : "기록";
+                if (id.equals(winner)) status = english ? "Decided" : "확정";
+                else if (kind == PhaseKind.RECOMMEND && outcome.next().contains(id))
+                    status = english ? "Recommended" : "추천";
+                out.append(CsvSupport.cell(name, true)).append(',').append(stage).append(',')
+                        .append(count).append(',').append(status).append("\r\n");
+            }
+        }
+        return out.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
     public static String filename(BattleRoom room) {
         return "menu-result-" + room.getCode() + ".csv";
     }

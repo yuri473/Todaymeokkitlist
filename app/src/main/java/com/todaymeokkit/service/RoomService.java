@@ -207,6 +207,23 @@ public class RoomService {
         return updateSettings(actor, code, rawTitle, null, false, stateVersion);
     }
 
+    /** 종료된 무소속 방을 로그인한 방장 자신의 새 모임에 저장한다. */
+    @Transactional
+    public String saveNewGroup(Actor actor, String code, String name) {
+        BattleRoom room = access.lock(code);
+        access.requireHost(room, actor);
+        RoomAccess.requireState(room, RoomState.CLOSED);
+        if (actor.userId() == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_REQUIRED", "로그인이 필요해요.");
+        }
+        if (room.getGroupId() != null) {
+            throw RoomAccess.invalid("name", "이미 모임에 연결된 방이에요.");
+        }
+        GroupService.Summary group = groups.create(actor.userId(), name);
+        room.useGroup(Long.valueOf(group.id()));
+        return group.id();
+    }
+
     /** 방 설정(PUT): 제목과 메뉴 목록. changeGroup=false면 목록은 그대로 둔다. */
     @Transactional
     public RoomView updateSettings(Actor actor, String code, String rawTitle, String groupIdText, boolean changeGroup,

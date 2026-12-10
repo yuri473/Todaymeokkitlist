@@ -56,6 +56,12 @@ public class GroupApiController {
         return groups.replaceMenus(user.getId(), id, body.menuIds());
     }
 
+    @PostMapping("/api/groups/{id}/menu-imports")
+    public GroupService.Detail importMenus(@AuthenticationPrincipal AccountPrincipal user, @PathVariable("id") String id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) throws java.io.IOException {
+        return groups.importMenus(user.getId(), id, file.getBytes());
+    }
+
     @PostMapping("/api/groups/{id}/recommendations")
     public GroupService.Detail applyRecommendation(@AuthenticationPrincipal AccountPrincipal user,
                                                    @PathVariable("id") String id, @RequestBody RecommendationRequest body) {

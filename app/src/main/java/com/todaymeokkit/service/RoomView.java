@@ -31,7 +31,7 @@ public record RoomView(
         /** 3차 게임 진행 상태. 게임 단계가 아니면 null. */
         Game game,
         /** 대기실에서 고른 메뉴 목록(모임). 없으면 null. */
-        String groupId) {
+        String groupId, boolean runoffDone, List<ReasonQuestion> reasonQuestions, List<String> pastExcludedIds) {
 
     public record Phase(String id, String kind, int attempt) {}
 
@@ -43,6 +43,8 @@ public record RoomView(
     public record MenuItem(String id, String name, String nameEn, String category, String origin) {}
 
     public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId) {}
+
+    public record ReasonQuestion(String menuId, String name, String nameEn, boolean positive, List<String> tags) {}
 
     public record VetoItem(String menuId, String reason) {}
 

@@ -71,8 +71,8 @@ class GroupFlowTest extends MySqlIntegrationTest {
             if (vetoes.length() > 0) vetoes.append(',');
             vetoes.append("{\"menuId\":\"").append(cands.get(i)).append("\",\"reason\":\"PREFERENCE\"}");
         }
-        post(owner, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[" + vetoes + "]}");
-        post(guest, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[]}");
+        post(owner, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[]}");
+        post(guest, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[" + vetoes + "]}");
         assertThat(json(getAs(owner, "/api/rooms/" + code)).get("state").asText()).isEqualTo("CLOSED");
         return code;
     }

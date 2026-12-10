@@ -3,10 +3,10 @@
 <head th:replace="~{fragments/layout :: head(#{auth.signup})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
+<main class="container form-shell">
   <h1 th:text="#{auth.signup}">회원가입</h1>
   <p class="muted" th:text="#{auth.signup.lead}"></p>
-  <form method="post" th:action="@{/signup}" class="stack" novalidate>
+  <form method="post" th:action="@{/signup}" class="stack form-card" novalidate>
     <label for="username" th:text="#{auth.username}">아이디</label>
     <input id="username" name="username" th:value="${username}" required minlength="4" maxlength="24"
            pattern="[a-z0-9_]{4,24}" autocomplete="username" autocapitalize="none" spellcheck="false"

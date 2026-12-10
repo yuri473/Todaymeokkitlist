@@ -133,6 +133,43 @@ public class GroupService {
         return detail(userId, groupIdText);
     }
 
+    /** 소유자의 20개 카탈로그 목록을 CSV로 교체한다. 모든 행 검증 후 한 번에 저장한다. */
+    @Transactional
+    public Detail importMenus(Long userId, String groupId, byte[] bytes) {
+        requireOwner(userId, groupId, true);
+        if (bytes.length > 65536) throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE,
+                "FILE_TOO_LARGE", "CSV 파일은 64KB 이하로 올려 주세요.");
+        List<com.todaymeokkit.service.CsvSupport.Row> rows;
+        try {
+            rows = com.todaymeokkit.service.CsvSupport.parse(com.todaymeokkit.service.CsvSupport.decodeUtf8(bytes));
+        } catch (com.todaymeokkit.service.CsvSupport.CsvSyntaxException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CSV_INVALID", e.getMessage(), Map.of(),
+                    List.of(new com.todaymeokkit.api.ApiError.RowError(e.line(), e.getMessage())));
+        }
+        if (rows.isEmpty() || !rows.get(0).fields().equals(List.of("name", "category")))
+            throw invalid("file", "첫 줄은 name,category 헤더여야 해요.");
+        List<String> ids = new ArrayList<>();
+        List<com.todaymeokkit.api.ApiError.RowError> errors = new ArrayList<>();
+        for (var row : rows.subList(1, rows.size())) {
+            if (row.fields().size() != 2) {
+                errors.add(new com.todaymeokkit.api.ApiError.RowError(row.line(), "열은 name,category 두 개여야 해요."));
+                continue;
+            }
+            String key = MenuKeys.normalize(row.fields().get(0));
+            Menu menu = menus.findByAliasKey(key).or(() -> menus.findByCanonicalKey(key)).orElse(null);
+            if (menu == null || !menu.getCategory().name().equals(row.fields().get(1).strip())) {
+                errors.add(new com.todaymeokkit.api.ApiError.RowError(row.line(), "카탈로그 메뉴와 분류가 일치해야 해요."));
+                continue;
+            }
+            String id = menu.getId().toString();
+            if (ids.contains(id)) errors.add(new com.todaymeokkit.api.ApiError.RowError(row.line(), "같은 메뉴를 두 번 넣을 수 없어요."));
+            else ids.add(id);
+        }
+        if (!errors.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "CSV_INVALID",
+                "CSV 파일을 확인해 주세요.", Map.of(), errors);
+        return replaceMenus(userId, groupId, ids);
+    }
+
     /** 교체 추천 적용: 추천 메뉴를 position 칸에 넣는다. 카탈로그에 없던 직접 추가 메뉴는 카탈로그에 올린다. */
     @Transactional
     public Detail applyRecommendation(Long userId, String groupIdText, String key, int position) {

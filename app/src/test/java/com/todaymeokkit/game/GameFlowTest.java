@@ -22,6 +22,8 @@ class GameFlowTest extends MySqlIntegrationTest {
     static final int ROULETTE = 0, PINBALL = 1, LADDER = 2, FIVE = 3; // GameType 순서
 
     @Autowired GameService games;
+    @Autowired com.todaymeokkit.service.RoomAccess access;
+    @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
 
     private record Room(String code, List<Browser> people, Map<String, String> menu) {
         Browser host() { return people.get(0); }
@@ -66,7 +68,11 @@ class GameFlowTest extends MySqlIntegrationTest {
 
     private Room toSupport(int n) throws Exception {
         Room r = toChoose(n);
-        api(r, r.host(), "/method", "{\"method\":\"GAME\"}").andExpect(jsonPath("$.state").value("SUPPORT"));
+        // 과거 저장된 게임의 회귀를 위해 기존 서비스 진입점으로 테스트 상태를 구성한다.
+        List<Long> candidates = new ArrayList<>();
+        for (JsonNode id : view(r, r.host()).get("candidateIds")) candidates.add(id.asLong());
+        transactions.executeWithoutResult(status -> games.openSupport(access.lock(r.code()), candidates, "GAME", clock.instant()));
+        assertThat(view(r, r.host()).get("state").asText()).isEqualTo("SUPPORT");
         return r;
     }
 
@@ -115,11 +121,11 @@ class GameFlowTest extends MySqlIntegrationTest {
             ballot(r, r.p(0), "{\"menuId\":\"" + r.id("피자") + "\"}");
             ballot(r, r.p(1), "{\"menuId\":\"" + r.id("치킨") + "\"}");
             JsonNode v = view(r, r.host());
-            assertThat(v.get("state").asText()).isEqualTo("SUPPORT");
+            assertThat(v.get("state").asText()).isEqualTo("CHOOSE");
             assertThat(v.get("candidateIds").size()).isEqualTo(2);
 
-            random.script(PINBALL, 0);
-            clock.advance(Duration.ofSeconds(21)); // 응원 없이 기한 경과
+            random.script(0);
+            api(r, r.host(), "/method", "{\"method\":\"GAME\"}").andExpect(status().isOk());
             JsonNode revealed = view(r, r.host());
             assertThat(revealed.get("state").asText()).isEqualTo("GAME_REVEAL");
             assertThat(wheel(revealed).values()).containsOnly(1); // 0응원 → 균등

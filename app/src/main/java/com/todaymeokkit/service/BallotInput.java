@@ -8,7 +8,11 @@ import java.util.List;
  * VETO:    vetoes[{menuId, reason}] 0개 이상
  * MAJORITY: menuId
  */
-public record BallotInput(List<MenuChoice> menus, List<VetoChoice> vetoes, String menuId) {
+public record BallotInput(List<MenuChoice> menus, List<VetoChoice> vetoes, String menuId,
+        List<String> positiveTags, List<String> negativeTags, List<String> recommendationIds) {
+    public BallotInput(List<MenuChoice> menus, List<VetoChoice> vetoes, String menuId) {
+        this(menus, vetoes, menuId, null, null, null);
+    }
     public record MenuChoice(String menuId, String customName, String category) {}
     public record VetoChoice(String menuId, String reason) {}
 }

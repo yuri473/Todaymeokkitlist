@@ -29,6 +29,7 @@
   let revealPlayed = null;
 
   // 단계별 로컬 선택 상태 (phaseId 기준)
+  let editing = false;
   let draft = { phaseId: null, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
 
   // ------------------------------------------------------------ 작은 도우미
@@ -54,7 +55,9 @@
   // ------------------------------------------------------------ 공통 렌더링
 
   function render(v) {
+    if (view && v.stateVersion < view.stateVersion) return;
     view = v;
+    root.dataset.state = v.state;
     $('state-label').textContent = t('state.' + v.state);
     $('room-title').textContent = v.title;
     document.title = v.title;
@@ -67,11 +70,12 @@
     if (isLobbyHost && document.activeElement !== $('title-input')) $('title-input').value = v.title;
     if (isLobbyHost) { renderCsvList(v); loadGroups(v); }
 
-    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY'].includes(v.state);
+    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
     $('progress').hidden = !hasPhase;
     if (hasPhase) $('progress').textContent = t('progress', { done: v.submittedCount, total: v.participantCount });
 
     if (draft.phaseId !== v.phaseId) {
+      editing = false;
       draft = { phaseId: v.phaseId, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
     }
     const g = v.game || {};
@@ -140,7 +144,7 @@
       $('group-field').hidden = false;
       sel.addEventListener('change', () => act(() => Api.put(R + '/settings', {
         title: $('title-input').value, groupId: sel.value || null, stateVersion: view && view.stateVersion }), t('saved')));
-    } catch (e) { /* 게스트: 목록 없음 */ }
+    } catch (e) { groupsLoaded = false; setStatus(e.message || t('error')); }
   }
 
   async function uploadCsv(ev) {
@@ -167,7 +171,7 @@
   function renderMembers(v) {
     const counts = {};
     v.members.forEach((m) => { counts[m.nickname] = (counts[m.nickname] || 0) + 1; });
-    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY'].includes(v.state);
+    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
     const ul = $('members');
     ul.replaceChildren();
     for (const m of v.members) {
@@ -186,6 +190,7 @@
     const fn = {
       LOBBY: stageLobby, SUGGEST: stageSuggest, NO_SUGGESTIONS: stageNoSuggest, VETO: stageVeto,
       CHOOSE: stageChoose, MAJORITY: stageMajority, CLOSED: stageClosed,
+      FAILED: stageFailed, REASONS: stageReasons, RECOMMEND: stageRecommend,
       SUPPORT: stageSupport, LADDER_PICK: stageLadderPick, SKILL_READY: stageSkillReady,
       SKILL_PLAY: stageSkillPlay, GAME_REVEAL: stageReveal,
     }[v.state] || stageSupport;
@@ -197,11 +202,11 @@
   function renderActions(v) {
     const bar = $('actions');
     bar.replaceChildren(...primaryActions);
-    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'MAJORITY'].includes(v.state)
+    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state)
       && v.submittedCount >= 1 && v.submittedCount < v.participantCount;
     if (canClose) {
       bar.append(button(t('closeEarly'), () => {
-        if (!confirm(t('closeEarlyConfirm'))) return;
+        if (!confirm(t('closeEarlyConfirm', { n: v.participantCount - v.submittedCount }))) return;
         act(() => Api.post(R + '/phases/' + v.phaseId + '/close', { confirm: true }));
       }, 'block secondary'));
     }
@@ -216,7 +221,8 @@
   function stageLobby(stage, v) {
     const hint = !v.self.host ? t('waitHost')
       : v.participantCount < minMembers ? t('startHint', { min: minMembers }) : t('readyToStart');
-    stage.append(el('p', { class: 'muted', text: hint }));
+    stage.append(el('h2', { text: t('lobby.title') }), el('p', { class: 'muted', text: hint }),
+      el('p', { class: 'invite-code', text: code }));
     if (v.self.host) {
       const start = button(t('start'), () => act(() => Api.post(R + '/start', { stateVersion: view.stateVersion })), 'primary block');
       start.disabled = v.participantCount < minMembers;
@@ -224,14 +230,33 @@
     } else setActions();
   }
 
+  // 사진은 사용자 수집 전에는 준비 중 표시. 이름을 경로 세그먼트로만 인코딩한다.
+  function menuPhoto(m) {
+    const placeholder = el('span', { class: 'menu-photo', text: t('menu.photoPending') });
+    const img = el('img', { alt: '', loading: 'lazy' });
+    img.addEventListener('load', () => { placeholder.replaceChildren(img); });
+    img.addEventListener('error', () => { img.remove(); });
+    if (m.origin !== 'CUSTOM' && m.origin !== 'CSV') {
+      img.src = '/images/menus/' + encodeURIComponent(m.name) + '.webp';
+    }
+    return placeholder;
+  }
+
   // ------------------------------------------------------------ 1차 후보 모으기
 
+  function dismissedPast() {
+    try { return new Set(JSON.parse(sessionStorage.getItem('past-dismissed-' + code) || '[]')); }
+    catch (e) { return new Set(); }
+  }
+
   function stageSuggest(stage, v) {
-    if (v.self.submitted) {
+    if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.menuIds) || [];
       stage.append(el('p', { text: mine.length ? t('suggest.mine', { list: names(mine) }) : t('suggest.mineNone') }),
         el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions();
+      setActions(button(t('editBallot'), () => {
+        draft.suggest = [...mine]; draft.custom = []; editing = true; stageKey = null; render(view);
+      }, 'primary block'));
       return;
     }
     stage.append(el('p', { text: t('suggest.lead') }));
@@ -248,16 +273,43 @@
 
     const counter = el('p', { class: 'muted', 'aria-live': 'polite' });
     const grid = el('div', { class: 'menu-grid' });
+    const summary = el('div', { class: 'selected-summary', 'aria-live': 'polite' });
     const total = () => draft.suggest.length + draft.custom.length;
     const refreshCounter = () => {
       counter.textContent = t('suggest.selected', { n: total() });
       submit.textContent = total() ? t('suggest.submit', { n: total() }) : t('suggest.none');
+      summary.replaceChildren(el('strong', { text: counter.textContent }));
+      for (const id of draft.suggest) {
+        const m = menuById(id);
+        if (!m) continue;
+        summary.append(button(menuName(m) + ' ×', () => {
+          draft.suggest = draft.suggest.filter(selectedId => selectedId !== id);
+          stageKey = null;
+          render(view);
+        }, 'small'));
+      }
+      for (const choice of draft.custom) {
+        summary.append(button(choice.customName + ' ×', () => {
+          draft.custom = draft.custom.filter(item => item !== choice);
+          stageKey = null;
+          render(view);
+        }, 'small'));
+      }
     };
+    const dismissed = dismissedPast();
     for (const m of v.menus) {
       if (draft.category !== 'ALL' && m.category !== draft.category) continue;
+      const past = v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id);
       const card = el('button', {
-        type: 'button', class: 'menu-card', 'aria-pressed': String(draft.suggest.includes(m.id)),
+        type: 'button', class: past ? 'menu-card past-excluded' : 'menu-card', 'data-menu-id': m.id, 'aria-pressed': String(draft.suggest.includes(m.id)),
         onclick: () => {
+          if (card.classList.contains('past-excluded')) {
+            dismissed.add(m.id);
+            try { sessionStorage.setItem('past-dismissed-' + code, JSON.stringify([...dismissed])); } catch (e) { /* current page still works */ }
+            card.classList.remove('past-excluded');
+            card.querySelector('.past-label')?.remove();
+            return;
+          }
           const i = draft.suggest.indexOf(m.id);
           if (i >= 0) draft.suggest.splice(i, 1);
           else if (total() >= 3) { setStatus(t('suggest.max')); return; }
@@ -265,7 +317,8 @@
           card.setAttribute('aria-pressed', String(draft.suggest.includes(m.id)));
           refreshCounter();
         },
-      }, el('span', { text: menuName(m) }), el('small', { class: 'muted', text: t('cat.' + m.category) }));
+      }, menuPhoto(m), el('span', { text: menuName(m) }), el('small', { class: 'muted', text: t('cat.' + m.category) }),
+        past ? el('small', { class: 'past-label', text: t('pastExcluded') }) : null);
       grid.append(card);
     }
     stage.append(grid);
@@ -280,10 +333,17 @@
     renderCustom();
     stage.append(customList, addMenuBox((choice) => {
       if (choice.menuId) {
+        if (v.pastExcludedIds.includes(choice.menuId) && !dismissed.has(choice.menuId)) {
+          dismissed.add(choice.menuId);
+          try { sessionStorage.setItem('past-dismissed-' + code, JSON.stringify([...dismissed])); } catch (e) { /* page state remains */ }
+          const card = [...grid.children].find(c => c.dataset.menuId === choice.menuId);
+          if (card) { card.classList.remove('past-excluded'); card.querySelector('.past-label')?.remove(); }
+          return;
+        }
         if (!draft.suggest.includes(choice.menuId)) {
           if (total() >= 3) { setStatus(t('suggest.max')); return; }
           draft.suggest.push(choice.menuId);
-          const card = [...grid.children].find((c) => c.firstChild.textContent === choice.label);
+          const card = [...grid.children].find((c) => c.dataset.menuId === choice.menuId);
           if (card) card.setAttribute('aria-pressed', 'true');
         }
       } else {
@@ -294,10 +354,10 @@
       refreshCounter();
     }));
 
-    stage.append(el('p', { class: 'muted small', text: t('lockedHint') }), counter);
+    stage.append(summary, el('p', { class: 'muted small', text: t('lockedHint') }), counter);
     const submit = button('', () => {
       const menus = draft.suggest.map((id) => ({ menuId: id })).concat(draft.custom);
-      act(() => Api.post(R + '/phases/' + v.phaseId + '/ballots', { menus }));
+      submitBallot(v, { menus });
     }, 'primary block');
     refreshCounter();
     setActions(submit);
@@ -312,11 +372,10 @@
     let timer = null;
     let seq = 0;
 
-    async function search() {
+    async function search(mySeq) {
       const q = input.value.trim();
       results.replaceChildren();
       if (!q) return;
-      const mySeq = ++seq;
       try {
         const { data } = await Api.get(R + '/catalog?q=' + encodeURIComponent(q));
         if (mySeq !== seq) return;
@@ -324,20 +383,25 @@
           const label = (EN && item.nameEn) ? item.nameEn : item.name;
           results.append(el('li', null, button(label + ' · ' + t('cat.' + item.category), () => {
             onPick(item.inRoom ? { menuId: item.roomMenuId, label } : { customName: item.name, category: item.category });
-            input.value = ''; results.replaceChildren();
+            input.value = ''; seq++; results.replaceChildren();
           }, 'link')));
         }
         if (!data.exactMatch) {
           results.append(el('li', { class: 'muted small', text: t('add.noResult') }),
             el('li', { class: 'row' }, category, button(t('add.custom', { name: q }), () => {
               onPick({ customName: q, category: category.value });
-              input.value = ''; results.replaceChildren();
+              input.value = ''; seq++; results.replaceChildren();
             }, 'small')));
         }
-      } catch (e) { handleError(e); }
+      } catch (e) { if (mySeq === seq) handleError(e); }
     }
-    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
-    return el('details', { class: 'card' }, el('summary', { text: t('add.title') }), input, results);
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const mySeq = ++seq;
+      results.replaceChildren();
+      timer = setTimeout(() => search(mySeq), 250);
+    });
+    return el('details', { class: 'card', open: true }, el('summary', { text: t('add.title') }), input, results);
   }
 
   // ------------------------------------------------------------ 1차 빈 제안
@@ -356,13 +420,17 @@
   // ------------------------------------------------------------ 2차 싫은 메뉴 빼기
 
   function stageVeto(stage, v) {
-    if (v.self.submitted) {
+    if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.vetoes) || [];
       stage.append(el('p', {
         text: mine.length ? t('veto.mine', { list: mine.map((x) => names([x.menuId]) + '(' + t('veto.' + x.reason) + ')').join(', ') })
           : t('veto.mineNone'),
       }), el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions();
+      setActions(button(t('editBallot'), () => {
+        draft.vetoes = {};
+        for (const entry of mine) draft.vetoes[entry.menuId] = entry.reason;
+        editing = true; stageKey = null; render(view);
+      }, 'primary block'));
       return;
     }
     stage.append(el('p', { text: t('veto.lead') }));
@@ -383,6 +451,11 @@
     if (!visible.length) list.append(el('li', { class: 'muted', text: t('veto.empty') }));
     for (const id of visible) {
       const m = menuById(id);
+      if (v.mySuggestions.includes(id)) {
+        list.append(el('li', null, menuPhoto(m), el('strong', { text: menuName(m) }),
+          el('small', { class: 'muted', text: t('veto.own') })));
+        continue;
+      }
       const group = el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': menuName(m) });
       for (const reason of ['', 'PREFERENCE', 'CANNOT_EAT']) {
         const name = 'veto-' + id;
@@ -391,7 +464,7 @@
         radio.addEventListener('change', () => { if (reason) draft.vetoes[id] = reason; else delete draft.vetoes[id]; refresh(); });
         group.append(radio, el('label', { for: inputId, text: reason ? t('veto.' + reason) : t('veto.keep') }));
       }
-      list.append(el('li', null, el('span', { class: 'name', text: menuName(m) }), group));
+      list.append(el('li', null, menuPhoto(m), el('span', { class: 'name', text: menuName(m) }), group));
     }
     stage.append(list, el('p', { class: 'notice-box', text: t('veto.disclosure') }));
 
@@ -399,23 +472,38 @@
       const vetoes = Object.entries(draft.vetoes).map(([menuId, reason]) => ({ menuId, reason }));
       const msg = vetoes.length ? t('veto.confirm', { n: vetoes.length }) : t('veto.confirmNone');
       if (!confirm(msg)) return; // 2차만 확인창 (명세 §4)
-      act(() => Api.post(R + '/phases/' + v.phaseId + '/ballots', { vetoes }));
+      submitBallot(v, { vetoes });
     }, 'primary block');
     function refresh() { submit.textContent = Object.keys(draft.vetoes).length ? t('veto.submit') : t('veto.none'); }
     refresh();
     setActions(submit);
   }
 
+  function submitBallot(v, data) {
+    act(async () => {
+      const response = await Api.post(R + '/phases/' + v.phaseId + '/ballots', data);
+      editing = false;
+      stageKey = null;
+      return response;
+    });
+  }
+
   // ------------------------------------------------------------ 3차 방법 선택·다수결
 
   function stageChoose(stage, v) {
-    stage.append(el('p', { text: t('choose.lead', { n: v.candidateIds.length }) }),
-      el('ul', { class: 'list' }, ...v.candidateIds.map((id) => el('li', { text: names([id]) }))));
+    stage.append(el('p', { text: t('choose.lead', { n: v.candidateIds.length }) }));
+    const tied = el('div', { class: 'menu-grid' });
+    for (const id of v.candidateIds) {
+      const m = menuById(id);
+      tied.append(el('div', { class: 'menu-card static' }, menuPhoto(m), el('strong', { text: menuName(m) })));
+    }
+    stage.append(tied);
     if (v.self.host) {
-      stage.append(el('p', { class: 'muted small', text: t('choose.majorityHint') }),
-        el('p', { class: 'muted small', text: t('choose.gameHint') }));
-      setActions(button(t('choose.majority'), () => act(() => Api.post(R + '/method', { method: 'MAJORITY' })), 'primary block'),
-        button(t('choose.game'), () => act(() => Api.post(R + '/method', { method: 'GAME' })), 'block'));
+      if (!v.runoffDone) stage.append(el('p', { class: 'muted small', text: t('choose.majorityHint') }));
+      stage.append(el('p', { class: 'muted small', text: t('choose.gameHint') }));
+      setActions(!v.runoffDone ? button(t('choose.majority'), () => act(() => Api.post(R + '/method', { method: 'MAJORITY' })), 'primary block') : null,
+        button(t('choose.game'), () => act(() => Api.post(R + '/method', { method: 'GAME' })), 'block'),
+        button(t('choose.end'), () => act(() => Api.post(R + '/method', { method: 'END' })), 'block'));
     } else {
       stage.append(el('p', { class: 'muted', text: t('choose.wait') }));
       setActions();
@@ -423,10 +511,12 @@
   }
 
   function stageMajority(stage, v) {
-    if (v.self.submitted) {
+    if (v.self.submitted && !editing) {
       stage.append(el('p', { text: t('majority.mine', { name: names([v.myBallot.menuId]) }) }),
         el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions();
+      setActions(button(t('editBallot'), () => {
+        draft.majority = v.myBallot.menuId; editing = true; stageKey = null; render(view);
+      }, 'primary block'));
       return;
     }
     stage.append(el('p', { text: t('majority.lead') }));
@@ -439,8 +529,82 @@
     }
     stage.append(list);
     const submit = button(t('majority.submit'), () =>
-      act(() => Api.post(R + '/phases/' + v.phaseId + '/ballots', { menuId: draft.majority })), 'primary block');
+      submitBallot(v, { menuId: draft.majority }), 'primary block');
     submit.disabled = !draft.majority;
+    setActions(submit);
+  }
+
+  // 실패 후 1회만 추천한다. 질문 선택은 현재 방에서만 사용한다.
+  function stageFailed(stage, v) {
+    stage.append(el('h2', { text: t('retry.title') }), el('p', { text: t('retry.lead') }));
+    if (v.self.host) {
+      setActions(button(t('retry.start'), () => act(() => Api.post(R + '/method', { method: 'RECOMMEND' })), 'primary block'),
+        button(t('choose.end'), () => act(() => Api.post(R + '/method', { method: 'END' })), 'block'));
+    } else {
+      stage.append(el('p', { class: 'muted', text: t('choose.wait') }));
+      setActions();
+    }
+  }
+
+  function stageReasons(stage, v) {
+    stage.append(el('h2', { text: t('reason.title') }), el('p', { class: 'muted', text: t('reason.lead') }));
+    if (v.self.submitted) {
+      stage.append(el('p', { text: t('submittedWait') }));
+      setActions();
+      return;
+    }
+    const positiveTags = [];
+    const negativeTags = [];
+    for (const q of v.reasonQuestions) {
+      const selected = q.positive ? positiveTags : negativeTags;
+      const card = el('section', { class: 'card reason-card' },
+        el('h3', { text: t(q.positive ? 'reason.positive' : 'reason.negative', { name: menuName(q) }) }));
+      const chips = el('div', { class: 'chips' });
+      for (const tag of q.tags) {
+        const chip = el('button', { type: 'button', class: 'chip', text: t('feature.' + tag), 'aria-pressed': 'false',
+          onclick: () => {
+            const i = selected.indexOf(tag);
+            if (i >= 0) selected.splice(i, 1);
+            else selected.push(tag);
+            chip.setAttribute('aria-pressed', String(selected.includes(tag)));
+          } });
+        chips.append(chip);
+      }
+      card.append(chips);
+      stage.append(card);
+    }
+    setActions(button(t('reason.submit'), () => submitBallot(v, { positiveTags, negativeTags }), 'primary block'),
+      button(t('reason.skip'), () => submitBallot(v, { positiveTags: [], negativeTags: [] }), 'block'));
+  }
+
+  function stageRecommend(stage, v) {
+    stage.append(el('h2', { text: t('recommend.title') }), el('p', { text: t('recommend.lead') }),
+      el('p', { class: 'notice-box', text: t('recommend.caution') }));
+    if (v.self.submitted && !editing) {
+      stage.append(el('p', { text: t('submittedWait') }));
+      setActions(button(t('editBallot'), () => {
+        draft.suggest = [...v.myBallot.menuIds]; editing = true; stageKey = null; render(view);
+      }, 'primary block'));
+      return;
+    }
+    const grid = el('div', { class: 'menu-grid' });
+    const submit = button('', () => submitBallot(v, { recommendationIds: draft.suggest }), 'primary block');
+    const update = () => {
+      submit.textContent = draft.suggest.length ? t('recommend.submit', { n: draft.suggest.length }) : t('recommend.none');
+    };
+    for (const id of v.candidateIds) {
+      const m = menuById(id);
+      const card = el('button', { type: 'button', class: 'menu-card', 'aria-pressed': String(draft.suggest.includes(id)),
+        onclick: () => {
+          const i = draft.suggest.indexOf(id);
+          if (i >= 0) draft.suggest.splice(i, 1); else draft.suggest.push(id);
+          card.setAttribute('aria-pressed', String(draft.suggest.includes(id)));
+          update();
+        } }, menuPhoto(m), el('strong', { text: menuName(m) }));
+      grid.append(card);
+    }
+    stage.append(grid);
+    update();
     setActions(submit);
   }
 
@@ -604,20 +768,38 @@
   // ------------------------------------------------------------ 결과
 
   async function stageClosed(stage, v) {
-    setActions(el('a', { class: 'btn primary block', href: '/rooms/new', text: t('result.newRoom') }),
-      v.self.host ? el('a', { class: 'btn block', href: R + '/result.csv', download: '', text: t('csv.download') }) : null,
+    setActions(v.self.host && !v.groupId ? el('a', { class: 'btn primary block', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') }) : null,
+      el('a', { class: 'btn block', href: '/rooms/new', text: t('result.newRoom') }),
+      root.dataset.account === 'true' ? el('a', { class: 'btn block', href: '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv', download: '', text: t('csv.download') })
+        : v.self.host ? el('a', { class: 'btn block', href: R + '/result.csv', download: '', text: t('csv.download') }) : null,
       el('a', { class: 'btn block', href: '/', text: t('result.home') }));
     let r;
-    try { ({ data: r } = await Api.get(R + '/result')); } catch (e) { handleError(e); return; }
+    try { ({ data: r } = await Api.get(R + '/result')); } catch (e) {
+      handleError(e);
+      stage.append(button(t('retry'), () => { stage.replaceChildren(); stageClosed(stage, v); }, 'block'));
+      return;
+    }
     const box = el('div');
     if (r.decision) {
-      box.append(el('p', { class: 'muted', text: t('result.decided') }),
+      box.append(menuPhoto(r.decision), el('p', { class: 'muted', text: t('result.decided') }),
         el('p', { class: 'final-menu', text: (EN && r.decision.nameEn) ? r.decision.nameEn : r.decision.name }),
         el('p', { class: 'muted small', text: t('result.method.' + r.decision.method) }));
     } else {
       box.append(el('p', { class: 'final-reason', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
     }
 
+    if (r.recommendation && r.recommendation.winners.length) {
+      const rec = r.recommendation;
+      for (const c of rec.counts) {
+        if (!rec.winners.includes(c.id)) continue;
+        box.append(menuPhoto(c), el('p', { class: 'final-menu', text: menuName(c) }),
+          el('p', { text: t('progress', { done: c.count, total: rec.members }) }),
+          el('p', { class: 'muted', text: t(c.count === rec.members ? 'recommend.common' : 'recommend.top') }));
+      }
+    }
+    if (r.closeReason === 'RECOMMENDATION_FAILED' || r.closeReason === 'ALL_VETOED') {
+      box.append(el('p', { class: 'notice-box', text: t('recommend.alternative') }));
+    }
     const steps = el('ol', { class: 'process' });
     const ref = (x) => (EN && x.nameEn) ? x.nameEn : x.name;
     if (r.suggest) {
@@ -657,7 +839,8 @@
       if (!r.veto.excluded.length) details.append(el('p', { class: 'muted', text: t('result.excludedNone') }));
       for (const x of r.veto.excluded) {
         const reasons = Object.entries(x.reasons).filter(([, g]) => g.count > 0)
-          .map(([k, g]) => t('veto.' + k) + ' ' + g.count + ' (' + g.nicknames.join(', ') + ')');
+          .map(([k, g]) => t('veto.' + k) + ' ' + g.count);
+        if (!reasons.length) continue;
         details.append(el('p', null, el('strong', { text: ref(x) }), el('span', { class: 'muted', text: ' · ' + reasons.join(' / ') })));
       }
       box.append(details);

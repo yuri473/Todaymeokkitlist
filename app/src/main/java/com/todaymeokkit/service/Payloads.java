@@ -21,6 +21,8 @@ public class Payloads {
     /** 다수결: 고른 메뉴 하나. */
     public record Majority(Long menuId) {}
 
+    public record Reasons(List<String> positive, List<String> negative) {}
+
     /** 단계 집계 스냅샷. */
     public record Outcome(int submitted, int members, Map<Long, Integer> counts,
                           Map<Long, Map<String, List<String>>> reasons, List<Long> next) {}

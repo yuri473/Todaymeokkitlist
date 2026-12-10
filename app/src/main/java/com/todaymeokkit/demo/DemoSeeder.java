@@ -70,7 +70,7 @@ public class DemoSeeder implements ApplicationRunner {
         room(a, b, c, groupId, "동아리 회식", List.of("피자", "+마라샹궈:CHINESE"), List.of("치킨"), List.of(),
                 Map.of(), List.of("피자", "피자", "치킨"));
         room(a, b, c, groupId, "시험 끝난 날", List.of("+마라샹궈:CHINESE", "떡볶이"), List.of("김밥"), List.of("떡볶이"),
-                Map.of("김밥", "PREFERENCE", "떡볶이", "CANNOT_EAT"), List.of());
+                Map.of("김밥", "PREFERENCE"), List.of());
         // 방 3: 다수결
         room(a, b, c, groupId, "금요일 저녁", List.of("치킨", "피자"), List.of("치킨"), List.of("김치찌개"),
                 Map.of("김치찌개", "PREFERENCE"), List.of("치킨", "치킨", "피자"));
@@ -78,8 +78,8 @@ public class DemoSeeder implements ApplicationRunner {
         room(a, b, c, groupId, "점심 회의", List.of("김치찌개"), List.of("비빔밥"), List.of("초밥"),
                 Map.of("비빔밥", "PREFERENCE", "초밥", "CANNOT_EAT"), List.of());
         room(a, b, c, groupId, "MT 마지막 날", List.of("돈가스", "라멘"), List.of(), List.of("짜장면"),
-                Map.of("라멘", "PREFERENCE", "짜장면", "PREFERENCE"), List.of());
-        log.info("demo seed: 계정 3, 목록 1, 끝난 방 5 생성 (비밀번호 {})", PASSWORD);
+                Map.of("짜장면", "PREFERENCE"), List.of());
+        log.info("demo seed: 계정 3, 목록 1, 방 5 생성");
     }
 
     /**
@@ -104,14 +104,18 @@ public class DemoSeeder implements ApplicationRunner {
         voting.submit(a, code, v.phaseId(), new BallotInput(null, mine, null));
         voting.submit(b, code, v.phaseId(), new BallotInput(null, List.of(), null));
         v = voting.submit(c, code, v.phaseId(), new BallotInput(null, List.of(), null)).room();
-        if (majority.isEmpty()) return;
-
+        if ("CLOSED".equals(v.state())) return;
+        if ("FAILED".equals(v.state()) || majority.isEmpty()) {
+            voting.chooseMethod(a, code, "END");
+            return;
+        }
         v = voting.chooseMethod(a, code, "MAJORITY");
         Map<String, String> after = names(v);
         Actor[] people = {a, b, c};
         for (int i = 0; i < people.length; i++) {
-            v = voting.submit(people[i], code, v.phaseId(), new BallotInput(null, null, after.get(majority.get(i)))).room();
+            v = voting.submit(people[i], code, v.phaseId(), new BallotInput(null, null, v.candidateIds().contains(after.get(majority.get(i))) ? after.get(majority.get(i)) : v.candidateIds().get(0))).room();
         }
+        if ("CHOOSE".equals(v.state())) voting.chooseMethod(a, code, "END");
     }
 
     private static BallotInput suggest(RoomView v, List<String> picks) {

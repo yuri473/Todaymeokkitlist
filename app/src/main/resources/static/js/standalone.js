@@ -9,7 +9,7 @@
 
   const DICT = {
     ko: {
-      brand: '오늘 뭐 빼? · 미니게임', toggle: 'English',
+      brand: '오늘 뭐 빼? · 미니게임', description: '메뉴를 직접 입력하고 네 가지 게임으로 골라요. 서버 없이도 실행됩니다.', resultTitle: '결정된 메뉴', toggle: 'English',
       ROULETTE: '룰렛', PINBALL: '자동 핀볼', LADDER: '사다리타기', FIVE_SECONDS: '5초 맞추기',
       menusLabel: '메뉴 (한 줄에 하나, 2–36개)', menusHint: '입력한 메뉴 이름은 그대로 표시돼요.',
       sample: '샘플 메뉴 넣기', count: '{n}개', tooFew: '메뉴를 2개 이상 입력해 주세요.', tooMany: '메뉴는 최대 36개까지예요.',
@@ -22,7 +22,7 @@
       samples: ['떡볶이', '김밥', '짜장면', '초밥', '피자', '치킨', '쌀국수', '샐러드'],
     },
     en: {
-      brand: 'What Should We Skip? · Mini games', toggle: '한국어',
+      brand: 'What Should We Skip? · Mini games', description: 'Enter your menus and choose with four games, even offline.', resultTitle: 'Selected menu', toggle: '한국어',
       ROULETTE: 'Roulette', PINBALL: 'Auto pinball', LADDER: 'Ladder', FIVE_SECONDS: '5-second challenge',
       menusLabel: 'Menus (one per line, 2–36)', menusHint: 'Names are shown exactly as you type them.',
       sample: 'Use sample menus', count: '{n}', tooFew: 'Enter at least 2 menus.', tooMany: 'Up to 36 menus.',
@@ -80,6 +80,8 @@
   function renderChrome() {
     document.documentElement.lang = lang;
     $('brand').textContent = t('brand');
+    $('game-heading').textContent = t(type);
+    $('game-description').textContent = t('description');
     $('lang-toggle').textContent = t('toggle');
     $('menus-label').textContent = t('menusLabel');
     $('menus-hint').textContent = t('menusHint');
@@ -100,7 +102,8 @@
   }
 
   function finish(stage, name) {
-    stage.append(el('p', { class: 'final-menu', text: t('winner', { name }) }));
+    stage.append(el('div', { class: 'game-result' }, el('p', { class: 'muted', text: t('resultTitle') }),
+      el('p', { class: 'final-menu', text: t('winner', { name }) })));
     busy = false;
     $('actions').replaceChildren(btn(t('again'), () => renderStage(), 'primary block'));
   }
