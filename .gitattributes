@@ -4,3 +4,6 @@ gradlew text eol=lf
 *.jar binary
 # 샘플 CSV는 BOM·CRLF를 그대로 유지
 app/src/main/resources/static/samples/*.csv binary
+# 팀 데이터 원본(카탈로그·참조 구현)은 줄바꿈을 바꾸지 않고 바이트 그대로 둔다 (SHA-256 대조, docs/CONTRACT.md §4)
+data/catalog/*.tsv -text
+reference/integration_lab_v0.5/** -text
