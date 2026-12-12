@@ -156,8 +156,11 @@ class VotingFlowTest extends MySqlIntegrationTest {
             List<String> names = new ArrayList<>();
             v.get("menus").forEach(m -> names.add(m.get("name").asText()));
             assertThat(names).contains("치즈돈가스").doesNotContain("돈까스");
-            // 직접 추가는 분류가 필요
-            ballot(r, r.p(1), "{\"menus\":[{\"customName\":\"마라샹궈\"}]}").andExpect(status().isBadRequest())
+            // 치즈돈가스는 카탈로그 메뉴라 분류 없이 카탈로그로 연결된다 (v1.1 카탈로그, CONTRACT §3.5)
+            assertThat(jdbc.queryForObject("SELECT origin FROM room_menu WHERE name_key = '치즈돈가스'", String.class))
+                    .isEqualTo("CATALOG");
+            // 카탈로그에 없는 이름의 직접 추가는 분류가 필요 (마라샹궈는 v1.1 카탈로그에 들어가서 다른 이름으로 확인)
+            ballot(r, r.p(1), "{\"menus\":[{\"customName\":\"우리집특제비빔국수\"}]}").andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.fields.category").exists());
         }
 
@@ -170,7 +173,9 @@ class VotingFlowTest extends MySqlIntegrationTest {
             assertThat(alias.get("items").get(0).get("name").asText()).isEqualTo("돈가스");
             assertThat(alias.get("items").get(0).get("inRoom").asBoolean()).isTrue();
             assertThat(alias.get("exactMatch").asBoolean()).isTrue();
-            assertThat(json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=마라샹궈")).get("exactMatch").asBoolean()).isFalse();
+            // 카탈로그에 없는 이름만 직접 추가 대상 (마라샹궈는 v1.1 카탈로그 메뉴라 exactMatch)
+            assertThat(json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=우리집특제비빔국수")).get("exactMatch").asBoolean()).isFalse();
+            assertThat(json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=마라샹궈")).get("exactMatch").asBoolean()).isTrue();
             JsonNode en = json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=pizza"));
             assertThat(en.get("items").get(0).get("name").asText()).isEqualTo("피자");
         }

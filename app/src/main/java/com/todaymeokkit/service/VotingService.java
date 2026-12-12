@@ -8,7 +8,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class VotingService {
     public static final int MAX_SUGGESTIONS = 3;
     private static final int CATALOG_PAGE = 20;
+    /** 카탈로그 검색 결과 상한 (방 후보와 합쳐 CATALOG_PAGE씩 나눠 보여 준다). */
+    private static final int CATALOG_SEARCH_LIMIT = 50;
 
     private final RoomAccess access;
     private final RoomViewAssembler views;
@@ -29,7 +30,7 @@ public class VotingService {
     private final RoomPhaseRepository phases;
     private final BallotRepository ballots;
     private final RoomMenuRepository roomMenus;
-    private final MenuRepository menus;
+    private final MenuCatalog menuCatalog;
     private final RoomGameRepository games;
     private final RoomDecisionRepository decisions;
     private final GuestService guestService;
@@ -41,7 +42,7 @@ public class VotingService {
 
     public VotingService(RoomAccess access, RoomViewAssembler views, ParticipantRepository participants,
                          RoomPhaseRepository phases, BallotRepository ballots, RoomMenuRepository roomMenus,
-                         MenuRepository menus, RoomGameRepository games, RoomDecisionRepository decisions,
+                         MenuCatalog menuCatalog, RoomGameRepository games, RoomDecisionRepository decisions,
                          GuestService guestService, GameService gameService, Payloads payloads, Clock clock,
                          AppProperties props, RecommendationService recommendations) {
         this.gameService = gameService;
@@ -51,7 +52,7 @@ public class VotingService {
         this.phases = phases;
         this.ballots = ballots;
         this.roomMenus = roomMenus;
-        this.menus = menus;
+        this.menuCatalog = menuCatalog;
         this.games = games;
         this.decisions = decisions;
         this.guestService = guestService;
@@ -231,14 +232,12 @@ public class VotingService {
             }
         }
         if (!key.isEmpty()) {
-            // 별칭이 정확히 일치하면 그 정식 메뉴를 우선
-            menus.findByAliasKey(key).ifPresent(menu -> addCatalog(items, inRoom, roomKeys, menu));
-            for (Menu menu : menus.search(escapeLike(key), PageRequest.of(0, 50))) {
+            // 카탈로그 검색은 정확히 일치(별칭 포함) → 앞부분 → 포함 순이다 (CatalogQuery.search)
+            for (MenuCatalog.Found menu : menuCatalog.search(key, CATALOG_SEARCH_LIMIT)) {
                 addCatalog(items, inRoom, roomKeys, menu);
             }
         }
-        boolean exact = !key.isEmpty() && (roomKeys.contains(key)
-                || menus.findByAliasKey(key).isPresent() || menus.findByCanonicalKey(key).isPresent()
+        boolean exact = !key.isEmpty() && (roomKeys.contains(key) || menuCatalog.resolve(key).isPresent()
                 || inRoom.stream().anyMatch(m -> m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).equals(key)));
         int from = Math.min(p * CATALOG_PAGE, items.size());
         int to = Math.min(from + CATALOG_PAGE, items.size());
@@ -452,22 +451,25 @@ public class VotingService {
     }
 
     /**
-     * 직접 입력한 이름을 방 메뉴로 바꾼다. 별칭·카탈로그 일치가 먼저, 없으면 새 메뉴로 추가.
+     * 직접 입력한 이름을 방 메뉴로 바꾼다. 카탈로그 이름·별칭과 정확히 같으면 그 카탈로그 메뉴(CatalogQuery.resolve),
+     * 없으면 이 방에만 있는 직접 추가 메뉴(origin CUSTOM)로 만든다. 공용 menu 테이블에는 등록하지 않는다 (CONTRACT §3.5).
      * 방 잠금 안에서 표 저장과 같은 트랜잭션으로 원자적으로 저장된다.
      */
     private RoomMenu resolveCustom(BattleRoom room, String rawName, String rawCategory) {
         String name = TextRules.clean(rawName, 1, 60);
         if (name == null) throw RoomAccess.invalid("customName", "메뉴 이름은 1–60자로 입력해 주세요.");
         String key = MenuKeys.normalize(name);
-        Optional<Menu> catalog = menus.findByAliasKey(key).or(() -> menus.findByCanonicalKey(key));
-        String nameKey = catalog.map(Menu::getCanonicalKey).orElse(key);
+        Optional<MenuCatalog.Found> catalog = menuCatalog.resolve(name);
+        String nameKey = catalog.map(MenuCatalog.Found::canonicalKey).orElse(key);
 
         Optional<RoomMenu> existing = roomMenus.findByRoomIdAndNameKey(room.getId(), nameKey);
         if (existing.isPresent()) return existing.get();
 
         int position = roomMenus.maxPosition(room.getId()) + 1;
         if (catalog.isPresent()) {
-            return roomMenus.saveAndFlush(RoomMenu.fromCatalog(room.getId(), catalog.get(), MenuOrigin.CATALOG, position));
+            MenuCatalog.Found c = catalog.get();
+            return roomMenus.saveAndFlush(RoomMenu.catalogPick(room.getId(), c.canonicalKey(), c.name(), c.nameEn(),
+                    c.category(), c.menuId(), position));
         }
         MenuCategory category;
         try {
@@ -579,25 +581,22 @@ public class VotingService {
                 || (m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).contains(key));
     }
 
-    private static void addCatalog(List<CatalogView.Item> items, List<RoomMenu> inRoom, Set<String> roomKeys, Menu menu) {
-        if (roomKeys.contains(menu.getCanonicalKey())) {
+    private static void addCatalog(List<CatalogView.Item> items, List<RoomMenu> inRoom, Set<String> roomKeys,
+                                   MenuCatalog.Found menu) {
+        if (roomKeys.contains(menu.canonicalKey())) {
             // 이미 방에 있는 메뉴: 별칭으로 찾았어도 방 메뉴로 보여 준다
-            inRoom.stream().filter(m -> m.getNameKey().equals(menu.getCanonicalKey())).findFirst()
+            inRoom.stream().filter(m -> m.getNameKey().equals(menu.canonicalKey())).findFirst()
                     .filter(m -> items.stream().noneMatch(i -> m.getId().toString().equals(i.roomMenuId())))
                     .ifPresent(m -> items.add(0, new CatalogView.Item(m.getId().toString(), m.getName(),
                             m.getNameEn(), m.getCategory().name(), true)));
             return;
         }
-        if (items.stream().anyMatch(i -> !i.inRoom() && i.name().equals(menu.getName()))) return;
-        items.add(new CatalogView.Item(null, menu.getName(), menu.getNameEn(), menu.getCategory().name(), false));
+        if (items.stream().anyMatch(i -> !i.inRoom() && i.name().equals(menu.name()))) return;
+        items.add(new CatalogView.Item(null, menu.name(), menu.nameEn(), menu.category().name(), false));
     }
 
     private static ResultView.Counted counted(RoomMenu m, int count) {
         return new ResultView.Counted(m.getId().toString(), m.getName(), m.getNameEn(), count);
-    }
-
-    private static String escapeLike(String s) {
-        return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private static Long parseId(String text, String field) {

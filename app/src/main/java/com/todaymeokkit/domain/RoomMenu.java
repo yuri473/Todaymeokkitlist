@@ -51,6 +51,24 @@ public class RoomMenu {
         return m;
     }
 
+    /**
+     * 검색·직접 입력이 카탈로그 메뉴로 연결된 후보 (origin CATALOG). 이름·분류는 카탈로그 값을 스냅샷으로 남긴다.
+     * catalogMenuId는 같은 DB의 menu.id이고, 카탈로그가 아직 DB에 반영되지 않았으면 null이다(name_key로 연결).
+     */
+    public static RoomMenu catalogPick(Long roomId, String canonicalKey, String name, String nameEn, MenuCategory category,
+                                       Long catalogMenuId, int position) {
+        RoomMenu m = new RoomMenu();
+        m.roomId = roomId;
+        m.catalogMenuId = catalogMenuId;
+        m.nameKey = canonicalKey;
+        m.name = name;
+        m.nameEn = nameEn;
+        m.category = category;
+        m.origin = MenuOrigin.CATALOG;
+        m.position = (short) position;
+        return m;
+    }
+
     public static RoomMenu custom(Long roomId, String nameKey, String name, MenuCategory category, int position) {
         RoomMenu m = new RoomMenu();
         m.roomId = roomId;

@@ -4,7 +4,6 @@ import com.todaymeokkit.api.ApiError;
 import com.todaymeokkit.api.ApiException;
 import com.todaymeokkit.config.AppProperties;
 import com.todaymeokkit.domain.*;
-import com.todaymeokkit.repository.MenuRepository;
 import com.todaymeokkit.repository.RoomMenuRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -29,16 +28,16 @@ public class CsvImportService {
     private final RoomAccess access;
     private final RoomViewAssembler views;
     private final RoomMenuRepository roomMenus;
-    private final MenuRepository menus;
+    private final MenuCatalog menuCatalog;
     private final GuestService guestService;
     private final Clock clock;
 
     public CsvImportService(RoomAccess access, RoomViewAssembler views, RoomMenuRepository roomMenus,
-                            MenuRepository menus, GuestService guestService, Clock clock, AppProperties props) {
+                            MenuCatalog menuCatalog, GuestService guestService, Clock clock, AppProperties props) {
         this.access = access;
         this.views = views;
         this.roomMenus = roomMenus;
-        this.menus = menus;
+        this.menuCatalog = menuCatalog;
         this.guestService = guestService;
         this.clock = clock;
     }
@@ -59,7 +58,8 @@ public class CsvImportService {
             throw rowErrors(List.of(new ApiError.RowError(1, "첫 줄은 name,category 헤더여야 해요.")));
         }
 
-        record Candidate(int line, String name, String key, MenuCategory category, Menu catalog) {}
+        // catalogMenuId: 카탈로그 메뉴와 같은 이름이면 그 menu.id (DB 반영 전이면 null). 공용 menu에는 등록하지 않는다.
+        record Candidate(int line, String name, String key, MenuCategory category, Long catalogMenuId) {}
         List<Candidate> candidates = new ArrayList<>();
         List<ApiError.RowError> errors = new ArrayList<>();
         Map<String, Integer> seenInFile = new HashMap<>();
@@ -81,14 +81,14 @@ public class CsvImportService {
                 continue;
             }
             String normalized = MenuKeys.normalize(name);
-            Optional<Menu> catalog = menus.findByAliasKey(normalized).or(() -> menus.findByCanonicalKey(normalized));
-            String key = catalog.map(Menu::getCanonicalKey).orElse(normalized);
+            Optional<MenuCatalog.Found> catalog = menuCatalog.resolve(name);
+            String key = catalog.map(MenuCatalog.Found::canonicalKey).orElse(normalized);
             Integer first = seenInFile.putIfAbsent(key, row.line());
             if (first != null) {
                 errors.add(new ApiError.RowError(row.line(), first + "행과 같은 메뉴예요."));
                 continue;
             }
-            candidates.add(new Candidate(row.line(), name, key, category, catalog.orElse(null)));
+            candidates.add(new Candidate(row.line(), name, key, category, catalog.map(MenuCatalog.Found::menuId).orElse(null)));
         }
 
         // 2) 방 잠금 후 상태·권한·기존 후보·누적 한도를 다시 확인
@@ -122,7 +122,7 @@ public class CsvImportService {
         List<Added> added = new ArrayList<>();
         for (Candidate c : candidates) {
             RoomMenu m = roomMenus.save(RoomMenu.csv(room.getId(), c.key(), c.name(), c.category(),
-                    c.catalog() == null ? null : c.catalog().getId(), ++position));
+                    c.catalogMenuId(), ++position));
             added.add(new Added(m.getId().toString(), m.getName(), m.getCategory().name()));
         }
         roomMenus.flush();
