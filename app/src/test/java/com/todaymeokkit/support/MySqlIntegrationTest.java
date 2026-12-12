@@ -55,6 +55,7 @@ public abstract class MySqlIntegrationTest {
         registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("TEST_DB_USERNAME", "menu_app"));
         registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("TEST_DB_PASSWORD", ""));
         registry.add("app.scheduler.enabled", () -> "false"); // 시계를 테스트가 직접 움직인다
+        registry.add("app.catalog.source", () -> "tsv"); // 개발·테스트용 카탈로그 (docs/CONTRACT.md §3.4)
     }
 
     @Autowired protected MockMvc mvc;

@@ -40,6 +40,11 @@ public class SnapshotCatalogQuery implements CatalogQuery {
     @Override public Optional<Family> family(String familyKey) { return snapshot.family(familyKey); }
 
     @Override
+    public List<Menu> activeMenus() {
+        return snapshot.menus().stream().filter(Menu::active).toList();
+    }
+
+    @Override
     public List<Family> fixedFamilies(DisplayCategory category) {
         return gridFamilies(category).stream().filter(Family::fixed).toList();
     }

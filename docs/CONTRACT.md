@@ -1,6 +1,6 @@
 # 오늘 뭐 빼? v1.1 공통 구현 규격
 
-버전 1.0 · 2026-12-12 · 기준 main `3e4ffaf` · 브랜치 `feature/contract`
+버전 1.1 · 2026-12-12 · 기준 main `3e4ffaf` · 브랜치 `feature/contract`
 
 두 팀원이 각자 Claude Code로 병렬 개발할 때 **같은 기준으로 코드를 쓰기 위한 계약**이다.
 이 문서에 있는 것은 다시 설계하지 않고 그대로 쓴다. 바꿔야 하면 PR에 "규격 변경"으로 적고 두 사람이 합의한다.
@@ -32,6 +32,8 @@
 | 계열 | **`family_key`** = TSV의 `family_id` | `pork-belly` | 계열 집계, 노출. `menu_family.family_key` |
 | 특징 / 이유 | `tag_id` / `reason_id` | `raw_fish` / `meat_positive` | 추천 알고리즘 |
 | DB 숫자 id | `menu.id` 등 | | **같은 DB 안의 외래키에만.** 환경마다 다르므로 API·파일·테스트 기대값에 쓰지 않는다 |
+
+서비스 코드의 음식 식별자는 `canonical_key` 하나다. TSV의 `menu_key`는 `catalog_key`로 함께 저장해서 TSV ↔ DB 대조에 쓴다. 둘 다 UNIQUE라 서로 바꿔 찾을 수 있다(`snapshot().menuByCatalogKey`).
 
 `canonical_key` 정하는 법 (`TsvCatalogReader`가 이미 구현):
 - 기존 DB 메뉴 110개는 TSV의 `existing_canonical_key`를 그대로 쓴다. 이름이 바뀐 6개(예: 화면 이름 `돼지갈비`, 키 `돼지갈비구이`)도 키는 유지해서 과거 기록이 그대로 연결된다.
@@ -80,13 +82,37 @@
 | 클래스 | 역할 |
 |---|---|
 | `CatalogQuery` | 서비스 코드가 카탈로그를 읽는 **유일한 통로** (인터페이스) |
-| `CatalogSnapshot` | 카탈로그 전체의 불변 메모리 사본. TSV 11개의 모든 열을 레코드로 담는다. 생성할 때 참조 무결성 검사 |
+| `CatalogSnapshot` | 카탈로그 전체의 불변 메모리 사본 + **DTO**(레코드). TSV 11개의 모든 열을 담고, 생성할 때 참조 무결성 검사 |
 | `SnapshotCatalogQuery` | 사본 위에서 동작하는 구현. TSV 사본·DB 사본 모두 이걸로 감싼다 |
 | `TsvCatalogReader` | `data/catalog/` TSV → 사본 (`fromClasspath("catalog")`, `fromDirectory(path)`) |
-| `CatalogConfig` | `app.catalog.source=tsv`(기본)이면 TSV 구현을 빈으로 등록 |
+| `CatalogConfig` | `app.catalog.source` 값으로 구현을 고른다 (§3.4) |
 | `DisplayCategory` | 7대분류 |
 
-사용법 (서비스 담당):
+### 3.1 DTO (`CatalogSnapshot`의 레코드, TSV 열과 1:1)
+
+| 레코드 | 원본 | 주요 필드 |
+|---|---|---|
+| `Menu` | menu_catalog | `canonicalKey, catalogKey, familyKey, nameKo, nameEn, displayCategory, legacyCategory, active, gridEligible, searchEligible, expandEligible, expandOrder, variantWeight, exposureGroup, mappingStatus, legacyDbId, sourceRef, imageStatus, imageNote, featureStatus` |
+| `Family` | menu_families | `familyKey, nameKo, displayCategory, selectionType`(내부 유형), `fixed, exposureGroup, gridAvailable, expandEnabled` |
+| `Alias` / `ExpandCandidate` | alias_suggestions / expand_candidates | 별칭과 상태 / 펼침 순서 |
+| `FeatureTag`, `MenuFeature`, `TagRelation` | feature_dictionary, menu_features, tag_relations | 특징, 상태(`FeatureState`)·근거·검토 상태, 관계 |
+| `Reason`, `ReasonOption` | reason_dictionary, menu_reason_options | 이유 사전, 메뉴별 질문·순서·절대 제외 조건·효과 |
+| `IndependentOption`, `FeaturePolicy` | independent_options, feature_policy | 독립 체크, 운영 정책 |
+
+값 종류는 enum이다: `FeatureState, Polarity, EffectDirection, EffectScope, VetoEffect, PriorityClass, TagRelationType, Opinion`.
+
+### 3.2 조회 메서드
+
+| 메서드 | 쓰는 곳 |
+|---|---|
+| `gridCandidates(category)` → `List<GridFamily(family, variants)>` | 방 생성 시 기본 그리드. **계열당 세부 메뉴 전체와 가중치를 준다.** 고정 계열 3개가 먼저 |
+| `fixedFamilies`, `gridFamilies`, `gridVariants` | 위를 나눠 쓸 때 |
+| `expandOptions(familyKey)` | 펼치기 (6계열, 순서 고정) |
+| `search(query, limit)`, `resolve(name)` | 검색, 직접 입력 이름을 카탈로그 메뉴로 연결 |
+| `menu(canonicalKey)`, `family(familyKey)`, `selectable(canonicalKey)` | 단건 조회, 과거 기록 메뉴가 지금 선택 가능한지 |
+| `activeMenus()` | 추천 후보 풀 전체 |
+| `snapshot()` | 특징 상태(`state`), IS_A 상위(`ancestors`), 관계(`relations`), 이유(`reasons`, `reasonOptions`), 독립 체크(`independentOptions`), 정책(`policy`) 전체 |
+
 ```java
 @Service
 class GridService {
@@ -94,26 +120,46 @@ class GridService {
     GridService(CatalogQuery catalog) { this.catalog = catalog; }
 
     void example() {
-        List<Family> fixed = catalog.fixedFamilies(DisplayCategory.KOREAN);   // 삼겹살·국밥·김치찌개
-        List<Family> pool  = catalog.gridFamilies(DisplayCategory.KOREAN);    // 고정 포함 노출 가능 계열
-        List<Menu> variants = catalog.gridVariants("pork-belly");             // 세부 메뉴 + variantWeight
-        List<Menu> more = catalog.expandOptions("pasta");                     // 펼치기 (6계열만)
-        List<Menu> hits = catalog.search("떡볶", 20);                         // 이름·별칭, 공백 무시
-        Optional<Menu> m = catalog.resolve("돈까스");                         // → 돈가스
-        CatalogSnapshot all = catalog.snapshot();                             // 추천 이식용 전체 데이터
-        all.state("삼겹살", "pork"); all.ancestors("raw_fish");               // 특징 상태, IS_A 상위
-        all.reasonOptions("삼겹살", Polarity.POSITIVE);                        // 표시 순서대로
+        for (GridFamily g : catalog.gridCandidates(DisplayCategory.CHICKEN_BURGER)) {
+            g.family().fixed();          // 고정 3개인가
+            g.family().selectionType();  // 유형 균형 랜덤용
+            g.family().exposureGroup();  // 노출 그룹 최대 2개
+            g.variants();                // 후라이드·양념·간장… + variantWeight → 가중 추첨으로 대표 카드 1개
+        }
+        CatalogSnapshot all = catalog.snapshot();
+        all.state("삼겹살", "pork"); all.ancestors("raw_fish"); all.reasonOptions("삼겹살", Polarity.POSITIVE);
     }
 }
 ```
-- 랜덤(고정 3 + 랜덤 9, 세부 메뉴 가중 추첨, 해시 시드)은 **A의 서비스 로직**이다. `CatalogQuery`는 후보와 가중치만 준다.
-- `present/absent` 판정(예: `spicy`는 `menu_feature_policy.spicy_operational` 사용)과 점수 계산은 추천 알고리즘 이식(A)에서 Python `recommend.py`의 `Catalog.present/absent/compact`를 그대로 옮긴다.
-- 반환 객체는 불변이다. 같은 입력이면 같은 순서를 돌려준다.
 
-구현 교체 (데이터 담당):
-- DB 구현은 `CatalogSnapshot.Rows`를 DB에서 만들어 `new SnapshotCatalogQuery(new CatalogSnapshot(rows))`로 감싸면 된다. `app.catalog.source=db`일 때 등록한다.
-- **동등성 테스트**: Builder로 반영한 DB에서 읽은 `Rows`가 `TsvCatalogReader.fromClasspath("catalog").rows()`와 `equals`여야 한다. 이게 "손실 없이 반영했다"는 증거다.
-- 테스트용으로 DB에 카탈로그를 넣는 `CatalogDbFixture`(test 소스)가 있다. Builder 구현 때 SQL 형태를 참고할 수 있다.
+### 3.3 무엇을 서비스가 하고 무엇을 데이터가 하나
+
+- **서비스(A)**: 고정 3 + 유형 균형 랜덤 9, 노출 그룹 최대 2, 계열 안 세부 메뉴 가중 추첨, 방 단위 해시 시드, `room_grid_item` 저장(명세 §6.4). 추천의 `present/absent` 판정(`spicy`는 `FeaturePolicy.spicyOperational`), 점수·그룹 선택은 `reference/integration_lab_v0.5/recommend.py`를 그대로 옮긴다.
+- **데이터(B)**: 위 메서드가 정본과 같은 값을 돌려주게 하는 것. 값을 미리 줄이거나 고르지 않는다.
+- 반환 객체는 불변이고, 같은 입력이면 같은 순서다.
+
+### 3.4 가짜 구현(TSV)과 실제 구현(DB)
+
+| `app.catalog.source` | 등록되는 구현 | 용도 |
+|---|---|---|
+| (기본) `none` | 없음 | 지금 운영·제출 빌드. 아직 `CatalogQuery`를 쓰는 서비스 코드가 없어 기존 기능은 그대로 돈다 |
+| `tsv` | `SnapshotCatalogQuery(TsvCatalogReader)` | **개발·테스트 전용.** 켜면 시작할 때 경고 로그. `MySqlIntegrationTest`는 이 값으로 돈다. 로컬 개발: `APP_CATALOG_SOURCE=tsv` |
+| `db` | B가 추가 | 운영. 추가하면서 기본값을 `db`로 바꾼다 |
+
+- 두 구현은 **같은 인터페이스와 같은 DTO**(`CatalogSnapshot` 레코드)를 쓴다. DB 구현은 DB에서 `CatalogSnapshot.Rows`를 만들어 `SnapshotCatalogQuery`로 감싸는 것을 권장한다.
+- **공통 계약 테스트** `CatalogQueryContract`(test 소스, 추상 클래스): TSV 구현은 `TsvCatalogQueryTest`로 통과한다. DB 구현은 Builder로 반영한 테스트 DB를 읽는 하위 클래스를 만들어 통과해야 한다. 첫 검사가 "DB에서 읽은 행 == 정본 TSV 행"이라서, 통과하면 손실 없이 반영했다는 증거가 된다.
+- 테스트 DB에 카탈로그를 넣는 `CatalogDbFixture`(test 소스)가 있다. Builder 구현 때 SQL 형태를 참고할 수 있다.
+
+### 3.5 카탈로그 밖 메뉴와 과거 기록의 경계
+
+| 경우 | 처리 |
+|---|---|
+| 방 한정 직접 추가·CSV 메뉴 (명세 §7, §7.1) | 기존 `room_menu`(`origin` = `CUSTOM`/`CSV`, `catalog_menu_id` NULL)에만 둔다. **공용 `menu`에 자동 등록하지 않는다.** 먼저 `resolve(name)`으로 카탈로그 메뉴와 정확히 같은지 확인하고, 같으면 그 카탈로그 메뉴로 연결한다 |
+| 그 메뉴의 계열 | 단독 계열: `CatalogQuery.CUSTOM_FAMILY_PREFIX + room_menu.name_key` (명세 §9.2 "미매핑 직접 추가는 단독 계열"). 이름이 비슷해도 합치지 않는다 |
+| 그 메뉴의 이유 질문·추천 | 특징·이유 데이터가 없으므로 이유 질문을 만들지 않는다(명세 §10.2). 제안된 원래 메뉴로는 집계에 들어가지만 추천 후보 풀(`activeMenus()`)에는 없다 |
+| 비활성 메뉴 (`active=FALSE`, 카탈로그 밖 기존 메뉴 포함) | 지우지 않는다. 과거 방·모임 기록은 `room_menu`의 이름·분류 스냅샷으로 그대로 보여 준다. 새 방의 그리드·검색·추천에는 나오지 않는다 |
+| 모임 "지난번 선택했던 메뉴" (명세 §8) | 기록된 세부 메뉴명·사진 그대로. 지금 고를 수 있는지는 `selectable(canonicalKey)`로 구분해서 표시한다 |
+| 기존 화면의 메뉴 검색 (`menu` 테이블 직접 조회) | V4 직후에는 그대로 동작한다. B가 카탈로그를 반영해 비활성 메뉴가 생기기 전에, A가 해당 검색을 `CatalogQuery.search`로 바꾼다. 순서: A의 검색 전환 PR → B의 반영 실행 |
 
 ## 4. 데이터 파일
 
@@ -176,7 +222,9 @@ class GridService {
 - 방 코드: 기존 `RoomCode` 생성기를 재사용하고, 메모리 안에서 중복을 확인한다.
 - 만료·정리: 마지막 활동 후 일정 시간(예: 2시간) 지나면 삭제. 기존 스케줄러처럼 `@Scheduled`로 1분마다 정리하고, `app.scheduler.enabled=false`면 끈다(테스트용). 방 개수 상한(예: 200)을 두고 넘으면 생성 거절(503 또는 429).
 - 동기화: 방마다 `stateVersion`을 두고 클라이언트는 기존처럼 폴링한다.
-- 참가자 식별: `guest_identity`(DB)를 쓰지 않는다. 입장할 때 서버가 방별 무작위 참가 토큰을 발급하고(HttpOnly 쿠키, Path=`/api/duels/{code}`), 메모리에서 대조한다. 로그인한 사용자는 Spring Security 세션의 이름을 기본 닉네임으로만 쓴다(DB 조회 없음).
+- 게임 입력(후보는 자유 입력)과 판정은 음식 DB에 의존하지 않는다. 일반 메뉴 결정·모임·개인 기록과 연결하지 않고 저장하지 않는다.
+- 회원은 기존 로그인 세션(회원 인증은 기존 DB 사용)을 그대로 쓸 수 있다. 게임 상태는 메모리에만 둔다.
+- 참가자 식별: 게스트는 `guest_identity`(DB)를 새로 만들지 않는다. 입장할 때 서버가 방별 무작위 참가 토큰을 발급하고(HttpOnly 쿠키, Path=`/api/duels/{code}`), 메모리에서 대조한다. 로그인한 사용자는 Spring Security 세션의 이름을 기본 닉네임으로만 쓴다(DB 조회 없음).
 - 보안: 입력 길이·개수 검증, 후보 이름 HTML 이스케이프, 기존 `RateLimitFilter`에 배틀 생성·입장 경로 추가, CSRF 그대로.
 - 전제: 서버 한 대. 학교 프로젝트 배포 조건에서 충분하다.
 
@@ -208,12 +256,14 @@ duel-core.js   (판정 순수 함수: 종목별 측정, 오차 계산, 승자·�
 
 ## 11. 테스트
 
+- V4 적용 직후 기존 기능: 기존 108개 테스트가 V4 스키마 위에서 그대로 통과한다. 제출용 덤프에서 올린 DB로 앱이 기동한다.
+
 ```bash
 TEST_DB_URL='jdbc:mysql://localhost:3306/<테스트 DB>' TEST_DB_USERNAME=menu_app TEST_DB_PASSWORD='<비밀번호>' ./gradlew clean test --rerun
 ```
 - MySQL 통합 테스트는 `MySqlIntegrationTest`를 상속한다. 매 테스트 전에 방 데이터와 V4 카탈로그 테이블을 비운다(`cleanCatalogTables()`).
 - DB에 카탈로그가 필요한 테스트는 `CatalogDbFixture.load(jdbc, catalog.snapshot())`를 부른다.
-- 이 PR 기준: 전체 119개 통과(기존 108 + 카탈로그 계약 9 + V4 스키마 2).
+- 이 PR 기준: 전체 120개 통과(기존 108 + 공통 계약·TSV 10 + V4 스키마 2).
 - 추천 이식(A)은 `reference/integration_lab_v0.5/results/*_input.json` 시나리오를 Java 테스트로 옮겨 Python과 같은 결과인지 비교한다.
 
 ## 12. 아직 정하지 않은 것
