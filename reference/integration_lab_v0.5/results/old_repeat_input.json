@@ -1,0 +1,54 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "malatang-01",
+        "jjamppong-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ],
+        "jjamppong-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "udon-01"
+      ],
+      "dislikes": [
+        "jjamppong-01"
+      ],
+      "vetoes": [
+        "malatang-01"
+      ],
+      "answers": {
+        "malatang-01": [
+          "spicy_negative"
+        ],
+        "jjamppong-01": [
+          "spicy_negative"
+        ],
+        "udon-01": [
+          "noodle_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {
+        "malatang-01": [
+          "spicy_negative"
+        ]
+      }
+    }
+  ]
+}

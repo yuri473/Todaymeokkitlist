@@ -1,0 +1,55 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "sushi-02"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "sushi-02": [
+          "seafood_all_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "jjamppong-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "jjamppong-01": [
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "c",
+      "proposals": [
+        "bulgogi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "sushi-02",
+        "jjamppong-01"
+      ],
+      "answers": {
+        "jjamppong-01": [
+          "seafood_negative"
+        ],
+        "bulgogi-01": [
+          "meat_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

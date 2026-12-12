@@ -1,0 +1,30 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "bibimbap-02"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bibimbap-01"
+      ],
+      "vetoes": [
+        "bibimbap-02"
+      ],
+      "dislikes": [],
+      "answers": {
+        "bibimbap-02": [
+          "raw_beef_negative"
+        ],
+        "bibimbap-01": [
+          "rice_positive"
+        ]
+      },
+      "strict_answers": {}
+    }
+  ]
+}

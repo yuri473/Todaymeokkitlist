@@ -1,0 +1,70 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "pork-belly-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "pork-belly-01": [
+          "meat_positive",
+          "grill_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bulgogi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "bulgogi-01": [
+          "meat_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "c",
+      "proposals": [
+        "pork-belly-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "pork-belly-01": [
+          "meat_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "d",
+      "proposals": [
+        "bulgogi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "pork-belly-01"
+      ],
+      "answers": {
+        "pork-belly-01": [
+          "oily_negative"
+        ],
+        "bulgogi-01": [
+          "meat_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

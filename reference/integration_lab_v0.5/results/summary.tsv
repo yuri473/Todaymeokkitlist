@@ -1,0 +1,266 @@
+case	config	initial	status	cards	eligible	search_cards	unknown	groups	menus
+old_diverse	basic	DECIDED	CANDIDATES	9	153	0	0	p:light | c:일식 | p:grill	물냉면 | 잔치국수 | 메밀소바 | 돈코츠라멘 | 츠케멘 | 나베 | 분짜 | 장어덮밥 | 곱창구이
+old_diverse	all	DECIDED	CANDIDATES	9	213	1	0	p:light | c:일식 | p:grill	물냉면 | 잔치국수 | 메밀소바 | 돈코츠라멘 | 츠케멘 | 나베 | 분짜 | 야키토리 | 장어덮밥
+old_diverse	basic_D2	DECIDED	CANDIDATES	9	153	0	0	p:light | c:일식 | p:grill	물냉면 | 잔치국수 | 메밀소바 | 돈코츠라멘 | 츠케멘 | 나베 | 분짜 | 장어덮밥 | 곱창구이
+old_diverse	basic_D4	DECIDED	CANDIDATES	9	153	0	0	p:light | c:일식 | p:grill	물냉면 | 잔치국수 | 메밀소바 | 돈코츠라멘 | 츠케멘 | 나베 | 분짜 | 장어덮밥 | 곱창구이
+old_diverse	hybrid_seeded	DECIDED	CANDIDATES	9	153	0	0	p:light | c:일식 | p:grill	잔치국수 | 물냉면 | 메밀소바 | 돈코츠라멘 | 츠케멘 | 밀푀유나베 | 분짜 | 장어덮밥 | 소갈비
+old_family_exception	basic	DECIDED	CANDIDATES	9	155	0	0	p:meat | d:fry | c:기타	버터치킨커리 | 분짜 | 소고기쌀국수 | 탄두리치킨 | 갈비탕 | 감자탕 | 그린커리 | 나시고렝 | 똠얌꿍
+old_family_exception	all	DECIDED	CANDIDATES	9	215	1	0	p:meat | d:fry | c:기타	버터치킨커리 | 분짜 | 소고기쌀국수 | 오븐구이치킨 | 탄두리치킨 | 갈비탕 | 그린커리 | 나시고렝 | 똠얌꿍
+old_family_exception	basic_D2	DECIDED	CANDIDATES	9	155	0	0	p:meat | d:fry | c:기타	버터치킨커리 | 분짜 | 소고기쌀국수 | 탄두리치킨 | 갈비탕 | 감자탕 | 그린커리 | 나시고렝 | 똠얌꿍
+old_family_exception	basic_D4	DECIDED	CANDIDATES	9	155	0	0	p:meat | d:fry | c:기타	버터치킨커리 | 분짜 | 소고기쌀국수 | 탄두리치킨 | 갈비탕 | 감자탕 | 그린커리 | 나시고렝 | 똠얌꿍
+old_family_exception	hybrid_seeded	DECIDED	CANDIDATES	9	156	1	0	p:meat | d:fry | c:기타	치즈버거 | 치킨랩 | 버터치킨커리 | 오븐구이치킨 | 탄두리치킨 | 육회비빔밥 | 소고기쌀국수 | 분짜 | 태국식 카레
+old_family_no_reason	basic	DECIDED	CANDIDATES	6	155	0	0	c:기타 | c:치킨·버거	그린커리 | 나시고렝 | 똠얌꿍 | 닭강정 | 서브웨이 | 치즈버거
+old_family_no_reason	all	DECIDED	CANDIDATES	6	214	2	0	c:기타 | c:치킨·버거	그린커리 | 나시고렝 | 똠얌꿍 | 닭강정 | 베이글샌드위치 | 새우버거
+old_family_no_reason	basic_D2	DECIDED	CANDIDATES	6	155	0	0	c:기타 | c:치킨·버거	그린커리 | 나시고렝 | 똠얌꿍 | 닭강정 | 서브웨이 | 치즈버거
+old_family_no_reason	basic_D4	DECIDED	CANDIDATES	6	155	0	0	c:기타 | c:치킨·버거	그린커리 | 나시고렝 | 똠얌꿍 | 닭강정 | 서브웨이 | 치즈버거
+old_family_no_reason	hybrid_seeded	DECIDED	CANDIDATES	6	155	0	0	c:기타 | c:치킨·버거	나시고렝 | 분짜 | 부리토 | 햄버거 | 서브웨이 | 핫도그
+old_garlic_unknown	basic	DECIDED	CANDIDATES	6	154	0	0	c:양식 | c:일식	감바스 | 고구마피자 | 뇨키 | 가츠동 | 규동 | 나베
+old_garlic_unknown	all	DECIDED	CANDIDATES	6	212	2	0	c:양식 | c:일식	감바스 | 고구마피자 | 그라탱 | 가라아게 | 가츠동 | 규동
+old_garlic_unknown	basic_D2	DECIDED	CANDIDATES	6	154	0	0	c:양식 | c:일식	감바스 | 고구마피자 | 뇨키 | 가츠동 | 규동 | 나베
+old_garlic_unknown	basic_D4	DECIDED	CANDIDATES	6	154	0	0	c:양식 | c:일식	감바스 | 고구마피자 | 뇨키 | 가츠동 | 규동 | 나베
+old_garlic_unknown	hybrid_seeded	DECIDED	CANDIDATES	6	154	0	0	c:양식 | c:일식	리조또 | 필라프 | 함박스테이크 | 밀푀유나베 | 모둠초밥 | 마제소바
+old_meat	basic	DECIDED	CANDIDATES	9	158	0	0	p:meat | c:한식 | p:grill	돼지갈비 | 오리구이 | 갈비탕 | 감자탕 | 곰탕 | 닭갈비 | 로스트치킨 | 분짜 | 스테이크
+old_meat	all	DECIDED	CANDIDATES	9	221	1	0	p:meat | c:한식 | p:grill	돼지갈비 | 오리구이 | 갈비탕 | 감자탕 | 곰탕 | 닭갈비 | 로스트치킨 | 분짜 | 소등심스테이크
+old_meat	basic_D2	DECIDED	CANDIDATES	9	158	0	0	p:meat | c:한식 | p:grill	돼지갈비 | 오리구이 | 갈비탕 | 감자탕 | 곰탕 | 닭갈비 | 로스트치킨 | 분짜 | 스테이크
+old_meat	basic_D4	DECIDED	CANDIDATES	9	158	0	0	p:meat | c:한식 | p:grill	돼지갈비 | 오리구이 | 갈비탕 | 감자탕 | 곰탕 | 닭갈비 | 로스트치킨 | 분짜 | 스테이크
+old_meat	hybrid_seeded	DECIDED	CANDIDATES	9	158	0	0	p:meat | c:한식 | p:grill	오리구이 | 돼지갈비 | 보쌈 | 육개장 | 갈비탕 | 돼지국밥 | 탄두리치킨 | 양꼬치 | 스테이크
+old_no_signals	basic	FAILED	NO_CANDIDATES	0	160	0	0		
+old_no_signals	all	FAILED	NO_CANDIDATES	0	223	0	0		
+old_no_signals	basic_D2	FAILED	NO_CANDIDATES	0	160	0	0		
+old_no_signals	basic_D4	FAILED	NO_CANDIDATES	0	160	0	0		
+old_no_signals	hybrid_seeded	FAILED	NO_CANDIDATES	0	160	0	0		
+old_ordinary_tradeoff	basic	DECIDED	CANDIDATES	9	153	0	0	p:noodle | c:일식 | c:양식	돈코츠라멘 | 마제소바 | 메밀소바 | 야키소바 | 츠케멘 | 가츠동 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_ordinary_tradeoff	all	DECIDED	CANDIDATES	9	211	1	0	p:noodle | c:일식 | c:양식	돈코츠라멘 | 마제소바 | 메밀소바 | 야키소바 | 츠케멘 | 가라아게 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_ordinary_tradeoff	basic_D2	DECIDED	CANDIDATES	9	153	0	0	p:noodle | c:일식 | c:양식	돈코츠라멘 | 마제소바 | 메밀소바 | 야키소바 | 츠케멘 | 가츠동 | 라자냐 | 감바스 | 뇨키
+old_ordinary_tradeoff	basic_D4	DECIDED	CANDIDATES	9	153	0	0	p:noodle | c:일식 | c:양식	돈코츠라멘 | 마제소바 | 메밀소바 | 야키소바 | 츠케멘 | 가츠동 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_ordinary_tradeoff	hybrid_seeded	DECIDED	CANDIDATES	9	155	0	0	p:noodle | c:일식 | c:양식	마제소바 | 메밀소바 | 야키소바 | 라멘 | 츠케멘 | 연어덮밥 | 스테이크 | 오므라이스 | 리조또
+old_parent_relation	basic	DECIDED	CANDIDATES	9	153	0	0	d:cheese | c:일식 | c:양식	규동 | 돈가스 | 돈코츠라멘 | 가츠동 | 나베 | 돈가스카레 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_parent_relation	all	DECIDED	CANDIDATES	9	211	1	0	d:cheese | c:일식 | c:양식	규동 | 돈가스 | 돈코츠라멘 | 가라아게 | 가츠동 | 나베 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_parent_relation	basic_D2	DECIDED	CANDIDATES	9	153	0	0	d:cheese | c:일식 | c:양식	규동 | 돈가스 | 돈코츠라멘 | 가츠동 | 나베 | 돈가스카레 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_parent_relation	basic_D4	DECIDED	CANDIDATES	9	153	0	0	d:cheese | c:일식 | c:양식	규동 | 돈가스 | 돈코츠라멘 | 가츠동 | 나베 | 돈가스카레 | 감바스 | 뇨키 | 닭가슴살 샐러드
+old_parent_relation	hybrid_seeded	DECIDED	CANDIDATES	9	155	0	0	d:cheese | c:일식 | c:양식	규동 | 오야코동 | 밀푀유나베 | 텐동 | 야키소바 | 돈가스카레 | 빠에야 | 스테이크 | 뇨키
+old_repeat_checkbox_off	basic	DECIDED	CANDIDATES	9	156	0	0	p:noodle | d:spicy | p:soup	돈코츠라멘 | 츠케멘 | 라면 | 잔치국수 | 메밀소바 | 갈비탕 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat_checkbox_off	all	DECIDED	CANDIDATES	9	218	2	0	p:noodle | d:spicy | p:soup	돈코츠라멘 | 츠케멘 | 떡라면 | 잔치국수 | 메밀소바 | 완탕 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat_checkbox_off	basic_D2	DECIDED	CANDIDATES	9	156	0	0	p:noodle | d:spicy | p:soup	돈코츠라멘 | 츠케멘 | 라면 | 잔치국수 | 메밀소바 | 갈비탕 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat_checkbox_off	basic_D4	DECIDED	CANDIDATES	9	156	0	0	p:noodle | d:spicy | p:soup	돈코츠라멘 | 츠케멘 | 라면 | 잔치국수 | 메밀소바 | 갈비탕 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat_checkbox_off	hybrid_seeded	DECIDED	CANDIDATES	9	156	0	0	p:noodle | p:soup | p:spicy	라멘 | 츠케멘 | 잔치국수 | 물냉면 | 칼국수 | 소고기쌀국수 | 훠궈 | 마라샹궈 | 아귀찜
+old_repeat	basic	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | p:noodle	잔치국수 | 메밀소바 | 갈비탕 | 돈코츠라멘 | 츠케멘 | 라면 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat	all	DECIDED	CANDIDATES	9	209	2	0	v:spicy | p:soup | p:noodle	잔치국수 | 메밀소바 | 완탕 | 돈코츠라멘 | 츠케멘 | 떡라면 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat	basic_D2	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | p:noodle	잔치국수 | 메밀소바 | 갈비탕 | 돈코츠라멘 | 츠케멘 | 라면 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat	basic_D4	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | p:noodle	잔치국수 | 메밀소바 | 갈비탕 | 돈코츠라멘 | 츠케멘 | 라면 | 물냉면 | 소고기쌀국수 | 칼국수
+old_repeat	hybrid_seeded	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | p:noodle	잔치국수 | 메밀소바 | 돼지국밥 | 라멘 | 츠케멘 | 물냉면 | 칼국수 | 치즈라면 | 쌀국수
+old_seafood_conflict	basic	DECIDED	CANDIDATES	9	155	0	0	p:meat | p:seafood_all | p:soup	갈비탕 | 감자탕 | 곰탕 | 사시미 | 아귀찜 | 연어덮밥 | 닭볶음탕 | 돈코츠라멘 | 돼지국밥
+old_seafood_conflict	all	DECIDED	CANDIDATES	9	217	1	0	p:meat | p:seafood_all | p:soup	갈비탕 | 감자탕 | 곰탕 | 어묵우동 | 사시미 | 아귀찜 | 닭볶음탕 | 돈코츠라멘 | 돼지국밥
+old_seafood_conflict	basic_D2	DECIDED	CANDIDATES	9	155	0	0	p:meat | p:seafood_all | p:soup	갈비탕 | 감자탕 | 곰탕 | 사시미 | 아귀찜 | 연어덮밥 | 닭볶음탕 | 돈코츠라멘 | 돼지국밥
+old_seafood_conflict	basic_D4	DECIDED	CANDIDATES	9	155	0	0	p:meat | p:seafood_all | p:soup	갈비탕 | 감자탕 | 곰탕 | 사시미 | 아귀찜 | 연어덮밥 | 닭볶음탕 | 돈코츠라멘 | 돼지국밥
+old_seafood_conflict	hybrid_seeded	DECIDED	CANDIDATES	9	155	0	0	p:meat | p:seafood_all | p:soup	설렁탕 | 부대찌개 | 닭볶음탕 | 사시미 | 연어덮밥 | 아귀찜 | 밀푀유나베 | 순대국밥 | 육개장
+old_skip_all	basic	DECIDED	CANDIDATES	6	156	0	0	c:일식 | c:중식	가츠동 | 규동 | 나베 | 간짜장 | 깐쇼새우 | 깐풍기
+old_skip_all	all	DECIDED	CANDIDATES	6	218	2	0	c:일식 | c:중식	가라아게 | 가츠동 | 규동 | 간짜장 | 고추잡채 | 깐쇼새우
+old_skip_all	basic_D2	DECIDED	CANDIDATES	6	156	0	0	c:일식 | c:중식	가츠동 | 규동 | 나베 | 간짜장 | 깐쇼새우 | 깐풍기
+old_skip_all	basic_D4	DECIDED	CANDIDATES	6	156	0	0	c:일식 | c:중식	가츠동 | 규동 | 나베 | 간짜장 | 깐쇼새우 | 깐풍기
+old_skip_all	hybrid_seeded	DECIDED	CANDIDATES	6	156	0	0	c:일식 | c:중식	돈가스카레 | 오코노미야키 | 장어덮밥 | 마라샹궈 | 중식볶음밥 | 중식볶음면
+old_spicy_conflict	basic	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | c:중식	갈비탕 | 곰탕 | 돼지국밥 | 나베 | 돈코츠라멘 | 츠케멘 | 간짜장 | 깐쇼새우 | 깐풍기
+old_spicy_conflict	all	DECIDED	CANDIDATES	9	209	2	0	v:spicy | p:soup | c:중식	완탕 | 갈비탕 | 곰탕 | 나베 | 돈코츠라멘 | 츠케멘 | 간짜장 | 고추잡채 | 깐쇼새우
+old_spicy_conflict	basic_D2	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | c:중식	갈비탕 | 곰탕 | 돼지국밥 | 나베 | 돈코츠라멘 | 츠케멘 | 간짜장 | 깐쇼새우 | 깐풍기
+old_spicy_conflict	basic_D4	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | c:중식	갈비탕 | 곰탕 | 돼지국밥 | 나베 | 돈코츠라멘 | 츠케멘 | 간짜장 | 깐쇼새우 | 깐풍기
+old_spicy_conflict	hybrid_seeded	DECIDED	CANDIDATES	9	151	0	0	v:spicy | p:soup | c:중식	곰탕 | 갈비탕 | 돼지국밥 | 밀푀유나베 | 츠케멘 | 돈코츠라멘 | 탕수육 | 양꼬치 | 짜장밥
+old_spicy_no_checkbox	basic	DECIDED	CANDIDATES	9	157	0	0	p:soup | d:spicy | p:spicy	짬뽕 | 훠궈 | 나베 | 갈비탕 | 곰탕 | 돼지국밥 | 마라샹궈 | 낙곱새 | 아귀찜
+old_spicy_no_checkbox	all	DECIDED	CANDIDATES	9	219	2	0	p:soup | d:spicy | p:spicy	짬뽕 | 훠궈 | 국물떡볶이 | 완탕 | 갈비탕 | 곰탕 | 마라샹궈 | 낙곱새 | 아귀찜
+old_spicy_no_checkbox	basic_D2	DECIDED	CANDIDATES	9	157	0	0	p:soup | d:spicy | p:spicy	짬뽕 | 훠궈 | 나베 | 갈비탕 | 곰탕 | 돼지국밥 | 마라샹궈 | 낙곱새 | 아귀찜
+old_spicy_no_checkbox	basic_D4	DECIDED	CANDIDATES	9	157	0	0	p:soup | d:spicy | p:spicy	짬뽕 | 훠궈 | 나베 | 갈비탕 | 곰탕 | 돼지국밥 | 마라샹궈 | 낙곱새 | 아귀찜
+old_spicy_no_checkbox	hybrid_seeded	DECIDED	CANDIDATES	9	157	0	0	p:soup | d:spicy | p:spicy	짬뽕 | 훠궈 | 돈코츠라멘 | 설렁탕 | 돼지국밥 | 삼계탕 | 마라샹궈 | 아귀찜 | 낙곱새
+old_today_only	basic	DECIDED	CANDIDATES	6	156	0	0	c:분식 | c:일식	군만두 | 김밥 | 라면 | 가츠동 | 규동 | 나베
+old_today_only	all	DECIDED	CANDIDATES	6	214	3	0	c:분식 | c:일식	고기만두 | 김밥 | 떡꼬치 | 가라아게 | 가츠동 | 규동
+old_today_only	basic_D2	DECIDED	CANDIDATES	6	156	0	0	c:분식 | c:일식	군만두 | 김밥 | 라면 | 가츠동 | 규동 | 나베
+old_today_only	basic_D4	DECIDED	CANDIDATES	6	156	0	0	c:분식 | c:일식	군만두 | 김밥 | 라면 | 가츠동 | 규동 | 나베
+old_today_only	hybrid_seeded	DECIDED	CANDIDATES	6	156	0	0	c:분식 | c:일식	군만두 | 컵밥 | 김밥 | 사시미 | 돈가스카레 | 마제소바
+old_v04_cheese_ordinary	basic	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:일식 | d:cheese	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 오야코동 | 장어덮밥
+old_v04_cheese_ordinary	all	DECIDED	CANDIDATES	9	219	1	0	p:rice | c:일식 | d:cheese	가츠동 | 국밥 | 규동 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 오야코동 | 장어덮밥 | 마파두부덮밥
+old_v04_cheese_ordinary	basic_D2	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:일식 | d:cheese	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 오야코동 | 장어덮밥
+old_v04_cheese_ordinary	basic_D4	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:일식 | d:cheese	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 오야코동 | 장어덮밥
+old_v04_cheese_ordinary	hybrid_seeded	DECIDED	CANDIDATES	9	160	0	0	p:rice | c:일식 | d:cheese	장어덮밥 | 연어덮밥 | 가츠동 | 돈가스카레 | 모둠초밥 | 텐동 | 돼지국밥 | 규동 | 오야코동
+old_v04_grease_ordinary	basic	DECIDED	CANDIDATES	9	157	0	0	p:rice | c:일식 | c:한식	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 백반 | 솥밥
+old_v04_grease_ordinary	all	DECIDED	CANDIDATES	9	216	1	0	p:rice | c:일식 | c:한식	가츠동 | 국밥 | 규동 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 김치볶음밥 | 백반 | 솥밥
+old_v04_grease_ordinary	basic_D2	DECIDED	CANDIDATES	9	157	0	0	p:rice | c:일식 | c:한식	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 백반 | 솥밥
+old_v04_grease_ordinary	basic_D4	DECIDED	CANDIDATES	9	157	0	0	p:rice | c:일식 | c:한식	가츠동 | 규동 | 김치볶음밥 | 돈가스카레 | 모둠초밥 | 연어덮밥 | 돼지국밥 | 백반 | 솥밥
+old_v04_grease_ordinary	hybrid_seeded	DECIDED	CANDIDATES	9	157	0	0	p:rice | c:일식 | c:한식	오야코동 | 텐동 | 카이센동 | 초밥 | 장어덮밥 | 가츠동 | 솥밥 | 오징어덮밥 | 백반
+old_v04_just_this_menu	basic	DECIDED	CANDIDATES	6	157	0	0	c:일식 | c:한식	가츠동 | 규동 | 나베 | 간장게장 | 갈비찜 | 갈비탕
+old_v04_just_this_menu	all	DECIDED	CANDIDATES	6	216	2	0	c:일식 | c:한식	가라아게 | 가츠동 | 규동 | 간장게장 | 갈비 | 갈비찜
+old_v04_just_this_menu	basic_D2	DECIDED	CANDIDATES	6	157	0	0	c:일식 | c:한식	가츠동 | 규동 | 나베 | 간장게장 | 갈비찜 | 갈비탕
+old_v04_just_this_menu	basic_D4	DECIDED	CANDIDATES	6	157	0	0	c:일식 | c:한식	가츠동 | 규동 | 나베 | 간장게장 | 갈비찜 | 갈비탕
+old_v04_just_this_menu	hybrid_seeded	DECIDED	CANDIDATES	6	157	0	0	c:일식 | c:한식	규동 | 메밀소바 | 연어초밥 | 막국수 | 솥밥 | 순두부찌개
+old_v04_lamb_checked	basic	DECIDED	CANDIDATES	9	44	0	0	v:lamb | c:중식 | p:rice	돼지국밥 | 규동 | 연어덮밥 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 연어초밥 | 오야코동 | 장어덮밥
+old_v04_lamb_checked	all	DECIDED	CANDIDATES	9	56	0	0	v:lamb | c:중식 | p:rice	돼지국밥 | 규동 | 연어덮밥 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 연어초밥 | 오야코동 | 장어덮밥
+old_v04_lamb_checked	basic_D2	DECIDED	CANDIDATES	9	44	0	0	v:lamb | c:중식 | p:rice	돼지국밥 | 규동 | 연어덮밥 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 연어초밥 | 오야코동 | 장어덮밥
+old_v04_lamb_checked	basic_D4	DECIDED	CANDIDATES	9	44	0	0	v:lamb | c:중식 | p:rice	돼지국밥 | 규동 | 연어덮밥 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 연어초밥 | 오야코동 | 장어덮밥
+old_v04_lamb_checked	hybrid_seeded	DECIDED	CANDIDATES	9	44	0	0	v:lamb | c:중식 | p:rice	순대국밥 | 규동 | 카이센동 | 꿔바로우 | 깐풍기 | 깐쇼새우 | 연어초밥 | 장어덮밥 | 오야코동
+old_v04_lamb_unchecked	basic	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:lamb	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 규동 | 연어덮밥 | 연어초밥
+old_v04_lamb_unchecked	all	DECIDED	CANDIDATES	9	219	1	0	p:rice | d:lamb | c:중식	국밥 | 김치볶음밥 | 마파두부덮밥 | 규동 | 연어덮밥 | 연어초밥 | 잡채밥 | 중식볶음밥 | 짜장밥
+old_v04_lamb_unchecked	basic_D2	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:lamb	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 규동 | 연어덮밥 | 연어초밥
+old_v04_lamb_unchecked	basic_D4	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:lamb	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 규동 | 연어덮밥 | 연어초밥
+old_v04_lamb_unchecked	hybrid_seeded	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:lamb	중식볶음밥 | 솥밥 | 순대국밥 | 잡채밥 | 짜장밥 | 마파두부덮밥 | 카이센동 | 연어초밥 | 오야코동
+old_v04_offal_direct	basic	DECIDED	CANDIDATES	8	40	0	0	v:offal | c:한식 | p:rice	규동 | 연어덮밥 | 연어초밥 | 간장게장 | 갈비탕 | 닭갈비 | 오야코동 | 장어덮밥
+old_v04_offal_direct	all	DECIDED	CANDIDATES	8	52	0	0	v:offal | c:한식 | p:rice	규동 | 연어덮밥 | 연어초밥 | 간장게장 | 갈비탕 | 닭갈비 | 오야코동 | 장어덮밥
+old_v04_offal_direct	basic_D2	DECIDED	CANDIDATES	8	40	0	0	v:offal | c:한식 | p:rice	규동 | 연어덮밥 | 연어초밥 | 간장게장 | 갈비탕 | 닭갈비 | 오야코동 | 장어덮밥
+old_v04_offal_direct	basic_D4	DECIDED	CANDIDATES	8	40	0	0	v:offal | c:한식 | p:rice	규동 | 연어덮밥 | 연어초밥 | 간장게장 | 갈비탕 | 닭갈비 | 오야코동 | 장어덮밥
+old_v04_offal_direct	hybrid_seeded	DECIDED	CANDIDATES	8	40	0	0	v:offal | c:한식 | p:rice	카이센동 | 규동 | 연어초밥 | 갈비탕 | 닭갈비 | 소갈비 | 장어덮밥 | 오야코동
+old_v04_offal_general	basic	DECIDED	CANDIDATES	9	157	0	0	p:rice | d:offal | c:한식	김치볶음밥 | 돼지국밥 | 백반 | 규동 | 연어덮밥 | 연어초밥 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_offal_general	all	DECIDED	CANDIDATES	9	218	1	0	p:rice | d:offal | c:한식	국밥 | 김치볶음밥 | 백반 | 규동 | 연어덮밥 | 연어초밥 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_offal_general	basic_D2	DECIDED	CANDIDATES	9	157	0	0	p:rice | d:offal | c:한식	김치볶음밥 | 돼지국밥 | 백반 | 규동 | 연어덮밥 | 연어초밥 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_offal_general	basic_D4	DECIDED	CANDIDATES	9	157	0	0	p:rice | d:offal | c:한식	김치볶음밥 | 돼지국밥 | 백반 | 규동 | 연어덮밥 | 연어초밥 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_offal_general	hybrid_seeded	DECIDED	CANDIDATES	9	157	0	0	p:rice | d:offal | c:한식	백반 | 돼지국밥 | 오징어덮밥 | 규동 | 장어덮밥 | 연어덮밥 | 쌈밥 | 솥밥 | 김치볶음밥
+old_v04_raw_beef_direct	basic	DECIDED	CANDIDATES	9	95	0	0	v:raw_beef | c:한식 | p:rice	돼지국밥 | 가츠동 | 규동 | 간장게장 | 갈비찜 | 갈비탕 | 나시고렝 | 돈가스카레 | 마파두부덮밥
+old_v04_raw_beef_direct	all	DECIDED	CANDIDATES	9	124	0	0	v:raw_beef | c:한식 | p:rice	돼지국밥 | 가츠동 | 규동 | 간장게장 | 갈비찜 | 갈비탕 | 나시고렝 | 돈가스카레 | 마파두부덮밥
+old_v04_raw_beef_direct	basic_D2	DECIDED	CANDIDATES	9	95	0	0	v:raw_beef | c:한식 | p:rice	돼지국밥 | 가츠동 | 규동 | 간장게장 | 갈비찜 | 갈비탕 | 나시고렝 | 돈가스카레 | 마파두부덮밥
+old_v04_raw_beef_direct	basic_D4	DECIDED	CANDIDATES	9	95	0	0	v:raw_beef | c:한식 | p:rice	돼지국밥 | 가츠동 | 규동 | 간장게장 | 갈비찜 | 갈비탕 | 나시고렝 | 돈가스카레 | 마파두부덮밥
+old_v04_raw_beef_direct	hybrid_seeded	DECIDED	CANDIDATES	9	95	0	0	v:raw_beef | c:한식 | p:rice	돼지국밥 | 카이센동 | 돈가스카레 | 찜닭 | 해물찜 | 부대찌개 | 규동 | 가츠동 | 마파두부덮밥
+old_v04_raw_fish_direct	basic	DECIDED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | p:rice	가츠동 | 규동 | 돈가스카레 | 오야코동 | 장어덮밥 | 텐동 | 돼지국밥 | 나시고렝 | 마파두부덮밥
+old_v04_raw_fish_direct	all	DECIDED	CANDIDATES	9	116	0	0	v:raw_fish | c:일식 | p:rice	가츠동 | 규동 | 돈가스카레 | 오야코동 | 장어덮밥 | 텐동 | 돼지국밥 | 나시고렝 | 마파두부덮밥
+old_v04_raw_fish_direct	basic_D2	DECIDED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | p:rice	가츠동 | 규동 | 돈가스카레 | 오야코동 | 장어덮밥 | 텐동 | 돼지국밥 | 나시고렝 | 마파두부덮밥
+old_v04_raw_fish_direct	basic_D4	DECIDED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | p:rice	가츠동 | 규동 | 돈가스카레 | 오야코동 | 장어덮밥 | 텐동 | 돼지국밥 | 나시고렝 | 마파두부덮밥
+old_v04_raw_fish_direct	hybrid_seeded	DECIDED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | p:rice	규동 | 돈가스카레 | 돼지국밥 | 텐동 | 오야코동 | 가츠동 | 장어덮밥 | 중식볶음밥 | 잡채밥
+old_v04_rice_noodle_conflict	basic	DECIDED	CANDIDATES	9	157	0	0	p:noodle | p:rice | c:한식	잡채밥 | 막국수 | 비빔국수 | 김치볶음밥 | 돼지국밥 | 백반 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_rice_noodle_conflict	all	DECIDED	CANDIDATES	9	216	1	0	p:noodle | p:rice | c:한식	잡채밥 | 막국수 | 비빔국수 | 국밥 | 김치볶음밥 | 백반 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_rice_noodle_conflict	basic_D2	DECIDED	CANDIDATES	9	157	0	0	p:noodle | p:rice | c:한식	잡채밥 | 막국수 | 비빔국수 | 김치볶음밥 | 돼지국밥 | 백반 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_rice_noodle_conflict	basic_D4	DECIDED	CANDIDATES	9	157	0	0	p:noodle | p:rice | c:한식	잡채밥 | 막국수 | 비빔국수 | 김치볶음밥 | 돼지국밥 | 백반 | 솥밥 | 쌈밥 | 오징어덮밥
+old_v04_rice_noodle_conflict	hybrid_seeded	DECIDED	CANDIDATES	9	157	0	0	p:noodle | p:rice | c:한식	잡채밥 | 막국수 | 칼국수 | 솥밥 | 돼지국밥 | 오징어덮밥 | 김치볶음밥 | 백반 | 잔치국수
+old_v04_spicy_checked	basic	DECIDED	CANDIDATES	9	152	0	0	v:spicy | c:중식 | p:rice	돼지국밥 | 가츠동 | 규동 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 김치볶음밥 | 백반 | 솥밥
+old_v04_spicy_checked	all	DECIDED	CANDIDATES	9	209	0	0	v:spicy | c:중식 | p:rice	돼지국밥 | 가츠동 | 규동 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 김치볶음밥 | 백반 | 솥밥
+old_v04_spicy_checked	basic_D2	DECIDED	CANDIDATES	9	152	0	0	v:spicy | c:중식 | p:rice	돼지국밥 | 가츠동 | 규동 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 김치볶음밥 | 백반 | 솥밥
+old_v04_spicy_checked	basic_D4	DECIDED	CANDIDATES	9	152	0	0	v:spicy | c:중식 | p:rice	돼지국밥 | 가츠동 | 규동 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 김치볶음밥 | 백반 | 솥밥
+old_v04_spicy_checked	hybrid_seeded	DECIDED	CANDIDATES	9	152	0	0	v:spicy | c:중식 | p:rice	돼지국밥 | 오야코동 | 텐동 | 중식볶음밥 | 짜장밥 | 마파두부덮밥 | 김치볶음밥 | 쌈밥 | 백반
+old_v04_spicy_unchecked	basic	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:spicy	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 가츠동 | 규동 | 연어덮밥
+old_v04_spicy_unchecked	all	DECIDED	CANDIDATES	9	219	2	0	p:rice | d:spicy | c:중식	국밥 | 김치볶음밥 | 마파두부덮밥 | 가츠동 | 규동 | 버섯리조또 | 잡채밥 | 중식볶음밥 | 짜장밥
+old_v04_spicy_unchecked	basic_D2	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:spicy	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 가츠동 | 규동 | 연어덮밥
+old_v04_spicy_unchecked	basic_D4	DECIDED	CANDIDATES	9	158	0	0	p:rice | c:중식 | d:spicy	김치볶음밥 | 돼지국밥 | 마파두부덮밥 | 잡채밥 | 중식볶음밥 | 짜장밥 | 가츠동 | 규동 | 연어덮밥
+old_v04_spicy_unchecked	hybrid_seeded	DECIDED	CANDIDATES	9	158	0	0	p:rice | d:spicy | c:중식	김치볶음밥 | 쌈밥 | 오징어덮밥 | 돼지국밥 | 오야코동 | 텐동 | 짜장밥 | 잡채밥 | 마파두부덮밥
+light_desire	basic	FAILED	CANDIDATES	9	157	0	0	p:light | c:한식 | d:odor_transfer	잔치국수 | 닭가슴살 샐러드 | 메밀소바 | 간장게장 | 갈비찜 | 갈비탕 | 비건볼 | 연어포케 | 월남쌈
+light_desire	all	FAILED	CANDIDATES	9	218	1	0	p:light | c:한식 | d:odor_transfer	잔치국수 | 닭가슴살 샐러드 | 메밀소바 | 간장게장 | 갈비찜 | 갈비탕 | 비건볼 | 샌드위치 | 연어포케
+light_desire	basic_D2	FAILED	CANDIDATES	9	157	0	0	p:light | c:한식 | d:odor_transfer	잔치국수 | 닭가슴살 샐러드 | 메밀소바 | 간장게장 | 갈비찜 | 갈비탕 | 비건볼 | 연어포케 | 월남쌈
+light_desire	basic_D4	FAILED	CANDIDATES	9	157	0	0	p:light | c:한식 | d:odor_transfer	잔치국수 | 닭가슴살 샐러드 | 메밀소바 | 간장게장 | 갈비찜 | 갈비탕 | 비건볼 | 연어포케 | 월남쌈
+light_desire	hybrid_seeded	FAILED	CANDIDATES	9	157	0	0	p:light | c:한식 | d:odor_transfer	잔치국수 | 연어포케 | 월남쌈 | 된장찌개 | 비빔국수 | 김치찌개 | 비건볼 | 메밀소바 | 샐러드
+hearty_desire	basic	FAILED	CANDIDATES	9	156	0	0	p:hearty | c:양식 | c:한식	갈비찜 | 갈비탕 | 감자탕 | 고구마피자 | 까르보나라 | 라자냐 | 곰탕 | 곱창구이 | 김치볶음밥
+hearty_desire	all	FAILED	CANDIDATES	9	217	2	0	p:hearty | c:양식 | c:한식	갈비 | 갈비찜 | 갈비탕 | 고구마피자 | 그라탱 | 까르보나라 | 감자탕 | 곰탕 | 곱창구이
+hearty_desire	basic_D2	FAILED	CANDIDATES	9	156	0	0	p:hearty | c:양식 | c:한식	갈비찜 | 갈비탕 | 감자탕 | 고구마피자 | 까르보나라 | 라자냐 | 곰탕 | 곱창구이 | 김치볶음밥
+hearty_desire	basic_D4	FAILED	CANDIDATES	9	156	0	0	p:hearty | c:양식 | c:한식	갈비찜 | 갈비탕 | 감자탕 | 고구마피자 | 까르보나라 | 라자냐 | 곰탕 | 곱창구이 | 김치볶음밥
+hearty_desire	hybrid_seeded	FAILED	CANDIDATES	9	156	0	0	p:hearty | c:양식 | c:한식	폭립 | 제육볶음 | 삼겹살 | 토마토파스타 | 로스트치킨 | 빠에야 | 아귀찜 | 갈비찜 | 소갈비
+creamy_recent	basic	FAILED	CANDIDATES	9	154	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_recent	all	FAILED	CANDIDATES	9	211	2	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 그라탱 | 간장게장 | 갈비 | 갈비찜
+creamy_recent	basic_D2	FAILED	CANDIDATES	9	154	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_recent	basic_D4	FAILED	CANDIDATES	9	154	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_recent	hybrid_seeded	FAILED	CANDIDATES	9	154	0	0	d:creamy | c:양식 | c:한식	찜닭 | 제육볶음 | 막국수 | 리조또 | 폭립 | 감바스 | 간장게장 | 삼계탕 | 곱창구이
+creamy_only	basic	FAILED	CANDIDATES	9	155	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_only	all	FAILED	CANDIDATES	9	214	3	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 봉골레파스타 | 감바스 | 고구마피자 | 그라탱 | 간장게장 | 갈비 | 갈비찜
+creamy_only	basic_D2	FAILED	CANDIDATES	9	155	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_only	basic_D4	FAILED	CANDIDATES	9	155	0	0	d:creamy | c:양식 | c:한식	막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_only	hybrid_seeded	FAILED	CANDIDATES	9	157	1	0	d:creamy | c:양식 | c:한식	알리오올리오 | 육회비빔밥 | 제육볶음 | 프렌치토스트 | 닭가슴살 샐러드 | 뇨키 | 낙곱새 | 순대국밥 | 양념게장
+spicy_hotpot_checked	basic	FAILED	CANDIDATES	9	151	0	0	v:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_checked	all	FAILED	CANDIDATES	9	208	2	0	v:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 고추잡채 | 깐쇼새우 | 간장게장 | 갈비 | 감자탕
+spicy_hotpot_checked	basic_D2	FAILED	CANDIDATES	9	151	0	0	v:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_checked	basic_D4	FAILED	CANDIDATES	9	151	0	0	v:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_checked	hybrid_seeded	FAILED	CANDIDATES	9	151	0	0	v:spicy | c:중식 | c:한식	삼계탕 | 동파육 | 불고기 | 깐풍기 | 딤섬 | 마파두부 | 칼국수 | 제육볶음 | 쌈밥
+spicy_hotpot_unchecked	basic	FAILED	CANDIDATES	9	157	0	0	d:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_unchecked	all	FAILED	CANDIDATES	9	218	2	0	d:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 고추잡채 | 깐쇼새우 | 간장게장 | 갈비 | 감자탕
+spicy_hotpot_unchecked	basic_D2	FAILED	CANDIDATES	9	157	0	0	d:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_unchecked	basic_D4	FAILED	CANDIDATES	9	157	0	0	d:spicy | c:중식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_unchecked	hybrid_seeded	FAILED	CANDIDATES	9	157	0	0	d:spicy | c:중식 | c:한식	족발 | 삼계탕 | 동파육 | 딤섬 | 짜장밥 | 마파두부 | 양념게장 | 로제찜닭 | 닭볶음탕
+spicy_yeop_checked	basic	FAILED	CANDIDATES	9	150	0	0	v:spicy | c:분식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 군만두 | 김밥 | 라면 | 간장게장 | 감자탕 | 곱창구이
+spicy_yeop_checked	all	FAILED	CANDIDATES	9	207	4	0	v:spicy | c:분식 | c:한식	갈비찜 | 갈비탕 | 고기만두 | 김밥 | 떡꼬치 | 떡라면 | 간장게장 | 갈비 | 감자탕
+spicy_yeop_checked	basic_D2	FAILED	CANDIDATES	9	150	0	0	v:spicy | c:분식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 군만두 | 김밥 | 라면 | 간장게장 | 감자탕 | 곱창구이
+spicy_yeop_checked	basic_D4	FAILED	CANDIDATES	9	150	0	0	v:spicy | c:분식 | c:한식	갈비찜 | 갈비탕 | 곰탕 | 군만두 | 김밥 | 라면 | 간장게장 | 감자탕 | 곱창구이
+spicy_yeop_checked	hybrid_seeded	FAILED	CANDIDATES	9	150	0	0	v:spicy | c:분식 | c:한식	곰탕 | 곱창구이 | 보쌈 | 컵밥 | 김밥 | 김치만두 | 비빔국수 | 닭볶음탕 | 백반
+raw_beef	basic	FAILED	CANDIDATES	6	95	0	0	v:raw_beef | c:한식	간장게장 | 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음
+raw_beef	all	FAILED	CANDIDATES	6	124	0	0	v:raw_beef | c:한식	간장게장 | 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음
+raw_beef	basic_D2	FAILED	CANDIDATES	6	95	0	0	v:raw_beef | c:한식	간장게장 | 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음
+raw_beef	basic_D4	FAILED	CANDIDATES	6	95	0	0	v:raw_beef | c:한식	간장게장 | 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음
+raw_beef	hybrid_seeded	FAILED	CANDIDATES	6	95	0	0	v:raw_beef | c:한식	곱창볶음 | 삼계탕 | 순두부찌개 | 불고기 | 삼겹살 | 곰탕
+raw_fish	basic	FAILED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | c:한식	가츠동 | 갈비찜 | 갈비탕 | 규동 | 돈가스 | 돈가스카레 | 감자탕 | 곰탕 | 곱창볶음
+raw_fish	all	FAILED	CANDIDATES	9	116	1	0	v:raw_fish | c:일식 | c:한식	가라아게 | 가츠동 | 갈비찜 | 규동 | 돈가스 | 돈가스카레 | 갈비탕 | 감자탕 | 곰탕
+raw_fish	basic_D2	FAILED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | c:한식	가츠동 | 갈비찜 | 갈비탕 | 규동 | 돈가스 | 돈가스카레 | 감자탕 | 곰탕 | 곱창볶음
+raw_fish	basic_D4	FAILED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | c:한식	가츠동 | 갈비찜 | 갈비탕 | 규동 | 돈가스 | 돈가스카레 | 감자탕 | 곰탕 | 곱창볶음
+raw_fish	hybrid_seeded	FAILED	CANDIDATES	9	87	0	0	v:raw_fish | c:일식 | c:한식	갈비찜 | 순두부찌개 | 족발 | 규동 | 텐동 | 츠케멘 | 김치찌개 | 돼지국밥 | 육개장
+raw_seafood	basic	FAILED	CANDIDATES	6	90	0	0	v:raw_other_seafood | c:한식	갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음 | 김치찌개
+raw_seafood	all	FAILED	CANDIDATES	6	119	0	0	v:raw_other_seafood | c:한식	갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음 | 김치찌개
+raw_seafood	basic_D2	FAILED	CANDIDATES	6	90	0	0	v:raw_other_seafood | c:한식	갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음 | 김치찌개
+raw_seafood	basic_D4	FAILED	CANDIDATES	6	90	0	0	v:raw_other_seafood | c:한식	갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음 | 김치찌개
+raw_seafood	hybrid_seeded	FAILED	CANDIDATES	6	90	0	0	v:raw_other_seafood | c:한식	삼계탕 | 부대찌개 | 순대국밥 | 보쌈 | 갈비탕 | 김치찌개
+offal	basic	FAILED	CANDIDATES	6	41	0	0	v:offal | c:한식	간장게장 | 갈비탕 | 닭갈비 | 닭볶음탕 | 돼지갈비 | 보쌈
+offal	all	FAILED	CANDIDATES	6	53	0	0	v:offal | c:한식	간장게장 | 갈비탕 | 닭갈비 | 닭볶음탕 | 돼지갈비 | 보쌈
+offal	basic_D2	FAILED	CANDIDATES	6	41	0	0	v:offal | c:한식	간장게장 | 갈비탕 | 닭갈비 | 닭볶음탕 | 돼지갈비 | 보쌈
+offal	basic_D4	FAILED	CANDIDATES	6	41	0	0	v:offal | c:한식	간장게장 | 갈비탕 | 닭갈비 | 닭볶음탕 | 돼지갈비 | 보쌈
+offal	hybrid_seeded	FAILED	CANDIDATES	6	41	0	0	v:offal | c:한식	보쌈 | 제육볶음 | 삼겹살 | 닭볶음탕 | 간장게장 | 삼계탕
+lamb	basic	FAILED	CANDIDATES	9	45	0	0	v:lamb | c:중식 | c:한식	간장게장 | 갈비탕 | 곰탕 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 닭갈비 | 닭볶음탕 | 돼지갈비
+lamb	all	FAILED	CANDIDATES	9	57	0	0	v:lamb | c:중식 | c:한식	간장게장 | 갈비탕 | 곰탕 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 닭갈비 | 닭볶음탕 | 돼지갈비
+lamb	basic_D2	FAILED	CANDIDATES	9	45	0	0	v:lamb | c:중식 | c:한식	간장게장 | 갈비탕 | 곰탕 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 닭갈비 | 닭볶음탕 | 돼지갈비
+lamb	basic_D4	FAILED	CANDIDATES	9	45	0	0	v:lamb | c:중식 | c:한식	간장게장 | 갈비탕 | 곰탕 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 닭갈비 | 닭볶음탕 | 돼지갈비
+lamb	hybrid_seeded	FAILED	CANDIDATES	9	45	0	0	v:lamb | c:중식 | c:한식	갈비탕 | 육개장 | 설렁탕 | 깐쇼새우 | 동파육 | 탕수육 | 삼겹살 | 소갈비 | 불고기
+allergy_independent	basic	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_independent	all	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_independent	basic_D2	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_independent	basic_D4	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_independent	hybrid_seeded	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_combined	basic	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_combined	all	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_combined	basic_D2	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_combined	basic_D4	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_combined	hybrid_seeded	FAILED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_general	basic	DECIDED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_general	all	DECIDED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_general	basic_D2	DECIDED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_general	basic_D4	DECIDED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+allergy_general	hybrid_seeded	DECIDED	MEDICAL_CONFIRMATION_REQUIRED	0	0	0	0		
+odor_only	basic	FAILED	CANDIDATES	6	157	0	0	d:odor_transfer | c:한식	막국수 | 비빔국수 | 육회비빔밥 | 간장게장 | 갈비찜 | 갈비탕
+odor_only	all	FAILED	CANDIDATES	6	218	1	0	d:odor_transfer | c:한식	막국수 | 비빔국수 | 비빔밥 | 간장게장 | 갈비찜 | 갈비탕
+odor_only	basic_D2	FAILED	CANDIDATES	6	157	0	0	d:odor_transfer | c:한식	막국수 | 비빔국수 | 육회비빔밥 | 간장게장 | 갈비찜 | 갈비탕
+odor_only	basic_D4	FAILED	CANDIDATES	6	157	0	0	d:odor_transfer | c:한식	막국수 | 비빔국수 | 육회비빔밥 | 간장게장 | 갈비찜 | 갈비탕
+odor_only	hybrid_seeded	FAILED	CANDIDATES	6	157	0	0	d:odor_transfer | c:한식	막국수 | 잔치국수 | 비빔국수 | 부대찌개 | 감자탕 | 찜닭
+cook_only	basic	FAILED	CANDIDATES	9	157	0	0	d:self_cooking | c:중식 | c:한식	간짜장 | 곰탕 | 꿔바로우 | 깐쇼새우 | 깐풍기 | 동파육 | 간장게장 | 갈비찜 | 갈비탕
+cook_only	all	FAILED	CANDIDATES	9	218	2	0	d:self_cooking | c:중식 | c:한식	간짜장 | 곰탕 | 국밥 | 고추잡채 | 깐쇼새우 | 깐풍기 | 간장게장 | 갈비찜 | 갈비탕
+cook_only	basic_D2	FAILED	CANDIDATES	9	157	0	0	d:self_cooking | c:중식 | c:한식	간짜장 | 곰탕 | 꿔바로우 | 깐쇼새우 | 깐풍기 | 동파육 | 간장게장 | 갈비찜 | 갈비탕
+cook_only	basic_D4	FAILED	CANDIDATES	9	157	0	0	d:self_cooking | c:중식 | c:한식	간짜장 | 곰탕 | 꿔바로우 | 깐쇼새우 | 깐풍기 | 동파육 | 간장게장 | 갈비찜 | 갈비탕
+cook_only	hybrid_seeded	FAILED	CANDIDATES	9	157	0	0	d:self_cooking | c:중식 | c:한식	짜장면 | 막국수 | 꿔바로우 | 마파두부 | 딤섬 | 중식볶음밥 | 양념게장 | 된장찌개 | 수제비
+no_proposals	basic	FAILED	NO_CANDIDATES	0	160	0	0		
+no_proposals	all	FAILED	NO_CANDIDATES	0	223	0	0		
+no_proposals	basic_D2	FAILED	NO_CANDIDATES	0	160	0	0		
+no_proposals	basic_D4	FAILED	NO_CANDIDATES	0	160	0	0		
+no_proposals	hybrid_seeded	FAILED	NO_CANDIDATES	0	160	0	0		
+no_reasons	basic	FAILED	CANDIDATES	6	155	0	0	c:치킨·버거 | c:한식	닭강정 | 서브웨이 | 치즈버거 | 간장게장 | 갈비찜 | 갈비탕
+no_reasons	all	FAILED	CANDIDATES	6	213	3	0	c:치킨·버거 | c:한식	닭강정 | 베이글샌드위치 | 새우버거 | 간장게장 | 갈비 | 갈비찜
+no_reasons	basic_D2	FAILED	CANDIDATES	6	155	0	0	c:치킨·버거 | c:한식	닭강정 | 서브웨이 | 치즈버거 | 간장게장 | 갈비찜 | 갈비탕
+no_reasons	basic_D4	FAILED	CANDIDATES	6	155	0	0	c:치킨·버거 | c:한식	닭강정 | 서브웨이 | 치즈버거 | 간장게장 | 갈비찜 | 갈비탕
+no_reasons	hybrid_seeded	FAILED	CANDIDATES	6	155	0	0	c:치킨·버거 | c:한식	닭강정 | 햄치즈토스트 | 햄버거 | 돼지갈비 | 찜닭 | 제육볶음
+new_subway	basic	FAILED	CANDIDATES	6	157	0	0	c:치킨·버거 | c:한식	간장치킨 | 닭강정 | 치킨랩 | 간장게장 | 갈비찜 | 갈비탕
+new_subway	all	FAILED	CANDIDATES	6	214	1	0	c:치킨·버거 | c:한식	간장치킨 | 닭강정 | 치킨랩 | 간장게장 | 갈비 | 갈비찜
+new_subway	basic_D2	FAILED	CANDIDATES	6	157	0	0	c:치킨·버거 | c:한식	간장치킨 | 닭강정 | 치킨랩 | 간장게장 | 갈비찜 | 갈비탕
+new_subway	basic_D4	FAILED	CANDIDATES	6	157	0	0	c:치킨·버거 | c:한식	간장치킨 | 닭강정 | 치킨랩 | 간장게장 | 갈비찜 | 갈비탕
+new_subway	hybrid_seeded	FAILED	CANDIDATES	6	157	0	0	c:치킨·버거 | c:한식	치킨랩 | 후라이드치킨 | 닭강정 | 아귀찜 | 족발 | 삼겹살
+new_rose_jjimdak	basic	FAILED	CANDIDATES	6	157	0	0	d:creamy | c:한식	막국수 | 보쌈 | 비빔국수 | 간장게장 | 갈비찜 | 갈비탕
+new_rose_jjimdak	all	FAILED	CANDIDATES	6	218	1	0	d:creamy | c:한식	막국수 | 보쌈 | 비빔국수 | 간장게장 | 갈비 | 갈비찜
+new_rose_jjimdak	basic_D2	FAILED	CANDIDATES	6	157	0	0	d:creamy | c:한식	막국수 | 보쌈 | 비빔국수 | 간장게장 | 갈비찜 | 갈비탕
+new_rose_jjimdak	basic_D4	FAILED	CANDIDATES	6	157	0	0	d:creamy | c:한식	막국수 | 보쌈 | 비빔국수 | 간장게장 | 갈비찜 | 갈비탕
+new_rose_jjimdak	hybrid_seeded	FAILED	CANDIDATES	6	157	0	0	d:creamy | c:한식	찜닭 | 잔치국수 | 제육볶음 | 부대찌개 | 간장게장 | 낙곱새
+fry_family_exception	basic	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+fry_family_exception	all	FAILED	CANDIDATES	9	214	4	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비 | 갈비찜 | 베이글샌드위치 | 새우버거 | 오븐구이치킨 | 갈비탕 | 감자탕 | 곰탕
+fry_family_exception	basic_D2	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+fry_family_exception	basic_D4	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+fry_family_exception	hybrid_seeded	FAILED	CANDIDATES	9	156	1	0	d:fry | c:치킨·버거 | c:한식	육회비빔밥 | 순대국밥 | 갈비찜 | 햄버거 | 오븐구이치킨 | 치킨랩 | 육개장 | 로제찜닭 | 아귀찜
+family_recent_blocks_exception	basic	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+family_recent_blocks_exception	all	FAILED	CANDIDATES	9	213	3	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비 | 갈비찜 | 베이글샌드위치 | 새우버거 | 치킨랩 | 갈비탕 | 감자탕 | 곰탕
+family_recent_blocks_exception	basic_D2	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+family_recent_blocks_exception	basic_D4	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+family_recent_blocks_exception	hybrid_seeded	FAILED	CANDIDATES	9	155	0	0	d:fry | c:치킨·버거 | c:한식	소갈비 | 제육볶음 | 닭볶음탕 | 치킨버거 | 서브웨이 | 토스트 | 쌈밥 | 육회비빔밥 | 삼겹살
+cheese_family_exception	basic	FAILED	CANDIDATES	9	157	0	0	d:cheese | c:일식 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 가츠동 | 규동 | 나베 | 감자탕 | 곰탕 | 곱창구이
+cheese_family_exception	all	FAILED	CANDIDATES	9	218	2	0	d:cheese | c:일식 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 가라아게 | 가츠동 | 규동 | 갈비 | 감자탕 | 곰탕
+cheese_family_exception	basic_D2	FAILED	CANDIDATES	9	157	0	0	d:cheese | c:일식 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 가츠동 | 규동 | 나베 | 감자탕 | 곰탕 | 곱창구이
+cheese_family_exception	basic_D4	FAILED	CANDIDATES	9	157	0	0	d:cheese | c:일식 | c:한식	간장게장 | 갈비찜 | 갈비탕 | 가츠동 | 규동 | 나베 | 감자탕 | 곰탕 | 곱창구이
+cheese_family_exception	hybrid_seeded	FAILED	CANDIDATES	9	159	1	0	d:cheese | c:일식 | c:한식	감자탕 | 메밀소바 | 닭볶음탕 | 초밥 | 사시미 | 등심돈가스 | 백반 | 순대국밥 | 보쌈
+family_split	basic	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_split	all	DECIDED	CANDIDATES	6	210	3	0	c:치킨·버거 | c:양식	닭강정 | 베이글샌드위치 | 새우버거 | 감바스 | 그라탱 | 까르보나라
+family_split	basic_D2	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_split	basic_D4	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_split	hybrid_seeded	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	토스트 | 핫도그 | 서브웨이 | 폭립 | 토마토파스타 | 닭가슴살 샐러드
+family_partial_dislike	basic	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_partial_dislike	all	DECIDED	CANDIDATES	6	210	3	0	c:치킨·버거 | c:양식	닭강정 | 베이글샌드위치 | 새우버거 | 감바스 | 그라탱 | 까르보나라
+family_partial_dislike	basic_D2	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_partial_dislike	basic_D4	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_partial_dislike	hybrid_seeded	DECIDED	CANDIDATES	6	154	0	0	c:치킨·버거 | c:양식	치킨랩 | 닭강정 | 토스트 | 까르보나라 | 오므라이스 | 빠에야

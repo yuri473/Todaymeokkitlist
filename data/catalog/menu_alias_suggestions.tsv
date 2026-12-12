@@ -1,0 +1,32 @@
+alias	menu_key	name_ko	existing_key_collision	status
+돈까스	tonkatsu-01	돈가스	NO	EXISTING_ALIAS
+치즈돈까스	tonkatsu-02	치즈돈가스	NO	SUGGESTED
+짜장	jajangmyeon-01	짜장면	NO	SUGGESTED
+자장면	jajangmyeon-01	짜장면	NO	SUGGESTED
+후라이드	chicken-02	후라이드치킨	NO	SUGGESTED
+프라이드치킨	chicken-02	후라이드치킨	NO	SUGGESTED
+양념 치킨	chicken-03	양념치킨	NO	SUGGESTED
+육회 비빔밥	bibimbap-02	육회비빔밥	NO	SUGGESTED
+로제 떡볶이	tteokbokki-02	로제떡볶이	NO	SUGGESTED
+모듬초밥	sushi-03	모둠초밥	NO	SUGGESTED
+모듬 초밥	sushi-03	모둠초밥	NO	SUGGESTED
+돌솥 비빔밥	bibimbap-03	돌솥비빔밥	NO	SUGGESTED
+소바	soba-01	메밀소바	NO	SUGGESTED
+팟 타이	pad-thai-01	팟타이	NO	SUGGESTED
+그라탕	gratin-01	그라탱	NO	SUGGESTED
+스프	soup-01	수프	NO	SUGGESTED
+돼지갈비구이	galbi-02	돼지갈비	NO	SUGGESTED
+소갈비 구이	galbi-03	소갈비	NO	SUGGESTED
+어묵 우동	udon-03	어묵우동	NO	SUGGESTED
+버섯 샤브샤브	shabu-03	버섯샤브샤브	NO	SUGGESTED
+소등심 스테이크	steak-02	소등심스테이크	NO	SUGGESTED
+로제떡복이	tteokbokki-02	로제떡볶이	NO	SUGGESTED
+냉모밀	soba-01	메밀소바	NO	SUGGESTED
+카르보나라	pasta-06	까르보나라	NO	SUGGESTED
+까르보나라파스타	pasta-06	까르보나라	NO	SUGGESTED
+로제 파스타	pasta-07	로제파스타	NO	SUGGESTED
+봉골레	pasta-08	봉골레파스타	NO	SUGGESTED
+엽기떡볶이	tteokbokki-06	엽떡	NO	SUGGESTED
+동대문엽기떡볶이	tteokbokki-06	엽떡	NO	SUGGESTED
+로제 찜닭	jjimdak-02	로제찜닭	NO	SUGGESTED
+써브웨이	sandwich-05	서브웨이	NO	SUGGESTED

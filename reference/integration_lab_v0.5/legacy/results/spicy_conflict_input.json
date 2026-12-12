@@ -1,0 +1,140 @@
+{
+  "people": [
+    {
+      "id": "0",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "1",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "2",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "3",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "4",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "5",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "6",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "malatang-01": [
+          "spicy_positive",
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "avoid",
+      "proposals": [
+        "udon-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "malatang-01"
+      ],
+      "answers": {
+        "malatang-01": [
+          "spicy_negative"
+        ],
+        "udon-01": [
+          "soup_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {
+        "malatang-01": [
+          "spicy_negative"
+        ]
+      }
+    }
+  ]
+}

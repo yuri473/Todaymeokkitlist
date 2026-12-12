@@ -1,0 +1,28 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "chicken-02"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "shabu-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "chicken-02"
+      ],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

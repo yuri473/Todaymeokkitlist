@@ -1,0 +1,50 @@
+reason_id	tag_id	polarity	label_ko	label_en	generalize	review_status	effect_tag_id	effect_direction	effect_scope
+rice_positive	rice	positive	밥이 먹고 싶어서	In the mood for rice	1	V06_EDITORIAL	rice	PREFER	FEATURE
+noodle_positive	noodle	positive	면이 먹고 싶어서	In the mood for noodles	1	V06_EDITORIAL	noodle	PREFER	FEATURE
+soup_positive	soup	positive	국물이 먹고 싶어서	In the mood for soup	1	V06_EDITORIAL	soup	PREFER	FEATURE
+meat_positive	meat	positive	고기가 먹고 싶어서	In the mood for meat	1	V06_EDITORIAL	meat	PREFER	FEATURE
+seafood_all_positive	seafood_all	positive	해산물이 먹고 싶어서	In the mood for seafood	1	V06_EDITORIAL	seafood_all	PREFER	FEATURE
+spicy_positive	spicy	positive	매운 게 먹고 싶어서	In the mood for something spicy	1	V06_EDITORIAL	spicy	PREFER	FEATURE
+bread_positive	bread	positive	빵이 먹고 싶어서	In the mood for bread	1	V06_EDITORIAL	bread	PREFER	FEATURE
+cold_positive	cold	positive	시원한 게 먹고 싶어서	In the mood for something cool	1	V06_EDITORIAL	cold	PREFER	FEATURE
+light_positive	light	positive	가볍게 먹고 싶어서	In the mood for a light meal	1	V06_EDITORIAL	light	PREFER	FEATURE
+hearty_positive	hearty	positive	든든하게 먹고 싶어서	In the mood for a filling meal	1	V06_EDITORIAL	hearty	PREFER	FEATURE
+fry_positive	fry	positive	튀긴 게 먹고 싶어서	In the mood for fried food	1	V06_EDITORIAL	fry	PREFER	FEATURE
+grill_positive	grill	positive	구워 먹고 싶어서	In the mood for grilled food	1	V06_EDITORIAL	grill	PREFER	FEATURE
+spicy_negative	spicy	negative	너무 매워요	It's too spicy	1	V06_EDITORIAL	spicy	AVOID	FEATURE
+spice_negative	spice	negative	향신료 향이 싫어요	I dislike the spice aroma	1	V06_EDITORIAL	spice	AVOID	FEATURE
+strong_negative	strong	negative	특유의 냄새가 싫어요	I dislike the distinctive smell	1	V06_EDITORIAL	strong	AVOID	FEATURE
+garlic_negative	garlic	negative	마늘 향이 싫어요	I dislike the garlic aroma	1	V06_EDITORIAL	garlic	AVOID	FEATURE
+rice_negative	rice	negative	밥 말고 다른 걸 먹고 싶어요	I want something other than rice	1	V06_EDITORIAL	rice	AVOID	FEATURE
+noodle_negative	noodle	negative	면 말고 다른 걸 먹고 싶어요	I want something other than noodles	1	V06_EDITORIAL	noodle	AVOID	FEATURE
+soup_negative	soup	negative	국물 없는 걸 먹고 싶어요	I want something without broth	1	V06_EDITORIAL	soup	AVOID	FEATURE
+bread_negative	bread	negative	빵은 별로예요	I am not in the mood for bread	1	V06_EDITORIAL	bread	AVOID	FEATURE
+cold_negative	cold	negative	찬 음식은 별로예요	I am not in the mood for cold food	1	V06_EDITORIAL	cold	AVOID	FEATURE
+oily_negative	oily	negative	너무 기름져요	It's too oily	1	V06_EDITORIAL	oily	AVOID	FEATURE
+hearty_negative	hearty	negative	가볍게 먹고 싶어요	I want a lighter meal	1	V06_EDITORIAL	light	PREFER	FEATURE
+light_negative	light	negative	든든하게 먹고 싶어요	I want a filling meal	1	V06_EDITORIAL	hearty	PREFER	FEATURE
+fry_negative	fry	negative	튀김은 별로예요	I am not in the mood for fried food	1	V06_EDITORIAL	fry	AVOID	FEATURE
+beef_negative	beef	negative	소고기는 별로예요	I dislike beef	1	V06_EDITORIAL	beef	AVOID	FEATURE
+pork_negative	pork	negative	돼지고기는 별로예요	I dislike pork	1	V06_EDITORIAL	pork	AVOID	FEATURE
+chicken_negative	chicken	negative	닭고기는 별로예요	I dislike chicken	1	V06_EDITORIAL	chicken	AVOID	FEATURE
+duck_negative	duck	negative	오리고기는 별로예요	I dislike duck	1	V06_EDITORIAL	duck	AVOID	FEATURE
+lamb_negative	lamb	negative	양고기 냄새가 싫어요	I dislike the smell of lamb	1	V06_EDITORIAL	lamb	AVOID	FEATURE
+fish_negative	fish	negative	생선이 싫어요	I dislike fish	1	V06_EDITORIAL	fish	AVOID	FEATURE
+seafood_negative	seafood	negative	해산물이 싫어요	I dislike non-fish seafood	1	V06_EDITORIAL	seafood	AVOID	FEATURE
+tofu_negative	tofu	negative	두부가 싫어요	I dislike tofu	1	V06_EDITORIAL	tofu	AVOID	FEATURE
+egg_negative	egg	negative	달걀이 싫어요	I dislike egg	1	V06_EDITORIAL	egg	AVOID	FEATURE
+cheese_negative	cheese	negative	치즈가 싫어요	I dislike cheese	1	V06_EDITORIAL	cheese	AVOID	FEATURE
+dairy_negative	dairy	negative	유제품은 별로예요	I dislike dairy	1	V06_EDITORIAL	dairy	AVOID	FEATURE
+mushroom_negative	mushroom	negative	버섯이 싫어요	I dislike mushrooms	1	V06_EDITORIAL	mushroom	AVOID	FEATURE
+buckwheat_negative	buckwheat	negative	메밀은 별로예요	I dislike buckwheat	1	V06_EDITORIAL	buckwheat	AVOID	FEATURE
+legume_negative	legume	negative	콩은 별로예요	I dislike legumes	1	V06_EDITORIAL	legume	AVOID	FEATURE
+offal_negative	offal	negative	내장이 싫어요	I dislike offal	1	V06_EDITORIAL	offal	AVOID	FEATURE
+sausage_negative	sausage	negative	소시지가 싫어요	I dislike sausage	1	V06_EDITORIAL	sausage	AVOID	FEATURE
+raw_fish_negative	raw_fish	negative	회는 별로예요	I dislike raw fish	1	V06_EDITORIAL	raw_fish	AVOID	FEATURE
+raw_beef_negative	raw_beef	negative	육회는 별로예요	I dislike raw beef	1	V06_EDITORIAL	raw_beef	AVOID	FEATURE
+raw_other_seafood_negative	raw_other_seafood	negative	익히지 않은 해산물은 별로예요	I dislike raw non-fish seafood	1	V06_EDITORIAL	raw_other_seafood	AVOID	FEATURE
+creamy_negative	creamy	negative	크림소스는 별로예요	I am not in the mood for creamy sauces	1	V06_EDITORIAL	creamy	AVOID	FEATURE
+eating_effort_negative	eating_effort	negative	먹기 불편해요	It is inconvenient to eat	1	V06_EDITORIAL	eating_effort	AVOID	FEATURE
+odor_transfer_negative	odor_transfer	negative	옷에 냄새 배는 게 싫어요	I dislike food smells lingering on my clothes	1	V06_EDITORIAL	odor_transfer	AVOID	FEATURE
+self_cooking_negative	self_cooking	negative	직접 익혀 먹기 귀찮아요	I do not want to cook it at the table	1	V06_EDITORIAL	self_cooking	AVOID	FEATURE
+recent_negative		negative	최근에 먹었어요	I ate it recently	0	V06_EDITORIAL		RECENT_FAMILY	ROOM_FAMILY

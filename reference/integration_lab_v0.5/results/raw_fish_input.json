@@ -1,0 +1,34 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "sashimi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "sashimi-01"
+      ],
+      "answers": {
+        "sashimi-01": [
+          "raw_fish_negative"
+        ]
+      },
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

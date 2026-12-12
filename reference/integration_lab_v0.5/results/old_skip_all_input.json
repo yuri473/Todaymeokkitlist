@@ -1,0 +1,39 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "sushi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "malatang-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "sushi-01"
+      ],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "c",
+      "proposals": [
+        "sushi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "chicken-02"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {
+        "chicken-02": [
+          "meat_positive"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "shabu-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "chicken-02"
+      ],
+      "answers": {
+        "chicken-02": [
+          "fry_negative"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

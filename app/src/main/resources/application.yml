@@ -72,3 +72,7 @@ app:
   csv:
     max-bytes: 65536
     max-added: 36
+  catalog:
+    # 음식 카탈로그 출처 (docs/CONTRACT.md §3.4). 기본 none(등록 안 함).
+    # 개발·테스트: APP_CATALOG_SOURCE=tsv, 운영: db(데이터 담당의 DB 구현 추가 후 기본값으로 바꾼다)
+    source: ${APP_CATALOG_SOURCE:none}

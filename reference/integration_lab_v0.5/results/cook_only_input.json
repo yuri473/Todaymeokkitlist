@@ -1,0 +1,34 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "hotpot-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "hotpot-01"
+      ],
+      "answers": {
+        "hotpot-01": [
+          "self_cooking_negative"
+        ]
+      },
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

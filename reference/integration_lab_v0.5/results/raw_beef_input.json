@@ -1,0 +1,34 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "bibimbap-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "bibimbap-02"
+      ],
+      "answers": {
+        "bibimbap-02": [
+          "raw_beef_negative"
+        ]
+      },
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

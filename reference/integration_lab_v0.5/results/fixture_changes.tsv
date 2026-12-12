@@ -1,0 +1,8 @@
+case	person	menu	reason	change
+diverse	c	tonkatsu-02	oily_negative	removed_unavailable
+garlic_unknown	b	pasta-04	garlic_negative	removed_unavailable
+meat	d	pork-belly-01	oily_negative	removed_unavailable
+ordinary_tradeoff	c	pasta-03	dairy_negative	removed_unavailable
+today_only	b	tteokbokki-01	today_negative	removed_unavailable
+v04_grease_ordinary	b	tonkatsu-02	oily_negative	removed_unavailable
+v04_just_this_menu	b	bibimbap-01	today_positive	removed_unavailable

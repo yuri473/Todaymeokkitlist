@@ -1,0 +1,22 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

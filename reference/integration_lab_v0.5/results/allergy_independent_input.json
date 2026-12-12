@@ -1,0 +1,34 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "shrimp-chinese-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "shrimp-chinese-01"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {
+        "shrimp-chinese-01": [
+          "crustacean_allergy"
+        ]
+      }
+    }
+  ]
+}

@@ -55,6 +55,7 @@ public abstract class MySqlIntegrationTest {
         registry.add("spring.datasource.username", () -> System.getenv().getOrDefault("TEST_DB_USERNAME", "menu_app"));
         registry.add("spring.datasource.password", () -> System.getenv().getOrDefault("TEST_DB_PASSWORD", ""));
         registry.add("app.scheduler.enabled", () -> "false"); // 시계를 테스트가 직접 움직인다
+        registry.add("app.catalog.source", () -> "tsv"); // 개발·테스트용 카탈로그 (docs/CONTRACT.md §3.4)
     }
 
     @Autowired protected MockMvc mvc;
@@ -72,15 +73,35 @@ public abstract class MySqlIntegrationTest {
         rateLimit.reset();
         jdbc.update("UPDATE battle_room SET host_participant_id = NULL");
         jdbc.update("UPDATE participant SET merged_into = NULL");
-        for (String table : new String[]{"room_decision", "game_player", "room_game", "ballot", "room_phase",
+        for (String table : new String[]{"room_grid_item", "room_decision", "game_player", "room_game", "ballot", "room_phase",
                 "room_menu", "participant", "battle_room", "guest_identity", "group_menu", "group_member", "menu_group", "app_user"}) {
             jdbc.update("DELETE FROM " + table);
         }
+        cleanCatalogTables();
         // 교체 추천으로 카탈로그에 올라간 메뉴 (참조하는 행을 지운 뒤)
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'group:%'");
         // Menu Data Builder 테스트 행(확장 메뉴)과 그 별칭
         jdbc.update("DELETE a FROM menu_alias a JOIN menu m ON m.id = a.menu_id WHERE m.source_ref LIKE 'mfds-nutri-std:%'");
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'mfds-nutri-std:%'");
+    }
+
+    /**
+     * V4 카탈로그 테이블을 비우고 기본 메뉴를 마이그레이션 직후 상태로 되돌린다 (docs/CONTRACT.md §2).
+     * 카탈로그를 DB에 넣는 테스트는 source_ref 'catalog:*'로 메뉴를 추가한다.
+     */
+    protected void cleanCatalogTables() {
+        for (String table : new String[]{"room_grid_item", "menu_independent_option", "menu_reason_option", "menu_feature_policy",
+                "menu_feature", "reason", "tag_relation", "feature_tag"}) {
+            jdbc.update("DELETE FROM " + table);
+        }
+        jdbc.update("DELETE FROM menu_alias WHERE catalog_status IS NOT NULL");
+        jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'catalog:%'");
+        jdbc.update("UPDATE menu SET catalog_key = NULL, family_key = NULL, display_category = NULL, active = TRUE, "
+                + "grid_eligible = FALSE, search_eligible = TRUE, expand_eligible = FALSE, expand_order = NULL, "
+                + "variant_weight = 0, exposure_group = NULL, mapping_status = NULL, original_category = NULL, "
+                + "image_status = NULL, image_note = NULL, feature_status = NULL, catalog_version = NULL "
+                + "WHERE catalog_key IS NOT NULL OR family_key IS NOT NULL");
+        jdbc.update("DELETE FROM menu_family");
     }
 
     // ------------------------------------------------------------ HTTP helpers

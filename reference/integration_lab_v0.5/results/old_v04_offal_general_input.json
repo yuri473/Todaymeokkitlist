@@ -1,0 +1,31 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "gopchang-01"
+      ],
+      "answers": {},
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bibimbap-01"
+      ],
+      "vetoes": [],
+      "dislikes": [
+        "gopchang-01"
+      ],
+      "answers": {
+        "gopchang-01": [
+          "offal_negative"
+        ],
+        "bibimbap-01": [
+          "rice_positive"
+        ]
+      },
+      "strict_answers": {}
+    }
+  ]
+}

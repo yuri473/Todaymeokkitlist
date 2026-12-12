@@ -1,0 +1,35 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "chicken-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "chicken-02"
+      ],
+      "answers": {
+        "chicken-02": [
+          "fry_negative",
+          "recent_negative"
+        ]
+      },
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

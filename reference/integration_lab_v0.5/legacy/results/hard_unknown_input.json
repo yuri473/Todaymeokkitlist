@@ -1,0 +1,30 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "sushi-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "udon-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "sushi-01"
+      ],
+      "answers": {},
+      "hard": [
+        "fish"
+      ],
+      "strict_answers": {}
+    }
+  ]
+}

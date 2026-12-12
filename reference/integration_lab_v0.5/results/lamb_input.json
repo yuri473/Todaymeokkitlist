@@ -1,0 +1,38 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "lamb-skewer-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "lamb-skewer-01"
+      ],
+      "answers": {
+        "lamb-skewer-01": [
+          "lamb_negative"
+        ]
+      },
+      "strict_answers": {
+        "lamb-skewer-01": [
+          "lamb_negative"
+        ]
+      },
+      "independent_answers": {}
+    }
+  ]
+}

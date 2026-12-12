@@ -1,0 +1,27 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "tonkatsu-02"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bibimbap-01"
+      ],
+      "vetoes": [
+        "tonkatsu-02"
+      ],
+      "dislikes": [],
+      "answers": {
+        "bibimbap-01": [
+          "today_positive"
+        ]
+      },
+      "strict_answers": {}
+    }
+  ]
+}
