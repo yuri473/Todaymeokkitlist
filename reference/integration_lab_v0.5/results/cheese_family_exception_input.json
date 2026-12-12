@@ -1,0 +1,34 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "tonkatsu-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "naengmyeon-02"
+      ],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "naengmyeon-02"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "tonkatsu-02"
+      ],
+      "answers": {
+        "tonkatsu-02": [
+          "cheese_negative"
+        ]
+      },
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

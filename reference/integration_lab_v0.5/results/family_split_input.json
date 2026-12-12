@@ -1,0 +1,59 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "chicken-03"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "chicken-02"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "c",
+      "proposals": [
+        "chicken-04"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "d",
+      "proposals": [
+        "pizza-06"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    },
+    {
+      "id": "e",
+      "proposals": [
+        "pizza-06"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "strict_answers": {},
+      "independent_answers": {}
+    }
+  ]
+}

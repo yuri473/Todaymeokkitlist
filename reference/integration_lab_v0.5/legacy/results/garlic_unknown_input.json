@@ -1,0 +1,27 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "pasta-04"
+      ],
+      "answers": {},
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "udon-01"
+      ],
+      "vetoes": [
+        "pasta-04"
+      ],
+      "answers": {
+        "pasta-04": [
+          "garlic_negative"
+        ]
+      },
+      "strict_answers": {}
+    }
+  ]
+}

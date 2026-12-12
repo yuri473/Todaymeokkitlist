@@ -72,3 +72,6 @@ app:
   csv:
     max-bytes: 65536
     max-added: 36
+  catalog:
+    # 음식 카탈로그 출처 (docs/CONTRACT.md §3). tsv: data/catalog TSV, db: 데이터 담당의 DB 구현(추가 예정)
+    source: ${APP_CATALOG_SOURCE:tsv}

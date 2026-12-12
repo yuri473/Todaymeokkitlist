@@ -1,0 +1,22 @@
+from_tag	to_tag	relation	rule
+fish	seafood_all	IS_A	Child present supports parent; parent positive does not imply child; parent avoidance matches child.
+seafood	seafood_all	IS_A	Child present supports parent; parent positive does not imply child; parent avoidance matches child.
+cheese	dairy	IS_A	Child present supports parent; no double count same signal.
+strong	spice	RELATED	Not equivalent; avoid redundant question if aroma is same reason.
+fry	oily	RELATED	Independent: non-fried can be oily. Do not infer one from other.
+warm	cold	OPPOSITE_AXIS	One answer is one preference signal; not an automatic opposite-tag bonus.
+light	hearty	OPPOSITE_AXIS	Subjective axis; do not infer opposite or absence.
+creamy	dairy	RELATED	Creamy may be non-dairy; do not infer ingredient.
+crispy	fry	RELATED	Crispy may be non-fried; independent.
+beef	meat	IS_A	Narrow scope supports parent, not reverse; no double count.
+chicken	meat	IS_A	Narrow scope supports parent, not reverse; no double count.
+duck	meat	IS_A	Narrow scope supports parent, not reverse; no double count.
+lamb	meat	IS_A	Narrow scope supports parent, not reverse; no double count.
+pork	meat	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_fish	fish	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_fish	raw	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_beef	beef	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_beef	raw	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_other_seafood	seafood	IS_A	Narrow scope supports parent, not reverse; no double count.
+raw_other_seafood	raw	IS_A	Narrow scope supports parent, not reverse; no double count.
+crustacean	seafood	IS_A	Crustacean supports other seafood; seafood never implies crustacean. Allergy safety is separate, not ordinary strict flag.

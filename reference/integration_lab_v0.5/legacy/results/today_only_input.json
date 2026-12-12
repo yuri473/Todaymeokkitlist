@@ -1,0 +1,32 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "tteokbokki-01"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "udon-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "tteokbokki-01"
+      ],
+      "answers": {
+        "tteokbokki-01": [
+          "today_negative"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

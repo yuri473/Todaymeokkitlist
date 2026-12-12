@@ -1,0 +1,33 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "tonkatsu-02",
+        "pasta-03"
+      ],
+      "dislikes": [],
+      "vetoes": [],
+      "answers": {},
+      "hard": [],
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "udon-01"
+      ],
+      "dislikes": [],
+      "vetoes": [
+        "tonkatsu-02"
+      ],
+      "answers": {
+        "tonkatsu-02": [
+          "cheese_negative"
+        ]
+      },
+      "hard": [],
+      "strict_answers": {}
+    }
+  ]
+}

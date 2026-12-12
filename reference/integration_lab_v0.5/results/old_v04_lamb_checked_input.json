@@ -1,0 +1,35 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "lamb-skewer-01"
+      ],
+      "answers": {},
+      "strict_answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bibimbap-01"
+      ],
+      "vetoes": [
+        "lamb-skewer-01"
+      ],
+      "dislikes": [],
+      "answers": {
+        "lamb-skewer-01": [
+          "lamb_negative"
+        ],
+        "bibimbap-01": [
+          "rice_positive"
+        ]
+      },
+      "strict_answers": {
+        "lamb-skewer-01": [
+          "lamb_negative"
+        ]
+      }
+    }
+  ]
+}

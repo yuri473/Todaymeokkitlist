@@ -1,0 +1,32 @@
+PASS 53 cases 265 runs and reverse input checks; 7 fixture adaptations; legacy hard fixtures not replayed: ['hard_unknown']
+basic {'cards': 389, 'search_cards': 0, 'unknown': 0} Counter({'CANDIDATES': 48, 'MEDICAL_CONFIRMATION_REQUIRED': 3, 'NO_CANDIDATES': 2})
+all {'cards': 389, 'search_cards': 72, 'unknown': 0} Counter({'CANDIDATES': 48, 'MEDICAL_CONFIRMATION_REQUIRED': 3, 'NO_CANDIDATES': 2})
+basic_D2 {'cards': 389, 'search_cards': 0, 'unknown': 0} Counter({'CANDIDATES': 48, 'MEDICAL_CONFIRMATION_REQUIRED': 3, 'NO_CANDIDATES': 2})
+basic_D4 {'cards': 389, 'search_cards': 0, 'unknown': 0} Counter({'CANDIDATES': 48, 'MEDICAL_CONFIRMATION_REQUIRED': 3, 'NO_CANDIDATES': 2})
+hybrid_seeded {'cards': 389, 'search_cards': 4, 'unknown': 0} Counter({'CANDIDATES': 48, 'MEDICAL_CONFIRMATION_REQUIRED': 3, 'NO_CANDIDATES': 2})
+light_desire FAILED CANDIDATES p:light | c:한식 | d:odor_transfer 잔치국수 | 닭가슴살 샐러드 | 메밀소바 | 간장게장 | 갈비찜 | 갈비탕 | 비건볼 | 연어포케 | 월남쌈
+hearty_desire FAILED CANDIDATES p:hearty | c:양식 | c:한식 갈비찜 | 갈비탕 | 감자탕 | 고구마피자 | 까르보나라 | 라자냐 | 곰탕 | 곱창구이 | 김치볶음밥
+creamy_recent FAILED CANDIDATES d:creamy | c:양식 | c:한식 막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+creamy_only FAILED CANDIDATES d:creamy | c:양식 | c:한식 막국수 | 보쌈 | 비빔국수 | 감바스 | 고구마피자 | 뇨키 | 간장게장 | 갈비찜 | 갈비탕
+spicy_hotpot_checked FAILED CANDIDATES v:spicy | c:중식 | c:한식 갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_hotpot_unchecked FAILED CANDIDATES d:spicy | c:중식 | c:한식 갈비찜 | 갈비탕 | 곰탕 | 간짜장 | 깐쇼새우 | 깐풍기 | 간장게장 | 감자탕 | 곱창구이
+spicy_yeop_checked FAILED CANDIDATES v:spicy | c:분식 | c:한식 갈비찜 | 갈비탕 | 곰탕 | 군만두 | 김밥 | 라면 | 간장게장 | 감자탕 | 곱창구이
+raw_beef FAILED CANDIDATES v:raw_beef | c:한식 간장게장 | 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음
+raw_fish FAILED CANDIDATES v:raw_fish | c:일식 | c:한식 가츠동 | 갈비찜 | 갈비탕 | 규동 | 돈가스 | 돈가스카레 | 감자탕 | 곰탕 | 곱창볶음
+raw_seafood FAILED CANDIDATES v:raw_other_seafood | c:한식 갈비찜 | 갈비탕 | 감자탕 | 곰탕 | 곱창볶음 | 김치찌개
+offal FAILED CANDIDATES v:offal | c:한식 간장게장 | 갈비탕 | 닭갈비 | 닭볶음탕 | 돼지갈비 | 보쌈
+lamb FAILED CANDIDATES v:lamb | c:중식 | c:한식 간장게장 | 갈비탕 | 곰탕 | 깐쇼새우 | 깐풍기 | 꿔바로우 | 닭갈비 | 닭볶음탕 | 돼지갈비
+allergy_independent FAILED MEDICAL_CONFIRMATION_REQUIRED  
+allergy_combined FAILED MEDICAL_CONFIRMATION_REQUIRED  
+allergy_general DECIDED MEDICAL_CONFIRMATION_REQUIRED  
+odor_only FAILED CANDIDATES d:odor_transfer | c:한식 막국수 | 비빔국수 | 육회비빔밥 | 간장게장 | 갈비찜 | 갈비탕
+cook_only FAILED CANDIDATES d:self_cooking | c:중식 | c:한식 간짜장 | 곰탕 | 꿔바로우 | 깐쇼새우 | 깐풍기 | 동파육 | 간장게장 | 갈비찜 | 갈비탕
+no_proposals FAILED NO_CANDIDATES  
+no_reasons FAILED CANDIDATES c:치킨·버거 | c:한식 닭강정 | 서브웨이 | 치즈버거 | 간장게장 | 갈비찜 | 갈비탕
+new_subway FAILED CANDIDATES c:치킨·버거 | c:한식 간장치킨 | 닭강정 | 치킨랩 | 간장게장 | 갈비찜 | 갈비탕
+new_rose_jjimdak FAILED CANDIDATES d:creamy | c:한식 막국수 | 보쌈 | 비빔국수 | 간장게장 | 갈비찜 | 갈비탕
+fry_family_exception FAILED CANDIDATES d:fry | c:치킨·버거 | c:한식 간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+family_recent_blocks_exception FAILED CANDIDATES d:fry | c:치킨·버거 | c:한식 간장게장 | 갈비찜 | 갈비탕 | 서브웨이 | 치즈버거 | 치킨랩 | 감자탕 | 곰탕 | 곱창구이
+cheese_family_exception FAILED CANDIDATES d:cheese | c:일식 | c:한식 간장게장 | 갈비찜 | 갈비탕 | 가츠동 | 규동 | 나베 | 감자탕 | 곰탕 | 곱창구이
+family_split DECIDED CANDIDATES c:치킨·버거 | c:양식 닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키
+family_partial_dislike DECIDED CANDIDATES c:치킨·버거 | c:양식 닭강정 | 서브웨이 | 치즈버거 | 감바스 | 까르보나라 | 뇨키

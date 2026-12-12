@@ -1,0 +1,10 @@
+menu_key	option_id	label_ko	label_en	allowed_opinions	requires_reason_id	effect_tag_id	effect_direction	scope	default_checked	safety_verified
+nakgopsae-01	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+gejang-01	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+gejang-02	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+shrimp-chinese-01	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+shrimp-chinese-02	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+shrimp-chinese-03	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+menbosha-01	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+gambas-01	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0
+burger-04	crustacean_allergy	갑각류 알레르기가 있어요	I have a crustacean allergy	GENERAL_DISLIKE ABSOLUTE_EXCLUDE		crustacean	MEDICAL_AVOID	ROOM	0	0

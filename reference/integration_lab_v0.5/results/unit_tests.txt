@@ -1,0 +1,43 @@
+test_all_dislike (test_decision.Tests.test_all_dislike) ... ok
+test_all_veto (test_decision.Tests.test_all_veto) ... ok
+test_custom_unique (test_decision.Tests.test_custom_unique) ... ok
+test_duplicate_family_support (test_decision.Tests.test_duplicate_family_support) ... ok
+test_duplicate_vote (test_decision.Tests.test_duplicate_vote) ... ok
+test_invalid_missing (test_decision.Tests.test_invalid_missing) ... ok
+test_invalid_overlap (test_decision.Tests.test_invalid_overlap) ... ok
+test_invalid_self_dislike (test_decision.Tests.test_invalid_self_dislike) ... ok
+test_missing (test_decision.Tests.test_missing) ... ok
+test_negative (test_decision.Tests.test_negative) ... ok
+test_never_select_veto (test_decision.Tests.test_never_select_veto) ... ok
+test_no_exposure_group_merge (test_decision.Tests.test_no_exposure_group_merge) ... ok
+test_no_proposals (test_decision.Tests.test_no_proposals) ... ok
+test_order_independent (test_decision.Tests.test_order_independent) ... ok
+test_partial_dislike (test_decision.Tests.test_partial_dislike) ... ok
+test_random_family_not_variant_weighted (test_decision.Tests.test_random_family_not_variant_weighted) ... ok
+test_randomized_invariants (test_decision.Tests.test_randomized_invariants) ... ok
+test_singleton_same_as_old (test_decision.Tests.test_singleton_same_as_old) ... ok
+test_split (test_decision.Tests.test_split) ... ok
+test_unknown (test_decision.Tests.test_unknown) ... ok
+test_veto (test_decision.Tests.test_veto) ... ok
+test_winner_is_exact_menu (test_decision.Tests.test_winner_is_exact_menu) ... ok
+test_zero (test_decision.Tests.test_zero) ... ok
+test_accept (test_flow.Flow.test_accept) ... ok
+test_end_majority (test_flow.Flow.test_end_majority) ... ok
+test_failure_no_candidates (test_flow.Flow.test_failure_no_candidates) ... ok
+test_full_catalog_random (test_flow.Flow.test_full_catalog_random) ... ok
+test_medical (test_flow.Flow.test_medical) ... ok
+test_missing_retry (test_flow.Flow.test_missing_retry) ... ok
+test_no_vote (test_flow.Flow.test_no_vote) ... ok
+test_success_no_recommend (test_flow.Flow.test_success_no_recommend) ... ok
+test_tied_retry (test_flow.Flow.test_tied_retry) ... ok
+test_absence_groups (test_approved_policy.ApprovedPolicy.test_absence_groups) ... ok
+test_absence_not_safety (test_approved_policy.ApprovedPolicy.test_absence_not_safety) ... ok
+test_eating_effort (test_approved_policy.ApprovedPolicy.test_eating_effort) ... ok
+test_exact_audit (test_approved_policy.ApprovedPolicy.test_exact_audit) ... ok
+test_policy_key_and_repeat (test_approved_policy.ApprovedPolicy.test_policy_key_and_repeat) ... ok
+test_recent_and_search_exception (test_approved_policy.ApprovedPolicy.test_recent_and_search_exception) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.194s
+
+OK

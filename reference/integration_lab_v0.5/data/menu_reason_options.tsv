@@ -1,0 +1,852 @@
+menu_key	polarity	display_order	reason_id	review_status	label_ko_override	label_en_override	strict_eligible	veto_effect	veto_label_ko	veto_label_en	strict_label_ko	strict_label_en	strict_target_tag	priority_class	effect_tag_id	effect_direction	effect_scope
+pork-belly-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+pork-belly-01	positive	2	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+pork-belly-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pork-belly-01	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+pork-belly-01	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+galbi-01	positive	1	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+galbi-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+galbi-01	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+galbi-01	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+galbi-01	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+galbi-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+galbi-02	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+galbi-02	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+galbi-02	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+galbi-03	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+galbi-03	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+galbi-03	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+galbi-03	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+jeyuk-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+jeyuk-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+jeyuk-01	negative	2	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+jeyuk-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bulgogi-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+bulgogi-01	negative	1	beef_negative	V06_EDITORIAL			0	NONE						NORMAL	beef	AVOID	FEATURE
+bulgogi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+dakgalbi-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+dakgalbi-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+dakgalbi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bossam-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+bossam-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+bossam-01	negative	2	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+bossam-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jokbal-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+jokbal-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+jokbal-01	negative	2	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+jokbal-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gopchang-01	positive	1	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+gopchang-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+gopchang-01	negative	1	offal_negative	V06_EDITORIAL	내장이 싫어요	I dislike offal	0	DIRECT	내장을 못 먹어요	I can't eat offal			offal	NORMAL	offal	AVOID	FEATURE
+gopchang-01	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+gopchang-01	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+gopchang-02	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+gopchang-02	negative	2	offal_negative	V06_EDITORIAL			0	DIRECT	내장을 못 먹어요	I can't eat offal			offal	NORMAL	offal	AVOID	FEATURE
+gopchang-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+duck-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+duck-01	negative	1	duck_negative	V06_EDITORIAL			0	NONE						NORMAL	duck	AVOID	FEATURE
+duck-01	negative	2	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+duck-01	negative	3	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+gukbap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gukbap-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gukbap-01	positive	3	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+gukbap-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gukbap-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gukbap-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gukbap-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gukbap-02	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gukbap-02	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gukbap-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gukbap-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gukbap-03	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gukbap-03	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gukbap-03	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gukbap-03	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gukbap-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gukbap-04	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gukbap-04	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gukbap-04	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gukbap-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+kimchi-stew-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+kimchi-stew-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+kimchi-stew-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+doenjang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+doenjang-01	negative	1	soup_negative	V06_EDITORIAL			0	NONE						NORMAL	soup	AVOID	FEATURE
+doenjang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sundubu-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+sundubu-01	negative	1	tofu_negative	V06_EDITORIAL			0	NONE						NORMAL	tofu	AVOID	FEATURE
+sundubu-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gamjatang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gamjatang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gamjatang-01	negative	2	eating_effort_negative	V06_EDITORIAL	뼈 발라 먹기 귀찮아요	I do not want to pick meat off bones	0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+gamjatang-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+budae-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+budae-01	negative	1	sausage_negative	V06_EDITORIAL			0	NONE						NORMAL	sausage	AVOID	FEATURE
+budae-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+budae-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+samgyetang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+samgyetang-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+samgyetang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+samgyetang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+yukgaejang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+yukgaejang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+yukgaejang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+galbitang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+galbitang-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+galbitang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+galbitang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+seolleongtang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+seolleongtang-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+seolleongtang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+seolleongtang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gomtang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+gomtang-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+gomtang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gomtang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bibimbap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+bibimbap-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+bibimbap-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bibimbap-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+bibimbap-02	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+bibimbap-02	negative	1	raw_beef_negative	V06_EDITORIAL			0	DIRECT	육회를 못 먹어요	I can't eat raw beef			raw_beef	NORMAL	raw_beef	AVOID	FEATURE
+bibimbap-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+bibimbap-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bibimbap-03	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+bibimbap-03	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+bibimbap-03	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ssambap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+ssambap-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+ssambap-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+baekban-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+baekban-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+baekban-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+baekban-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pot-rice-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+pot-rice-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pot-rice-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+pot-rice-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+naengmyeon-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+naengmyeon-01	positive	2	cold_positive	V06_EDITORIAL			0	NONE						NORMAL	cold	PREFER	FEATURE
+naengmyeon-01	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+naengmyeon-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+naengmyeon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+naengmyeon-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+naengmyeon-02	positive	2	cold_positive	V06_EDITORIAL			0	NONE						NORMAL	cold	PREFER	FEATURE
+naengmyeon-02	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+naengmyeon-02	negative	2	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+naengmyeon-02	negative	3	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+naengmyeon-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+naengmyeon-03	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+naengmyeon-03	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+naengmyeon-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+naengmyeon-04	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+naengmyeon-04	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+naengmyeon-04	negative	2	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+naengmyeon-04	negative	3	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+kalguksu-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+kalguksu-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+kalguksu-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+kalguksu-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+guksu-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+guksu-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+guksu-01	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+guksu-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+guksu-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bibimguksu-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+bibimguksu-01	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+bibimguksu-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+bibimguksu-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+makguksu-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+makguksu-01	positive	2	cold_positive	V06_EDITORIAL			0	NONE						NORMAL	cold	PREFER	FEATURE
+makguksu-01	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+makguksu-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+makguksu-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sujebi-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+sujebi-01	negative	1	soup_negative	V06_EDITORIAL			0	NONE						NORMAL	soup	AVOID	FEATURE
+sujebi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jjimdak-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+jjimdak-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+jjimdak-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+nakgopsae-01	positive	1	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+nakgopsae-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+nakgopsae-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+nakgopsae-01	negative	2	offal_negative	V06_EDITORIAL			0	DIRECT	내장을 못 먹어요	I can't eat offal			offal	NORMAL	offal	AVOID	FEATURE
+nakgopsae-01	negative	3	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+gejang-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+gejang-01	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+gejang-01	negative	2	raw_other_seafood_negative	V06_EDITORIAL			0	DIRECT	익히지 않은 해산물을 못 먹어요	I can't eat raw non-fish seafood			raw_other_seafood	NORMAL	raw_other_seafood	AVOID	FEATURE
+gejang-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gejang-02	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+gejang-02	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+gejang-02	negative	2	raw_other_seafood_negative	V06_EDITORIAL			0	DIRECT	익히지 않은 해산물을 못 먹어요	I can't eat raw non-fish seafood			raw_other_seafood	NORMAL	raw_other_seafood	AVOID	FEATURE
+gejang-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+dakbokkeumtang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+dakbokkeumtang-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+dakbokkeumtang-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+seafood-jjim-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+seafood-jjim-01	negative	1	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+seafood-jjim-01	negative	2	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+seafood-jjim-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+seafood-jjim-02	positive	1	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+seafood-jjim-02	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+seafood-jjim-02	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+seafood-jjim-02	negative	2	eating_effort_negative	V06_EDITORIAL			0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+seafood-jjim-02	negative	3	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+galbijjim-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+galbijjim-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+galbijjim-01	negative	2	eating_effort_negative	V06_EDITORIAL	뼈 발라 먹기 귀찮아요	I do not want to pick meat off bones	0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+galbijjim-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jajangmyeon-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+jajangmyeon-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+jajangmyeon-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+jajangmyeon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jajangmyeon-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+jajangmyeon-02	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+jajangmyeon-02	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+jajangmyeon-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jajangmyeon-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+jajangmyeon-03	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+jajangmyeon-03	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+jajangmyeon-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jjamppong-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+jjamppong-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+jjamppong-01	positive	3	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+jjamppong-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+jjamppong-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+jjamppong-01	negative	3	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tantan-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+tantan-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+tantan-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chinese-fried-noodle-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+chinese-fried-noodle-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+chinese-fried-noodle-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+chinese-fried-noodle-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chinese-fried-rice-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+chinese-fried-rice-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+chinese-fried-rice-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+chinese-fried-rice-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+japchaebap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+japchaebap-01	positive	2	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+japchaebap-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+japchaebap-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+japchaebap-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jajangbap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+jajangbap-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+jajangbap-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+jajangbap-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tangsuyuk-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tangsuyuk-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tangsuyuk-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tangsuyuk-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tangsuyuk-02	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tangsuyuk-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+kkanpunggi-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+kkanpunggi-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+kkanpunggi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shrimp-chinese-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+shrimp-chinese-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+shrimp-chinese-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shrimp-chinese-02	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+shrimp-chinese-02	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+shrimp-chinese-02	negative	2	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+shrimp-chinese-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shrimp-chinese-03	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+shrimp-chinese-03	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+shrimp-chinese-03	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+menbosha-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+menbosha-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+menbosha-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+menbosha-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+malatang-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+malatang-01	positive	2	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+malatang-01	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+malatang-01	negative	2	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+malatang-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+hotpot-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+hotpot-01	positive	2	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+hotpot-01	positive	3	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+hotpot-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+hotpot-01	negative	2	self_cooking_negative	V06_EDITORIAL			0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+hotpot-01	negative	3	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+wonton-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+wonton-01	negative	1	soup_negative	V06_EDITORIAL			0	NONE						NORMAL	soup	AVOID	FEATURE
+wonton-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+malaxiangguo-01	positive	1	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+malaxiangguo-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+malaxiangguo-01	negative	2	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+malaxiangguo-01	negative	3	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+mapo-01	negative	1	tofu_negative	V06_EDITORIAL			0	NONE						NORMAL	tofu	AVOID	FEATURE
+mapo-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+mapo-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+mapo-02	negative	1	tofu_negative	V06_EDITORIAL			0	NONE						NORMAL	tofu	AVOID	FEATURE
+mapo-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+mapo-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+lamb-skewer-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+lamb-skewer-01	positive	2	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+lamb-skewer-01	negative	1	self_cooking_negative	V06_EDITORIAL	직접 구워 먹기 귀찮아요	I do not want to grill it myself	0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+lamb-skewer-01	negative	2	odor_transfer_negative	V06_EDITORIAL			0	NONE						NORMAL	odor_transfer	AVOID	FEATURE
+lamb-skewer-01	negative	3	lamb_negative	V06_EDITORIAL			1	CHECK			양고기는 피하고 싶어요	I want to avoid lamb	lamb	NORMAL	lamb	AVOID	FEATURE
+dim-sum-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+dim-sum-02	negative	1	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+dim-sum-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+dongpo-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+dongpo-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+dongpo-01	negative	2	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+dongpo-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+yusansul-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+yusansul-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+yusansul-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sushi-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+sushi-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+sushi-01	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+sushi-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+sushi-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sushi-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+sushi-02	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+sushi-02	negative	1	raw_fish_negative	V06_EDITORIAL			0	DIRECT	회를 못 먹어요	I can't eat raw fish			raw_fish	NORMAL	raw_fish	AVOID	FEATURE
+sushi-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+sushi-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sushi-03	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+sushi-03	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+sushi-03	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+sushi-03	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+sushi-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sashimi-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+sashimi-01	negative	1	raw_fish_negative	V06_EDITORIAL			0	DIRECT	회를 못 먹어요	I can't eat raw fish			raw_fish	NORMAL	raw_fish	AVOID	FEATURE
+sashimi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+seafood-bowl-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+seafood-bowl-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+seafood-bowl-01	negative	1	raw_fish_negative	V06_EDITORIAL			0	DIRECT	회를 못 먹어요	I can't eat raw fish			raw_fish	NORMAL	raw_fish	AVOID	FEATURE
+seafood-bowl-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+seafood-bowl-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+seafood-bowl-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+seafood-bowl-02	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+seafood-bowl-02	negative	1	raw_fish_negative	V06_EDITORIAL			0	DIRECT	회를 못 먹어요	I can't eat raw fish			raw_fish	NORMAL	raw_fish	AVOID	FEATURE
+seafood-bowl-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+seafood-bowl-02	negative	3	raw_other_seafood_negative	V06_EDITORIAL			0	DIRECT	익히지 않은 해산물을 못 먹어요	I can't eat raw non-fish seafood			raw_other_seafood	NORMAL	raw_other_seafood	AVOID	FEATURE
+gyudon-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gyudon-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+gyudon-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gyudon-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+oyakodon-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+oyakodon-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+oyakodon-01	negative	1	egg_negative	V06_EDITORIAL			0	NONE						NORMAL	egg	AVOID	FEATURE
+oyakodon-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+oyakodon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+katsudon-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+katsudon-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+katsudon-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+katsudon-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+katsudon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+japanese-curry-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+japanese-curry-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+japanese-curry-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+japanese-curry-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+japanese-curry-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+japanese-curry-02	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+japanese-curry-02	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+japanese-curry-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+japanese-curry-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+unadon-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+unadon-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+unadon-01	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+unadon-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+unadon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramen-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramen-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramen-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+ramen-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramen-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramen-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramen-02	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramen-02	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+ramen-02	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramen-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramen-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramen-03	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramen-03	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramen-03	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramen-04	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramen-04	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramen-04	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramen-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+udon-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+udon-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+udon-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+udon-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+udon-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+udon-02	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+udon-02	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+udon-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+udon-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+udon-03	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+udon-03	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+udon-03	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+udon-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+soba-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+soba-01	positive	2	cold_positive	V06_EDITORIAL			0	NONE						NORMAL	cold	PREFER	FEATURE
+soba-01	negative	1	buckwheat_negative	V06_EDITORIAL			0	NONE						NORMAL	buckwheat	AVOID	FEATURE
+soba-01	negative	2	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+soba-01	negative	3	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+yakisoba-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+yakisoba-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+yakisoba-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+mazesoba-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+mazesoba-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+mazesoba-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+mazesoba-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tsukemen-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+tsukemen-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+tsukemen-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+tsukemen-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tonkatsu-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tonkatsu-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tonkatsu-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tonkatsu-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tonkatsu-02	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+tonkatsu-02	negative	2	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tonkatsu-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tonkatsu-03	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tonkatsu-03	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tonkatsu-03	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tonkatsu-04	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tonkatsu-04	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tonkatsu-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tendon-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+tendon-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+tendon-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+tendon-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+tendon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+karaage-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+karaage-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+karaage-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+yakitori-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+yakitori-01	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+yakitori-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+nabe-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+nabe-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+nabe-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+nabe-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+nabe-02	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+nabe-02	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+nabe-02	negative	1	soup_negative	V06_EDITORIAL			0	NONE						NORMAL	soup	AVOID	FEATURE
+nabe-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+okonomiyaki-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+okonomiyaki-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+okonomiyaki-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+takoyaki-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+takoyaki-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+takoyaki-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-02	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pasta-02	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-03	negative	1	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+pasta-03	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-04	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-04	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+pasta-04	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-05	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-05	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-05	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+lasagna-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+lasagna-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+lasagna-01	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+lasagna-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+lasagna-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pizza-01	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pizza-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-02	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pizza-02	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pizza-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-03	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pizza-03	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-03	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pizza-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-04	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-05	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-05	negative	2	strong_negative	V06_EDITORIAL	특유의 냄새가 싫어요	I dislike the distinctive smell	0	NONE						NORMAL	strong	AVOID	FEATURE
+pizza-05	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+steak-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+steak-01	positive	2	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+steak-01	negative	1	beef_negative	V06_EDITORIAL			0	NONE						NORMAL	beef	AVOID	FEATURE
+steak-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+steak-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+steak-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+steak-02	negative	1	beef_negative	V06_EDITORIAL			0	NONE						NORMAL	beef	AVOID	FEATURE
+steak-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+steak-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+steak-03	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+steak-03	negative	1	beef_negative	V06_EDITORIAL			0	NONE						NORMAL	beef	AVOID	FEATURE
+steak-03	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+steak-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ribs-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+ribs-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+ribs-01	negative	2	eating_effort_negative	V06_EDITORIAL	뼈 발라 먹기 귀찮아요	I do not want to pick meat off bones	0	NONE						NORMAL	eating_effort	AVOID	FEATURE
+ribs-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+hamburg-steak-01	positive	1	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+hamburg-steak-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+hamburg-steak-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+roast-chicken-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+roast-chicken-01	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+roast-chicken-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+roast-chicken-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pork-chop-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+pork-chop-01	negative	1	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+pork-chop-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pork-chop-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+risotto-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+risotto-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+risotto-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+risotto-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+risotto-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+risotto-02	negative	1	mushroom_negative	V06_EDITORIAL			0	NONE						NORMAL	mushroom	AVOID	FEATURE
+risotto-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+risotto-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+paella-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+paella-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+paella-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+paella-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pilaf-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+pilaf-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+pilaf-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+salad-01	positive	1	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+salad-01	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+salad-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+salad-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+salad-02	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+salad-02	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+salad-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+soup-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+soup-01	negative	1	soup_negative	V06_EDITORIAL			0	NONE						NORMAL	soup	AVOID	FEATURE
+soup-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+brunch-02	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+brunch-02	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+brunch-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+quiche-01	negative	1	egg_negative	V06_EDITORIAL			0	NONE						NORMAL	egg	AVOID	FEATURE
+quiche-01	negative	2	dairy_negative	V06_EDITORIAL			0	NONE						NORMAL	dairy	AVOID	FEATURE
+quiche-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gratin-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+gratin-01	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+gratin-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+gratin-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+omelette-rice-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+omelette-rice-01	negative	1	egg_negative	V06_EDITORIAL			0	NONE						NORMAL	egg	AVOID	FEATURE
+omelette-rice-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+omelette-rice-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gambas-01	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+gambas-01	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+gambas-01	negative	2	garlic_negative	V06_EDITORIAL			0	NONE						NORMAL	garlic	AVOID	FEATURE
+gambas-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-01	positive	1	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+tteokbokki-01	negative	1	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tteokbokki-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-02	negative	1	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+tteokbokki-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+tteokbokki-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-03	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+tteokbokki-03	positive	2	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+tteokbokki-03	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+tteokbokki-03	negative	2	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tteokbokki-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-04	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+tteokbokki-04	positive	2	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+tteokbokki-04	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+tteokbokki-04	negative	2	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tteokbokki-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-05	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+tteokbokki-05	positive	2	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+tteokbokki-05	negative	1	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tteokbokki-05	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gimbap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gimbap-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gimbap-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gimbap-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gimbap-02	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+gimbap-02	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+gimbap-02	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gimbap-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gimbap-03	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gimbap-03	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+gimbap-03	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gimbap-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+gimbap-04	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+gimbap-04	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+gimbap-04	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+gimbap-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+cupbap-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+cupbap-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+cupbap-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+cupbap-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+riceball-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+riceball-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+riceball-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramyeon-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramyeon-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramyeon-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramyeon-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramyeon-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramyeon-02	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramyeon-02	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+ramyeon-02	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramyeon-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+ramyeon-03	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+ramyeon-03	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+ramyeon-03	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+ramyeon-03	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jjolmyeon-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+jjolmyeon-01	negative	1	cold_negative	V06_EDITORIAL			0	NONE						NORMAL	cold	AVOID	FEATURE
+jjolmyeon-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+jjolmyeon-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sundae-01	negative	1	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+sundae-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+fishcake-01	negative	1	fish_negative	V06_EDITORIAL			0	NONE						NORMAL	fish	AVOID	FEATURE
+fishcake-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bunsik-fried-01	positive	1	fry_positive	V06_EDITORIAL			0	NONE						NORMAL	fry	PREFER	FEATURE
+bunsik-fried-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+bunsik-fried-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+mandu-02	negative	1	oily_negative	V06_EDITORIAL			0	NONE						NORMAL	oily	AVOID	FEATURE
+mandu-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+mandu-04	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+mandu-04	negative	1	pork_negative	V06_EDITORIAL			0	NONE						NORMAL	pork	AVOID	FEATURE
+mandu-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-01	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+chicken-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-02	positive	2	fry_positive	V06_EDITORIAL			0	NONE						NORMAL	fry	PREFER	FEATURE
+chicken-02	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+chicken-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-03	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-03	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+chicken-03	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-04	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-04	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+chicken-04	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-05	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-05	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+chicken-05	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-05	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+dakgangjeong-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+dakgangjeong-01	negative	1	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+dakgangjeong-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burger-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+burger-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+burger-01	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+burger-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burger-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burger-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+burger-02	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+burger-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burger-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burger-03	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+burger-03	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+burger-03	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+burger-03	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burger-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burger-04	positive	1	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+burger-04	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+burger-04	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+burger-04	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burger-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burger-05	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+burger-05	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+burger-05	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+burger-05	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burger-05	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sandwich-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+sandwich-01	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+sandwich-01	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+sandwich-01	negative	2	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+sandwich-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sandwich-02	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+sandwich-02	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+sandwich-02	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+sandwich-02	negative	2	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+sandwich-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sandwich-03	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+sandwich-03	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+sandwich-03	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+sandwich-03	negative	2	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+sandwich-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sandwich-04	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+sandwich-04	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+sandwich-04	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+wrap-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+wrap-01	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+wrap-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+hotdog-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+hotdog-01	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+hotdog-01	negative	2	sausage_negative	V06_EDITORIAL			0	NONE						NORMAL	sausage	AVOID	FEATURE
+hotdog-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+toast-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+toast-01	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+toast-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+toast-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+toast-02	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+toast-02	negative	2	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+toast-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pho-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pho-01	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+pho-01	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+pho-01	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pho-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pho-02	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pho-02	positive	2	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+pho-02	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+pho-02	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pho-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+bun-cha-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+bun-cha-01	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+bun-cha-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+bun-cha-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pad-thai-01	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pad-thai-01	negative	1	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pad-thai-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+banh-mi-01	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+banh-mi-01	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+banh-mi-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+nasi-goreng-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+nasi-goreng-01	negative	1	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+nasi-goreng-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+spring-roll-01	positive	1	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+spring-roll-01	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+spring-roll-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tom-yum-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+tom-yum-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+tom-yum-01	negative	2	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+tom-yum-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+thai-curry-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+thai-curry-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+thai-curry-01	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+thai-curry-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+thai-curry-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+thai-curry-02	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+thai-curry-02	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+thai-curry-02	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+burrito-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+burrito-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+burrito-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+quesadilla-01	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+quesadilla-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+quesadilla-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+fajita-01	positive	1	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+fajita-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+fajita-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+indian-curry-01	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+indian-curry-01	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+indian-curry-01	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+indian-curry-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+indian-curry-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+indian-curry-02	negative	1	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+indian-curry-02	negative	2	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+indian-curry-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tandoori-01	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+tandoori-01	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+tandoori-01	negative	2	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+tandoori-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+kebab-01	positive	1	grill_positive	V06_EDITORIAL			0	NONE						NORMAL	grill	PREFER	FEATURE
+kebab-01	negative	1	spice_negative	V06_EDITORIAL			0	NONE						NORMAL	spice	AVOID	FEATURE
+kebab-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+falafel-01	positive	1	fry_positive	V06_EDITORIAL			0	NONE						NORMAL	fry	PREFER	FEATURE
+falafel-01	negative	1	legume_negative	V06_EDITORIAL			0	NONE						NORMAL	legume	AVOID	FEATURE
+falafel-01	negative	2	fry_negative	V06_EDITORIAL			0	NONE						NORMAL	fry	AVOID	FEATURE
+falafel-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shabu-01	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+shabu-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+shabu-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+shabu-01	negative	2	self_cooking_negative	V06_EDITORIAL			0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+shabu-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shabu-02	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+shabu-02	positive	2	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+shabu-02	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+shabu-02	negative	2	self_cooking_negative	V06_EDITORIAL			0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+shabu-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+shabu-03	positive	1	soup_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	soup	PREFER	FEATURE
+shabu-03	negative	1	mushroom_negative	V06_EDITORIAL			0	NONE						NORMAL	mushroom	AVOID	FEATURE
+shabu-03	negative	2	self_cooking_negative	V06_EDITORIAL			0	NONE						NORMAL	self_cooking	AVOID	FEATURE
+shabu-03	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+poke-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+poke-01	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+poke-01	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+poke-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+poke-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+poke-02	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+poke-02	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+poke-02	positive	3	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+poke-02	negative	1	raw_fish_negative	V06_EDITORIAL			0	DIRECT	회를 못 먹어요	I can't eat raw fish			raw_fish	NORMAL	raw_fish	AVOID	FEATURE
+poke-02	negative	2	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+poke-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+buddha-bowl-01	positive	1	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+buddha-bowl-01	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+buddha-bowl-01	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-06	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-06	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pasta-06	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pasta-06	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pasta-06	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-07	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-07	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pasta-07	negative	1	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+pasta-07	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-07	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pasta-08	positive	1	noodle_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	noodle	PREFER	FEATURE
+pasta-08	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+pasta-08	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+pasta-08	negative	2	noodle_negative	V06_EDITORIAL			0	NONE						NORMAL	noodle	AVOID	FEATURE
+pasta-08	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-06	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pizza-06	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-06	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pizza-06	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+pizza-07	positive	1	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+pizza-07	negative	1	cheese_negative	V06_EDITORIAL			0	NONE						NORMAL	cheese	AVOID	FEATURE
+pizza-07	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+pizza-07	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+korean-fried-rice-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+korean-fried-rice-01	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+korean-fried-rice-01	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+korean-fried-rice-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+korean-fried-rice-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+korean-rice-bowl-01	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+korean-rice-bowl-01	positive	2	seafood_all_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	seafood_all	PREFER	FEATURE
+korean-rice-bowl-01	negative	1	seafood_negative	V06_EDITORIAL			0	NONE						NORMAL	seafood	AVOID	FEATURE
+korean-rice-bowl-01	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+korean-rice-bowl-01	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sushi-04	positive	1	rice_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	rice	PREFER	FEATURE
+sushi-04	positive	2	light_positive	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+sushi-04	negative	1	light_negative	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+sushi-04	negative	2	rice_negative	V06_EDITORIAL			0	NONE						NORMAL	rice	AVOID	FEATURE
+sushi-04	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+chicken-06	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+chicken-06	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+chicken-06	negative	1	chicken_negative	V06_EDITORIAL			0	NONE						NORMAL	chicken	AVOID	FEATURE
+chicken-06	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+chicken-06	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+tteokbokki-06	positive	1	spicy_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	spicy	PREFER	FEATURE
+tteokbokki-06	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+tteokbokki-06	negative	1	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+tteokbokki-06	negative	2	spicy_negative	V06_EDITORIAL			1	CHECK			매운 메뉴는 피하고 싶어요	I want to avoid spicy dishes	spicy	NORMAL	spicy	AVOID	FEATURE
+tteokbokki-06	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+jjimdak-02	positive	1	meat_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	meat	PREFER	FEATURE
+jjimdak-02	positive	2	hearty_positive	V06_EDITORIAL			0	NONE						NORMAL	hearty	PREFER	FEATURE
+jjimdak-02	negative	1	creamy_negative	V06_EDITORIAL			0	NONE						NORMAL	creamy	AVOID	FEATURE
+jjimdak-02	negative	2	hearty_negative	V06_EDITORIAL			0	NONE						NORMAL	light	PREFER	FEATURE
+jjimdak-02	negative	3	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY
+sandwich-05	positive	1	bread_positive	V06_EDITORIAL			0	NONE						MEAL_DESIRE	bread	PREFER	FEATURE
+sandwich-05	negative	1	bread_negative	V06_EDITORIAL			0	NONE						NORMAL	bread	AVOID	FEATURE
+sandwich-05	negative	2	recent_negative	V06_EDITORIAL			0	NONE						NORMAL		RECENT_FAMILY	ROOM_FAMILY

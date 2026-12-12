@@ -20,5 +20,13 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// 공통 음식 카탈로그(data/catalog의 TSV)를 classpath의 catalog/로 넣는다 (docs/CONTRACT.md §3)
+tasks.named('processResources') {
+    from(rootProject.file('data/catalog')) {
+        include '*.tsv'
+        into 'catalog'
+    }
+}
+
 // 실행 가능한 bootJar만 만든다
 tasks.named('jar') { enabled = false }

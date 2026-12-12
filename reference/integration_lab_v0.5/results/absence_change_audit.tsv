@@ -1,0 +1,187 @@
+menu_key	name_ko	tag_id	before	after	basis
+bibimbap-02	육회비빔밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+bibimbap-01	비빔밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+naengmyeon-02	물냉면	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+naengmyeon-03	비빔냉면	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+makguksu-01	막국수	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+guksu-01	잔치국수	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+bibimguksu-01	비빔국수	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+soba-01	메밀소바	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sushi-01	초밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sushi-02	연어초밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sushi-03	모둠초밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sashimi-01	사시미	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+seafood-bowl-01	연어덮밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+seafood-bowl-02	카이센동	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sushi-04	유부초밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+salad-01	샐러드	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+salad-02	닭가슴살 샐러드	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+poke-01	포케	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+poke-02	연어포케	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+buddha-bowl-01	비건볼	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+gimbap-01	김밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+gimbap-02	참치김밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+gimbap-03	치즈김밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+riceball-01	주먹밥	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sandwich-01	샌드위치	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sandwich-02	햄샌드위치	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+sandwich-05	서브웨이	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+banh-mi-01	반미	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+spring-roll-01	월남쌈	odor_transfer	UNKNOWN	TYPICAL_ABSENT	통상 완성되어 제공되는 식사로 직접 불판 구이 연기 노출이 대표적인 불편은 아님. 식당 환기/주변 조리 냄새는 미확인.
+jeyuk-01	제육볶음	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+bossam-01	보쌈	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+jokbal-01	족발	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gukbap-01	국밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gukbap-02	돼지국밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gukbap-03	순대국밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gukbap-04	콩나물국밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+seolleongtang-01	설렁탕	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gomtang-01	곰탕	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+bibimbap-02	육회비빔밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+bibimbap-01	비빔밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+naengmyeon-02	물냉면	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+naengmyeon-03	비빔냉면	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+makguksu-01	막국수	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+guksu-01	잔치국수	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+bibimguksu-01	비빔국수	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+soba-01	메밀소바	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+jajangmyeon-01	짜장면	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+jajangmyeon-02	간짜장	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+jjamppong-01	짬뽕	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chinese-fried-rice-01	중식볶음밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+tangsuyuk-01	탕수육	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+tangsuyuk-02	꿔바로우	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+malatang-01	마라탕	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+sushi-01	초밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+sushi-02	연어초밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+sushi-03	모둠초밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+sashimi-01	사시미	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+seafood-bowl-01	연어덮밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+seafood-bowl-02	카이센동	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gyudon-01	규동	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+oyakodon-01	오야코동	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+katsudon-01	가츠동	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+ramen-01	라멘	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+udon-01	우동	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+tonkatsu-01	돈가스	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+tonkatsu-02	치즈돈가스	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-02	토마토파스타	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-03	크림파스타	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-07	로제파스타	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-04	알리오올리오	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-08	봉골레파스타	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pizza-06	불고기피자	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pizza-03	페퍼로니피자	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+salad-01	샐러드	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+salad-02	닭가슴살 샐러드	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gimbap-01	김밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gimbap-02	참치김밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+gimbap-03	치즈김밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+riceball-01	주먹밥	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chicken-02	후라이드치킨	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chicken-03	양념치킨	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chicken-04	간장치킨	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chicken-05	오븐구이치킨	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+chicken-06	순살치킨	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+burger-01	햄버거	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+burger-02	치즈버거	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+burger-03	치킨버거	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+sandwich-05	서브웨이	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pho-01	쌀국수	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pho-02	소고기쌀국수	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+banh-mi-01	반미	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+poke-01	포케	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+poke-02	연어포케	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+buddha-bowl-01	비건볼	self_cooking	UNKNOWN	TYPICAL_ABSENT	통상 완성된 요리를 제공받아 먹는 형태. 매장별 제공 방식은 미확인.
+pasta-02	토마토파스타	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+pasta-04	알리오올리오	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+pasta-08	봉골레파스타	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jjimdak-01	찜닭	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+tteokbokki-01	떡볶이	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+tteokbokki-06	엽떡	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+tteokbokki-05	국물떡볶이	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jeyuk-01	제육볶음	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+bossam-01	보쌈	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+bibimbap-02	육회비빔밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+bibimbap-01	비빔밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+naengmyeon-02	물냉면	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+naengmyeon-03	비빔냉면	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+makguksu-01	막국수	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+guksu-01	잔치국수	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+bibimguksu-01	비빔국수	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+soba-01	메밀소바	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jajangmyeon-01	짜장면	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jajangmyeon-02	간짜장	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jjamppong-01	짬뽕	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+chinese-fried-rice-01	중식볶음밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+tangsuyuk-01	탕수육	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+tangsuyuk-02	꿔바로우	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+kkanpunggi-01	깐풍기	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+shrimp-chinese-03	깐풍새우	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+malaxiangguo-01	마라샹궈	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+sushi-01	초밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+sushi-02	연어초밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+sashimi-01	사시미	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+seafood-bowl-01	연어덮밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+gyudon-01	규동	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+oyakodon-01	오야코동	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+ramen-04	쇼유라멘	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+udon-01	우동	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+udon-03	어묵우동	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+gimbap-01	김밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+riceball-01	주먹밥	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+chicken-03	양념치킨	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+chicken-04	간장치킨	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+pho-01	쌀국수	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+pho-02	소고기쌀국수	creamy	UNKNOWN	TYPICAL_ABSENT	대표 조리법에서 크림소스나 크리미한 소스가 중심이 아님. 유제품/실제 재료 부재 판정 아님.
+jeyuk-01	제육볶음	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+bibimbap-02	육회비빔밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+bibimbap-01	비빔밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+bibimbap-03	돌솥비빔밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+naengmyeon-02	물냉면	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+naengmyeon-03	비빔냉면	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+makguksu-01	막국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+guksu-01	잔치국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+bibimguksu-01	비빔국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+soba-01	메밀소바	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+kalguksu-01	칼국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+sujebi-01	수제비	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+jajangmyeon-01	짜장면	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+jajangmyeon-02	간짜장	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+chinese-fried-rice-01	중식볶음밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+mapo-02	마파두부덮밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tangsuyuk-01	탕수육	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tangsuyuk-02	꿔바로우	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+sushi-01	초밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+sushi-02	연어초밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+seafood-bowl-01	연어덮밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+gyudon-01	규동	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+oyakodon-01	오야코동	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+katsudon-01	가츠동	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+udon-01	우동	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tonkatsu-01	돈가스	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tonkatsu-03	등심돈가스	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tonkatsu-04	안심돈가스	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+tonkatsu-02	치즈돈가스	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pasta-02	토마토파스타	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pasta-03	크림파스타	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pasta-07	로제파스타	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pasta-04	알리오올리오	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+salad-01	샐러드	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+salad-02	닭가슴살 샐러드	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+gimbap-01	김밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+gimbap-02	참치김밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+gimbap-03	치즈김밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+riceball-01	주먹밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+cupbap-01	컵밥	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+mandu-05	물만두	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+burger-01	햄버거	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+burger-02	치즈버거	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+burger-03	치킨버거	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+sandwich-01	샌드위치	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+sandwich-02	햄샌드위치	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pho-01	쌀국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+pho-02	소고기쌀국수	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+poke-01	포케	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+poke-02	연어포케	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.
+buddha-bowl-01	비건볼	eating_effort	UNKNOWN	TYPICAL_ABSENT	통상 뼈나 딱딱한 껍질을 직접 발라 먹는 형태가 아님. 개별 조리/손질 상태는 미확인.

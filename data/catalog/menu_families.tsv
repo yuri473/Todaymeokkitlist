@@ -1,0 +1,136 @@
+family_id	family_name_ko	display_category	selection_type	is_fixed	exposure_group	grid_available	expand_enabled
+pork-belly	삼겹살	한식	고기	1	grilled-meat	1	0
+galbi	갈비	한식	고기	0	grilled-meat	1	0
+jeyuk	제육볶음	한식	고기	0	meat-stir-fry	1	0
+bulgogi	불고기	한식	고기	0	meat-stir-fry	1	0
+dakgalbi	닭갈비	한식	고기	0	meat-stir-fry	1	0
+bossam	보쌈	한식	고기	0	bossam-jokbal	1	0
+jokbal	족발	한식	고기	0	bossam-jokbal	1	0
+gopchang	곱창	한식	고기	0	gopchang	1	0
+duck	오리구이	한식	고기	0	duck	1	0
+gukbap	국밥	한식	국물·찌개	1	gukbap	1	0
+kimchi-stew	김치찌개	한식	국물·찌개	1	stew	1	0
+doenjang	된장찌개	한식	국물·찌개	0	stew	1	0
+sundubu	순두부찌개	한식	국물·찌개	0	stew	1	0
+gamjatang	감자탕	한식	국물·찌개	0	gamjatang	1	0
+budae	부대찌개	한식	국물·찌개	0	stew	1	0
+samgyetang	삼계탕	한식	국물·찌개	0	samgyetang	1	0
+yukgaejang	육개장	한식	국물·찌개	0	yukgaejang	1	0
+galbitang	갈비탕	한식	국물·찌개	0	galbitang	1	0
+seolleongtang	설렁탕·곰탕	한식	국물·찌개	0	seolleongtang	1	0
+bibimbap	비빔밥	한식	밥	0	bibimbap	1	0
+ssambap	쌈밥	한식	밥	0	ssambap	1	0
+baekban	백반	한식	밥	0	baekban	1	0
+pot-rice	솥밥	한식	밥	0	pot-rice	1	0
+naengmyeon	냉면	한식	면	0	naengmyeon	1	0
+kalguksu	칼국수	한식	면	0	korean-noodles	1	0
+guksu	잔치국수	한식	면	0	korean-noodles	1	0
+bibimguksu	비빔국수	한식	면	0	korean-noodles	1	0
+makguksu	막국수	한식	면	0	korean-noodles	1	0
+sujebi	수제비	한식	면	0	korean-noodles	1	0
+jjimdak	찜닭	한식	주요 요리	0	jjimdak	1	1
+nakgopsae	낙곱새	한식	주요 요리	0	nakgopsae	1	0
+gejang	게장	한식	주요 요리	0	gejang	1	0
+dakbokkeumtang	닭볶음탕	한식	주요 요리	0	dakbokkeumtang	1	0
+seafood-jjim	해물찜	한식	주요 요리	0	seafood-jjim	1	0
+galbijjim	갈비찜	한식	주요 요리	0	galbijjim	1	0
+jajangmyeon	짜장면	중식	면	1	jajangmyeon	1	0
+jjamppong	짬뽕	중식	면	0	jjamppong	1	0
+tantan	탄탄면	중식	면	0	tantan	1	0
+chinese-fried-noodle	볶음면	중식	면	0	chinese-fried-noodle	1	0
+chinese-fried-rice	중식볶음밥	중식	밥	0	chinese-fried-rice	1	0
+japchaebap	잡채밥	중식	밥	0	japchaebap	1	0
+jajangbap	짜장밥	중식	밥	0	jajangbap	1	0
+tangsuyuk	탕수육	중식	튀김	1	tangsuyuk	1	0
+kkanpunggi	깐풍기	중식	튀김	0	kkanpunggi	1	0
+shrimp-chinese	중식 새우요리	중식	튀김	0	shrimp-chinese	1	0
+menbosha	멘보샤	중식	튀김	0	menbosha	0	0
+malatang	마라탕	중식	국물·전골	1	mala	1	0
+hotpot	훠궈	중식	국물·전골	0	hotpot	1	0
+wonton	완탕	중식	국물·전골	0	wonton	0	0
+malaxiangguo	마라샹궈	중식	볶음·기타	0	mala	1	0
+mapo	마파두부	중식	볶음·기타	0	mapo	1	0
+gochujapchae	고추잡채	중식	볶음·기타	0	gochujapchae	0	0
+lamb-skewer	양꼬치	중식	볶음·기타	0	lamb-skewer	1	0
+dim-sum	딤섬	중식	볶음·기타	0	dim-sum	1	0
+dongpo	동파육	중식	볶음·기타	0	dongpo	1	0
+yusansul	유산슬	중식	볶음·기타	0	yusansul	0	0
+sushi	초밥	일식	초밥·회	1	sushi	1	0
+sashimi	사시미	일식	초밥·회	0	sashimi	1	0
+seafood-bowl	해산물덮밥	일식	밥·덮밥	0	seafood-bowl	1	0
+gyudon	규동	일식	밥·덮밥	0	gyudon	1	0
+oyakodon	오야코동	일식	밥·덮밥	0	oyakodon	1	0
+katsudon	가츠동	일식	밥·덮밥	0	katsudon	1	0
+japanese-curry	일본식 카레	일식	밥·덮밥	0	japanese-curry	1	0
+unadon	장어덮밥	일식	밥·덮밥	0	unadon	1	0
+ramen	라멘	일식	면	1	ramen-style	1	0
+udon	우동	일식	면	0	udon	1	0
+soba	메밀소바	일식	면	0	soba	1	0
+yakisoba	야키소바	일식	면	0	yakisoba	1	0
+mazesoba	마제소바	일식	면	0	ramen-style	1	0
+tsukemen	츠케멘	일식	면	0	ramen-style	1	0
+tonkatsu	돈가스	일식	튀김·구이	1	tonkatsu	1	0
+tendon	텐동	일식	튀김·구이	0	tendon	1	0
+karaage	가라아게	일식	튀김·구이	0	karaage	0	0
+yakitori	야키토리	일식	튀김·구이	0	yakitori	0	0
+nabe	나베	일식	기타	0	nabe	1	0
+okonomiyaki	오코노미야키	일식	기타	0	okonomiyaki	1	0
+takoyaki	타코야키	일식	기타	0	takoyaki	0	0
+pasta	파스타	양식	파스타	1	pasta-style	1	1
+lasagna	라자냐	양식	파스타	0	pasta-style	1	0
+gnocchi	뇨키	양식	파스타	0	pasta-style	1	0
+pizza	피자	양식	피자	1	pizza	1	1
+steak	스테이크	양식	고기	1	steak	1	0
+ribs	폭립	양식	고기	0	ribs	1	0
+hamburg-steak	함박스테이크	양식	고기	0	hamburg-steak	1	0
+roast-chicken	로스트치킨	양식	고기	0	roast-chicken	1	0
+pork-chop	폭찹	양식	고기	0	pork-chop	0	0
+risotto	리조또	양식	밥	0	risotto	1	0
+paella	빠에야	양식	밥	0	paella	1	0
+pilaf	필라프	양식	밥	0	pilaf	1	0
+salad	샐러드	양식	가벼운 식사	0	salad	1	0
+soup	수프	양식	가벼운 식사	0	soup	0	0
+brunch	브런치	양식	가벼운 식사	0	brunch	1	0
+quiche	키쉬	양식	가벼운 식사	0	quiche	0	0
+gratin	그라탱	양식	가벼운 식사	0	gratin	0	0
+omelette-rice	오므라이스	양식	가벼운 식사	0	omelette-rice	1	0
+gambas	감바스	양식	주요 요리	0	gambas	1	0
+tteokbokki	떡볶이	분식	떡	1	tteokbokki	1	1
+gimbap	김밥	분식	밥	1	gimbap	1	0
+cupbap	컵밥	분식	밥	0	rice-snack	1	0
+riceball	주먹밥	분식	밥	0	rice-snack	0	0
+ramyeon	라면	분식	면	1	ramyeon	1	0
+jjolmyeon	쫄면	분식	면	0	jjolmyeon	1	0
+sundae	순대	분식	기타 분식	0	sundae	1	0
+fishcake	어묵	분식	기타 분식	0	fishcake	0	0
+bunsik-fried	분식튀김	분식	기타 분식	0	bunsik-fried	0	0
+mandu	만두	분식	기타 분식	0	mandu	1	0
+tteok-skewer	떡꼬치	분식	기타 분식	0	tteok-skewer	0	0
+chicken	치킨	치킨·버거	치킨	1	fried-chicken	1	1
+dakgangjeong	닭강정	치킨·버거	치킨	0	fried-chicken	1	0
+burger	햄버거	치킨·버거	버거	1	burger	1	1
+sandwich	샌드위치	치킨·버거	간편식	1	sandwich-style	1	0
+wrap	치킨랩	치킨·버거	간편식	0	sandwich-style	1	0
+hotdog	핫도그	치킨·버거	간편식	0	hotdog	1	0
+toast	토스트	치킨·버거	간편식	0	sandwich-style	1	0
+pho	쌀국수	기타	동남아	1	pho	1	0
+bun-cha	분짜	기타	동남아	0	bun-cha	1	0
+pad-thai	팟타이	기타	동남아	0	pad-thai	1	0
+banh-mi	반미	기타	동남아	0	banh-mi	1	0
+nasi-goreng	나시고렝	기타	동남아	0	nasi-goreng	1	0
+spring-roll	월남쌈	기타	동남아	0	spring-roll	1	0
+tom-yum	똠얌꿍	기타	동남아	0	tom-yum	1	0
+thai-curry	태국식 카레	기타	동남아	0	thai-curry	1	0
+taco	타코	기타	멕시코	0	mexican-style	1	0
+burrito	부리토	기타	멕시코	0	mexican-style	1	0
+quesadilla	퀘사디아	기타	멕시코	0	mexican-style	1	0
+fajita	파히타	기타	멕시코	0	mexican-style	0	0
+indian-curry	인도식 카레	기타	인도·중동	0	indian-curry	1	0
+tandoori	탄두리치킨	기타	인도·중동	0	tandoori	1	0
+kebab	케밥	기타	인도·중동	0	kebab	1	0
+falafel	팔라펠	기타	인도·중동	0	falafel	0	0
+shabu	샤브샤브	기타	기타 식사	1	shabu	1	0
+poke	포케	기타	기타 식사	1	bowl-style	1	0
+buddha-bowl	비건볼	기타	기타 식사	0	bowl-style	1	0
+korean-fried-rice	김치볶음밥	한식	밥	0	korean-fried-rice	1	0
+korean-rice-bowl	오징어덮밥	한식	밥	0	korean-rice-bowl	1	0

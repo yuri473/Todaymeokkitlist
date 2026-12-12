@@ -1,0 +1,30 @@
+{
+  "people": [
+    {
+      "id": "a",
+      "proposals": [
+        "sashimi-01"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "b",
+      "proposals": [
+        "bibimbap-01"
+      ],
+      "vetoes": [
+        "sashimi-01"
+      ],
+      "dislikes": [],
+      "answers": {
+        "sashimi-01": [
+          "raw_fish_negative"
+        ],
+        "bibimbap-01": [
+          "rice_positive"
+        ]
+      },
+      "strict_answers": {}
+    }
+  ]
+}

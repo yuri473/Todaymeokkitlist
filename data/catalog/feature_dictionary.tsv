@@ -1,0 +1,60 @@
+tag_id	category	name_ko	name_en	kind	review_status	strict_avoidance_enabled	strict_label_ko	strict_label_en
+spicy	맛	매운맛	Spicy	BASE	SOURCE_ONLY_USE_OPERATIONAL_POLICY	0		
+sweet	맛	단맛	Sweet	BASE	CURATED_PENDING_REVIEW	0		
+salty	맛	짠맛	Salty	BASE	CURATED_PENDING_REVIEW	0		
+sour	맛	신맛	Sour	BASE	CURATED_PENDING_REVIEW	0		
+mild	맛	담백함	Mild flavor	BASE	CURATED_PENDING_REVIEW	0		
+savory	맛	감칠맛	Savory	BASE	CURATED_PENDING_REVIEW	0		
+strong	향	강한 향	Strong aroma	BASE	CURATED_PENDING_REVIEW	0		
+spice	향	향신료	Spices	BASE	CURATED_PENDING_REVIEW	0		
+garlic	향	마늘 향	Garlic aroma	BASE	CURATED_PENDING_REVIEW	0		
+smoky	향	불향	Smoky aroma	BASE	CURATED_PENDING_REVIEW	0		
+beef	주재료	소고기	Beef	BASE	CURATED_PENDING_REVIEW	0		
+pork	주재료	돼지고기	Pork	BASE	CURATED_PENDING_REVIEW	0		
+chicken	주재료	닭고기	Chicken	BASE	CURATED_PENDING_REVIEW	0		
+fish	주재료	생선	Fish	BASE	CURATED_PENDING_REVIEW	0		
+seafood	주재료	기타 해산물	Other seafood	BASE	CURATED_PENDING_REVIEW	0		
+veg	주재료	채소	Vegetables	BASE	CURATED_PENDING_REVIEW	0		
+tofu	주재료	두부	Tofu	BASE	CURATED_PENDING_REVIEW	0		
+egg	주재료	달걀	Egg	BASE	CURATED_PENDING_REVIEW	0		
+cheese	주재료	치즈	Cheese	BASE	CURATED_PENDING_REVIEW	0		
+dairy	주재료	유제품	Dairy	BASE	CURATED_PENDING_REVIEW	0		
+rice	형태	밥	Rice	BASE	CURATED_PENDING_REVIEW	0		
+noodle	형태	면	Noodles	BASE	CURATED_PENDING_REVIEW	0		
+soup	형태	국물	Broth or soup	BASE	CURATED_PENDING_REVIEW	0		
+bread	형태	빵	Bread	BASE	CURATED_PENDING_REVIEW	0		
+dumpling	형태	만두	Dumpling	BASE	CURATED_PENDING_REVIEW	0		
+tteok	형태	떡	Rice cake	BASE	CURATED_PENDING_REVIEW	0		
+grill	조리	구이	Grilled	BASE	CURATED_PENDING_REVIEW	0		
+fry	조리	튀김	Deep-fried	BASE	CURATED_PENDING_REVIEW	0		
+stir	조리	볶음	Stir-fried	BASE	CURATED_PENDING_REVIEW	0		
+steam	조리	찜	Steamed or braised	BASE	CURATED_PENDING_REVIEW	0		
+boil	조리	삶기	Boiled	BASE	CURATED_PENDING_REVIEW	0		
+raw	조리	생식(익히지 않은 고기·해산물)	Raw meat or seafood	BASE	CURATED_PENDING_REVIEW	0		
+crispy	식감	바삭함	Crispy	BASE	CURATED_PENDING_REVIEW	0		
+chewy	식감	쫄깃함	Chewy	BASE	CURATED_PENDING_REVIEW	0		
+soft	식감	부드러움	Soft or tender	BASE	CURATED_PENDING_REVIEW	0		
+crunchy	식감	아삭함	Crunchy	BASE	CURATED_PENDING_REVIEW	0		
+oily	식사 특성	기름짐	Rich or oily	BASE	CURATED_PENDING_REVIEW	0		
+light	식사 특성	가벼움	Light meal	BASE	CURATED_PENDING_REVIEW	0		
+hearty	식사 특성	든든함	Filling meal	BASE	CURATED_PENDING_REVIEW	0		
+warm	식사 특성	따뜻함	Warm	BASE	CURATED_PENDING_REVIEW	0		
+cold	식사 특성	차가움	Cold	BASE	CURATED_PENDING_REVIEW	0		
+creamy	식감	크리미함	Creamy	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+lamb	주재료	양고기	Lamb	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	1		
+duck	주재료	오리고기	Duck	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+mushroom	주재료	버섯	Mushrooms	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+buckwheat	주재료	메밀	Buckwheat	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+legume	주재료	콩류	Legumes	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+offal	주재료	내장	Offal	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	1		
+sausage	주재료	소시지	Sausage	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+tortilla	형태	또띠아	Tortilla	PROPOSED_EXTENSION	CURATED_PENDING_REVIEW	0		
+seafood_all	주재료	해산물(전체)	Seafood (all)	DERIVED_PARENT	CURATED_PENDING_REVIEW	0		
+meat	주재료	육류	Meat	DERIVED_PARENT	V04_EDITORIAL	0		
+raw_fish	조리	익히지 않은 생선	Raw fish	DERIVED_SCOPE	V04_EDITORIAL	1		
+raw_beef	조리	익히지 않은 소고기	Raw beef	DERIVED_SCOPE	V04_EDITORIAL	1		
+raw_other_seafood	조리	익히지 않은 기타 해산물	Raw other seafood	DERIVED_SCOPE	V04_EDITORIAL	1		
+crustacean	주재료	갑각류	Crustaceans	PROPOSED_EXTENSION	V05_EDITORIAL_PENDING_REVIEW	0		
+eating_effort	식사 특성	먹기 불편함(뼈·껍질 등)	Eating effort (bones or shells)	PROPOSED_EXTENSION	V05_EDITORIAL_PENDING_REVIEW	0		
+odor_transfer	식사 특성	냄새 배임	Lingering odor on clothing	PROPOSED_EXTENSION	V051_EDITORIAL_PENDING_REVIEW	0		
+self_cooking	식사 특성	직접 조리 번거로움	Table cooking effort	PROPOSED_EXTENSION	V051_EDITORIAL_PENDING_REVIEW	0		
