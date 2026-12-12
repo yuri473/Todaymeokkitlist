@@ -13,6 +13,7 @@ import java.util.*;
  * data-builder fetch --out data/source/전국통합식품영양성분정보표준데이터.csv
  * data-builder adapt --format mfds-nutri-std --input &lt;원본.csv|.csv.gz&gt; --output data/raw.csv
  * data-builder --input data/raw.csv --rules data/rules --output-dir build/menu-builder [--apply]
+ * data-builder catalog --catalog data/catalog --output-dir build/catalog [--apply]
  * </pre>
  *
  * 종료 코드: 0 성공(검수 행이 있어도 정상), 2 입력/규칙 실패, 3 DB 적용 실패.
@@ -33,6 +34,7 @@ public final class MenuDataBuilder {
     static int run(String[] args) {
         if (args.length > 0 && args[0].equals("fetch")) return fetch(Arrays.copyOfRange(args, 1, args.length));
         if (args.length > 0 && args[0].equals("adapt")) return adapt(Arrays.copyOfRange(args, 1, args.length));
+        if (args.length > 0 && args[0].equals("catalog")) return CatalogCommand.run(Arrays.copyOfRange(args, 1, args.length), System.getenv());
         Options opts;
         try {
             opts = parse(args);
@@ -87,8 +89,8 @@ public final class MenuDataBuilder {
         try (Connection c = DriverManager.getConnection(url, env.getOrDefault("DB_USERNAME", ""), env.getOrDefault("DB_PASSWORD", ""))) {
             DbApplier.Summary s = DbApplier.apply(c, result, rules);
             Reports.writeAll(opts.outputDir(), result, rules, inputSha, upstream, s, "성공");
-            System.out.printf("db: inserted=%d updated=%d unchanged=%d matchedDefault=%d aliasInserted=%d aliasUnchanged=%d aliasSkipped=%d%n",
-                    s.inserted(), s.updated(), s.unchanged(), s.matchedDefault(), s.aliasInserted(), s.aliasUnchanged(), s.aliasSkipped().size());
+            System.out.printf("db: inserted=%d updated=%d unchanged=%d matchedDefault=%d catalogManaged=%d aliasInserted=%d aliasUnchanged=%d aliasSkipped=%d%n",
+                    s.inserted(), s.updated(), s.unchanged(), s.matchedDefault(), s.catalogManaged(), s.aliasInserted(), s.aliasUnchanged(), s.aliasSkipped().size());
             return EXIT_OK;
         } catch (Exception e) {
             System.err.println("error: DB 적용 실패, 롤백했습니다: " + e.getMessage());
@@ -226,5 +228,6 @@ public final class MenuDataBuilder {
         System.err.println("usage: data-builder --input <raw.csv> --rules <dir> --output-dir <dir> [--apply]");
         System.err.println("       data-builder adapt --format " + MfdsAdapter.FORMAT + " --input <원본> --output <raw.csv>");
         System.err.println("       data-builder fetch --out <파일>");
+        System.err.println("       " + CatalogCommand.USAGE);
     }
 }

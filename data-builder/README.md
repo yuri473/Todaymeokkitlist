@@ -104,9 +104,30 @@ Run Configurations의 Arguments에 위 인자, Environment에 `DB_*` 세 값을 
 - 아무것도 지우지 않는다. 이번 입력에 없는 이전 Builder 행은 건수만 보고
 - `menu_alias`: 원본의 띄어쓰기 표기(예: `김치 볶음밥`)와 승인 별칭(예: `닭튀김`→치킨)을 추가, 기존 별칭은 바꾸지 않음
 - 스키마 변경 없음(기존 `menu`, `menu_alias` 사용). 확장 메뉴는 `default_position`이 비어 있어 대표 20개와 구분된다
+- 음식 카탈로그가 관리하는 메뉴(`catalog_key` 있음)는 건드리지 않고 건수만 센다(리포트 "음식 카탈로그 관리")
 
 앱에서는: 새 메뉴 목록·새 방은 계속 **대표 20개**로 시작하고, 목록 편집 검색(`/api/menus`)과
 방 1차의 '다른 메뉴 추가' 검색에서 확장 메뉴를 찾아 쓸 수 있다.
+
+## 음식 카탈로그 반영 (`catalog`)
+
+`data/catalog`의 음식 카탈로그 v0.3.1과 특징·이유 TSV 11개를 V4·V5 테이블에 반영한다 (`docs/CONTRACT.md` §2).
+
+```bash
+./gradlew :data-builder:run --args="catalog --catalog ../data/catalog --output-dir ../build/catalog"
+```
+
+```bash
+DB_URL='jdbc:mysql://localhost:3306/menu_battle' DB_USERNAME=menu_app DB_PASSWORD='<비밀번호>' ./gradlew :data-builder:run --args="catalog --catalog ../data/catalog --output-dir ../build/catalog --apply"
+```
+
+- `--apply` 없이: 형식·참조 무결성(계열·특징·이유·별칭·펼침 후보·메뉴×특징 행렬 등)을 검사하고 리포트만 쓴다. 문제는 모두 모아 한 번에 보여 준다(종료 코드 2)
+- `--apply`: 단일 트랜잭션. 기존 메뉴는 `canonical_key`로 UPDATE, 신규만 INSERT(`source_ref` `catalog:v0.3.1:<menu_key>`)
+- 카탈로그 밖 데이터 메뉴(`default:`·`mfds-nutri-std:`·이전 카탈로그)는 `active=FALSE`로만 바꾸고 **지우지 않는다**. 사용자가 만든 메뉴는 그대로
+- 별칭: 없으면 추가(`catalog_added`), 같은 메뉴를 가리키면 카탈로그 상태만 기록, 다른 메뉴의 별칭이면 전부 롤백(종료 코드 3)
+- 특징·이유·관계·정책 표는 내용이 다를 때만 다시 쓴다. 같은 입력으로 다시 실행하면 변경 0
+- 출력: `catalog-report.json`, `catalog-report.md` (파일별 행 수·SHA-256, 반영 건수, 실패 사유)
+- 반영 후 앱을 `APP_CATALOG_SOURCE=db`로 켜면 DB에서 카탈로그를 읽는다. 실제 운영 DB 반영은 서비스 검색이 카탈로그로 바뀐 뒤에 한다(공공데이터 메뉴가 비활성이 되므로)
 
 ## 규칙 바꾸기 (`data/rules`)
 

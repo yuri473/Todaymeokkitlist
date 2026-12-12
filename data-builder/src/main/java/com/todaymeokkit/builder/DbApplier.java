@@ -9,6 +9,7 @@ import java.util.*;
  *   <li>단일 트랜잭션. 하나라도 실패하면 전부 롤백</li>
  *   <li>Builder 데이터셋 행(source_ref가 'mfds-nutri-std:'로 시작)만 이름·분류·출처를 갱신. 알레르기 값은 건드리지 않음</li>
  *   <li>대표 20개(default_position 있음)와 키가 같으면 기존 행을 그대로 두고 매칭 건수만 센다</li>
+ *   <li>음식 카탈로그가 관리하는 행(catalog_key 있음, catalog 명령)은 이름·분류를 덮어쓰지 않고 건수만 센다</li>
  *   <li>그 밖의 데이터셋·수동 관리 행과 키가 겹치면 적용을 중단한다</li>
  *   <li>아무것도 지우지 않는다. 이번 결과에 없는 기존 Builder 행은 남기고 건수만 보고</li>
  *   <li>별칭(menu_alias): 원천에서 본 표기와 승인된 별칭을 추가. 기존 별칭은 바꾸지 않음</li>
@@ -18,7 +19,7 @@ final class DbApplier {
     static final String PREFIX = MfdsAdapter.FORMAT + ":";
 
     record Summary(int inserted, int updated, int unchanged, int matchedDefault, int previousNotInRun,
-                   int aliasInserted, int aliasUnchanged, List<String> aliasSkipped) {}
+                   int aliasInserted, int aliasUnchanged, List<String> aliasSkipped, int catalogManaged) {}
 
     static final class ConflictException extends Exception {
         final List<String> conflicts;
@@ -33,11 +34,11 @@ final class DbApplier {
         c.setAutoCommit(false);
         c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
         try {
-            int inserted = 0, updated = 0, unchanged = 0, matchedDefault = 0;
+            int inserted = 0, updated = 0, unchanged = 0, matchedDefault = 0, catalogManaged = 0;
             List<String> conflicts = new ArrayList<>();
             Map<String, Long> menuIds = new HashMap<>();
             try (PreparedStatement find = c.prepareStatement(
-                         "SELECT id, name, category, source_ref, default_position FROM menu WHERE canonical_key = ? FOR UPDATE");
+                         "SELECT id, name, category, source_ref, default_position, catalog_key FROM menu WHERE canonical_key = ? FOR UPDATE");
                  PreparedStatement insert = c.prepareStatement(
                          "INSERT INTO menu (canonical_key, name, name_en, category, allergen_status, allergen_tags, source_ref, default_position) "
                                  + "VALUES (?, ?, NULL, ?, 'UNKNOWN', JSON_ARRAY(), ?, NULL)", Statement.RETURN_GENERATED_KEYS);
@@ -62,6 +63,7 @@ final class DbApplier {
                         String name = rs.getString(2), category = rs.getString(3), ref = rs.getString(4);
                         rs.getInt(5);
                         if (!rs.wasNull()) { matchedDefault++; continue; } // 대표 20개는 그대로
+                        if (rs.getString(6) != null) { catalogManaged++; continue; } // 카탈로그가 관리 (catalog 명령)
                         if (ref == null || !ref.startsWith(PREFIX)) { conflicts.add(m.canonicalKey() + " (기존 출처 " + ref + ")"); continue; }
                         if (name.equals(m.name()) && category.equals(m.category()) && ref.equals(sourceRef)) { unchanged++; continue; }
                         update.setString(1, m.name());
@@ -116,7 +118,7 @@ final class DbApplier {
                 try (ResultSet rs = ps.executeQuery()) { while (rs.next()) if (!current.contains(rs.getString(1))) previous++; }
             }
             c.commit();
-            return new Summary(inserted, updated, unchanged, matchedDefault, previous, aliasInserted, aliasUnchanged, aliasSkipped);
+            return new Summary(inserted, updated, unchanged, matchedDefault, previous, aliasInserted, aliasUnchanged, aliasSkipped, catalogManaged);
         } catch (SQLException | ConflictException | RuntimeException e) {
             c.rollback();
             throw e;

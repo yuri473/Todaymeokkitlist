@@ -60,6 +60,7 @@ final class Reports {
             d.put("updated", db.updated());
             d.put("unchanged", db.unchanged());
             d.put("matchedDefault", db.matchedDefault());
+            d.put("catalogManaged", db.catalogManaged());
             d.put("previousBuilderRowsNotInThisRun", db.previousNotInRun());
             d.put("aliasInserted", db.aliasInserted());
             d.put("aliasUnchanged", db.aliasUnchanged());
@@ -99,7 +100,8 @@ final class Reports {
             s.append("\n## DB 반영 (").append(dbStatus).append(")\n\n| 항목 | 건수 |\n|---|---:|\n")
                     .append("| 추가 | ").append(db.inserted()).append(" |\n| 수정 | ").append(db.updated())
                     .append(" |\n| 변경 없음 | ").append(db.unchanged()).append(" |\n| 대표 20개와 일치(유지) | ")
-                    .append(db.matchedDefault()).append(" |\n| 별칭 추가 | ").append(db.aliasInserted())
+                    .append(db.matchedDefault()).append(" |\n| 음식 카탈로그 관리(유지) | ").append(db.catalogManaged())
+                    .append(" |\n| 별칭 추가 | ").append(db.aliasInserted())
                     .append(" |\n| 별칭 변경 없음 | ").append(db.aliasUnchanged()).append(" |\n| 별칭 건너뜀 | ")
                     .append(db.aliasSkipped().size()).append(" |\n");
         } else {
