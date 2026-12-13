@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
   <title th:text="${title}">오늘 뭐 빼?</title>
+  <link rel="preload" th:href="@{/fonts/ibm-plex-sans-kr-400.woff2}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <script id="i18n" type="application/json" th:utext="${jsMessages ?: '{}'}"></script>
   <script th:src="@{/js/api.js}" defer></script>
+  <script th:src="@{/js/food-art.js}" defer></script>
 </head>
 <body>
 <header th:fragment="header" class="topbar">
-  <a th:href="@{/}" class="brand" th:text="#{app.title}">오늘 뭐 빼?</a>
+  <a th:href="@{/}" class="brand" th:aria-label="#{app.title}"><span th:text="#{app.logo.pre}">오늘 뭐</span><span class="stamp-word" th:text="#{app.logo.mark}">빼</span><span th:text="#{app.logo.post}">?</span></a>
   <nav aria-label="menu">
     <a th:href="@{/me/rooms}" th:text="#{nav.history}">내 기록</a>
     <a th:href="@{/games/standalone.html}" th:text="#{nav.games}">미니게임</a>
