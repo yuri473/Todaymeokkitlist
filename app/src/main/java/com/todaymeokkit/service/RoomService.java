@@ -31,13 +31,15 @@ public class RoomService {
     private final RoomViewAssembler views;
     private final Payloads payloads;
     private final GroupService groups;
+    private final RoomGridService grid;
     private final Clock clock;
     private final AppProperties props;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
                        RoomAccess access, RoomViewAssembler views, Payloads payloads, GroupService groups,
-                       Clock clock, AppProperties props) {
+                       RoomGridService grid, Clock clock, AppProperties props) {
+        this.grid = grid;
         this.groups = groups;
         this.rooms = rooms;
         this.participants = participants;
@@ -74,13 +76,11 @@ public class RoomService {
         room.assignHost(host.getId());
 
         Long groupId = parseGroupId(groupIdText);
-        if (groupId != null) {
+        if (groupId != null && !grid.usesCatalog()) {
             applyGroup(room, actor, groupId);
         } else {
-            int position = 1;
-            for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
-                roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
-            }
+            grid.seed(room);
+            if (groupId != null) applyGroup(room, actor, groupId);
         }
         guestService.touch(actor.guestId());
         participants.flush();
@@ -252,8 +252,9 @@ public class RoomService {
     }
 
     /**
-     * 대기실에서 메뉴 목록 선택: 대표/이전 목록 메뉴를 그 목록의 20개로 바꾼다. CSV 후보는 유지하고,
-     * CSV와 이름이 같은 목록 메뉴는 건너뛴다. 시작 후에는 목록 편집의 영향을 받지 않는다(복사본).
+     * 대기실에서 메뉴 목록 선택. 카탈로그 그리드가 있으면 그리드는 그대로 두고 모임 메뉴(GROUP)만 바꾼다
+     * (명세 §7.1: 모임 메뉴는 별도 탭, 기본 그리드를 교체하지 않는다). 카탈로그가 없으면(source=none) 기존처럼
+     * 대표 메뉴를 그 목록으로 바꾼다. 방에 이미 있는 이름(그리드·CSV)은 건너뛴다. 시작 후에는 목록 편집의 영향을 받지 않는다.
      */
     private void applyGroup(BattleRoom room, Actor actor, Long groupId) {
         List<Menu> list = groups.menusForRoom(actor.userId(), groupId);
@@ -262,12 +263,18 @@ public class RoomService {
     }
 
     private void restoreDefaults(BattleRoom room) {
+        if (grid.usesCatalog()) {
+            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP));
+            room.useGroup(null);
+            return;
+        }
         replaceBaseMenus(room, menus.findByDefaultPositionNotNullOrderByDefaultPosition(), MenuOrigin.DEFAULT);
         room.useGroup(null);
     }
 
     private void replaceBaseMenus(BattleRoom room, List<Menu> list, MenuOrigin origin) {
-        roomMenus.deleteByRoomAndOrigins(room.getId(), java.util.List.of(MenuOrigin.DEFAULT, MenuOrigin.GROUP));
+        roomMenus.deleteByRoomAndOrigins(room.getId(), grid.usesCatalog()
+                ? List.of(MenuOrigin.GROUP) : List.of(MenuOrigin.DEFAULT, MenuOrigin.GROUP));
         roomMenus.flush();
         java.util.Set<String> kept = new java.util.HashSet<>();
         java.util.Set<Integer> usedPositions = new java.util.HashSet<>();

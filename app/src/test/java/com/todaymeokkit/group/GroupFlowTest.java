@@ -66,15 +66,42 @@ class GroupFlowTest extends MySqlIntegrationTest {
         phase = veto.get("phaseId").asText();
         List<String> cands = new ArrayList<>();
         veto.get("candidateIds").forEach(x -> cands.add(x.asText()));
+        // 손님은 자기가 제안한 첫 메뉴만 남기고 나머지를 뺀다 (후보 순서는 그리드 칸에 따라 달라진다)
+        List<String> own = new ArrayList<>();
+        json(getAs(guest, "/api/rooms/" + code)).get("mySuggestions").forEach(x -> own.add(x.asText()));
         StringBuilder vetoes = new StringBuilder();
-        for (int i = 1; i < cands.size(); i++) {
+        for (String cand : cands) {
+            if (own.contains(cand) || (own.isEmpty() && cand.equals(cands.get(0)))) continue;
             if (vetoes.length() > 0) vetoes.append(',');
-            vetoes.append("{\"menuId\":\"").append(cands.get(i)).append("\",\"reason\":\"PREFERENCE\"}");
+            vetoes.append("{\"menuId\":\"").append(cand).append("\",\"reason\":\"PREFERENCE\"}");
         }
         post(owner, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[]}");
         post(guest, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"vetoes\":[" + vetoes + "]}");
         assertThat(json(getAs(owner, "/api/rooms/" + code)).get("state").asText()).isEqualTo("CLOSED");
         return code;
+    }
+
+    private static List<String> origins(JsonNode room) {
+        List<String> out = new ArrayList<>();
+        room.get("menus").forEach(m -> out.add(m.get("origin").asText()));
+        return out;
+    }
+
+    private static List<String> namesOf(JsonNode room, String origin) {
+        List<String> out = new ArrayList<>();
+        room.get("menus").forEach(m -> { if (m.get("origin").asText().equals(origin)) out.add(m.get("name").asText()); });
+        return out;
+    }
+
+    /** 모임 목록 순서대로, 방의 다른 후보(그리드·CSV)와 이름이 겹치지 않는 메뉴. */
+    private List<String> groupNamesNotOnGrid(Browser owner, String g, JsonNode room) throws Exception {
+        List<String> taken = new ArrayList<>();
+        room.get("menus").forEach(m -> { if (!m.get("origin").asText().equals("GROUP")) taken.add(m.get("name").asText()); });
+        List<String> out = new ArrayList<>();
+        json(getAs(owner, "/api/groups/" + g)).get("menus").forEach(m -> {
+            if (!taken.contains(m.get("name").asText())) out.add(m.get("name").asText());
+        });
+        return out;
     }
 
     @Test
@@ -123,7 +150,9 @@ class GroupFlowTest extends MySqlIntegrationTest {
         // 멤버가 이 목록으로 방을 만든다 (외부인은 불가)
         JsonNode room = json(post(member, "/api/rooms", "{\"groupId\":\"" + g + "\"}").andExpect(status().isCreated()));
         assertThat(room.get("groupId").asText()).isEqualTo(g);
-        assertThat(room.get("menus").get(0).get("origin").asText()).isEqualTo("GROUP");
+        // v1.1: 기본 그리드는 그대로, 모임 메뉴는 그리드에 없는 것만 GROUP 행으로 덧붙는다 (명세 §7.1, 같은 메뉴는 한 번)
+        assertThat(origins(room)).contains("DEFAULT", "GROUP");
+        assertThat(namesOf(room, "GROUP")).isEqualTo(groupNamesNotOnGrid(owner, g, room));
         post(outsider, "/api/rooms", "{\"groupId\":\"" + g + "\"}").andExpect(status().isForbidden());
         getAs(outsider, "/api/groups/" + g).andExpect(status().isNotFound());
 
@@ -143,7 +172,7 @@ class GroupFlowTest extends MySqlIntegrationTest {
 
         // 이미 만든 방의 메뉴는 목록 편집 영향 없음
         JsonNode same = json(getAs(member, "/api/rooms/" + room.get("code").asText()));
-        assertThat(same.get("menus").get(0).get("name").asText()).isEqualTo(room.get("menus").get(0).get("name").asText());
+        assertThat(namesOf(same, "GROUP")).isEqualTo(namesOf(room, "GROUP"));
     }
 
     @Test
@@ -159,18 +188,23 @@ class GroupFlowTest extends MySqlIntegrationTest {
         String code = json(post(owner, "/api/rooms", "{}")).get("code").asText();
         mvc.perform(MockMvcRequestBuilders.multipart("/api/rooms/" + code + "/menu-imports")
                 .file(new org.springframework.mock.web.MockMultipartFile("file", "m.csv", "text/csv",
-                        "name,category\n마라샹궈,CHINESE\n".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                        "name,category\n우리동네마라샹궈,CHINESE\n".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
                 .with(csrf()).session(owner.session)).andExpect(status().isCreated());
-        put(owner, "/api/rooms/" + code + "/settings", "{\"title\":\"민지님의 메뉴 고르기\",\"groupId\":\"" + g + "\"}")
-                .andExpect(jsonPath("$.groupId").value(g))
-                .andExpect(jsonPath("$.menus[0].name").value("샐러드"))   // 목록 순서(뒤집힘)
-                .andExpect(jsonPath("$.menus.length()").value(21));       // CSV 유지
-        put(owner, "/api/rooms/" + code + "/settings", "{\"title\":\"민지님의 메뉴 고르기\",\"groupId\":null}")
-                .andExpect(jsonPath("$.groupId").doesNotExist())
-                .andExpect(jsonPath("$.menus[0].name").value("떡볶이"))
-                .andExpect(jsonPath("$.menus.length()").value(21));
+        int gridAndCsv = json(getAs(owner, "/api/rooms/" + code)).get("menus").size();
+        JsonNode withGroup = json(put(owner, "/api/rooms/" + code + "/settings",
+                "{\"title\":\"민지님의 메뉴 고르기\",\"groupId\":\"" + g + "\"}")
+                .andExpect(jsonPath("$.groupId").value(g)));
+        List<String> groupRows = namesOf(withGroup, "GROUP");
+        assertThat(groupRows).isEqualTo(groupNamesNotOnGrid(owner, g, withGroup)); // 목록 순서(뒤집힘)
+        assertThat(groupRows).isNotEmpty();
+        assertThat(withGroup.get("menus").size()).isEqualTo(gridAndCsv + groupRows.size()); // 그리드·CSV 유지
+        JsonNode back = json(put(owner, "/api/rooms/" + code + "/settings", "{\"title\":\"민지님의 메뉴 고르기\",\"groupId\":null}")
+                .andExpect(jsonPath("$.groupId").doesNotExist()));
+        assertThat(namesOf(back, "GROUP")).isEmpty();
+        assertThat(back.get("menus").size()).isEqualTo(gridAndCsv);
+        assertThat(namesOf(back, "CSV")).containsExactly("우리동네마라샹궈");
         put(owner, "/api/rooms/" + code + "/settings", "{\"title\":\"새 제목\"}") // groupId 생략 → 그대로
-                .andExpect(jsonPath("$.title").value("새 제목")).andExpect(jsonPath("$.menus.length()").value(21));
+                .andExpect(jsonPath("$.title").value("새 제목")).andExpect(jsonPath("$.menus.length()").value(gridAndCsv));
     }
 
     @Test

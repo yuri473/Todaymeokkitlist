@@ -192,3 +192,23 @@ a { color: #9e381c; }
 .game-result { padding: 18px; margin-top: 16px; background: var(--soft); text-align: center; border-radius: 16px; overflow-wrap: anywhere; }
 .game-result p { margin: 4px 0; }
 @media (min-width: 760px) { .standalone-layout { grid-template-columns: 320px minmax(0, 1fr); } }
+
+/* ---- 메뉴 제안: 대분류 탭·기본 그리드·계열 펼치기 (명세 §6.4–6.5, UX U02·U05·U06) ----
+   시각 디자인(색·사진 비율·모션)은 공통 디자인 시스템 시안 검토 후 확정한다. 여기서는 배치와 상태 표시만. */
+.menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.tabs .chip { flex: 0 0 auto; }
+.menu-card .menu-name { font-weight: 650; }
+.menu-card .expand-cue, .menu-card .picked-as { font-size: .8rem; color: #5a5249; }
+.menu-card[aria-expanded="true"] { outline: 2px dashed #247447; outline-offset: 2px; }
+.menu-card.flash { box-shadow: 0 0 0 4px #ffd166; transition: box-shadow .2s; }
+.expand-panel { border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 8px 0; background: #fff; }
+.expand-panel h3 { margin: 0 0 4px; font-size: 1rem; }
+.selected-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.pick-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.pick-chip button { border: 0; background: none; padding: 6px 10px; min-height: 36px; cursor: pointer; font: inherit; }
+.pick-chip .link { text-decoration: underline; }
+.pick-chip .remove { padding-left: 4px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .menu-card.flash { transition: none; } }
+.menu-grid > .expand-panel { grid-column: 1 / -1; margin: 0; }
+.bottom-bar .selected-summary { margin: 0 0 8px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }

@@ -40,7 +40,12 @@ public record RoomView(
     /** joinOrder: 입장 순서(1부터). 닉네임이 겹칠 때 화면에서 구분용. */
     public record Member(String id, String nickname, int joinOrder, boolean host, boolean online, boolean submitted) {}
 
-    public record MenuItem(String id, String name, String nameEn, String category, String origin) {}
+    /**
+     * category: 기존 5분류(과거 기록·CSV 호환). displayCategory·slot: 기본 그리드 카드의 대분류 탭과 칸(1부터),
+     * 펼치기 후보는 slot 없이 family·expandOrder만. 그리드 밖 메뉴(CSV·모임·검색·직접 추가)는 셋 다 null.
+     */
+    public record MenuItem(String id, String name, String nameEn, String category, String origin,
+                           String displayCategory, Integer slot, String family, Integer expandOrder) {}
 
     public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId) {}
 

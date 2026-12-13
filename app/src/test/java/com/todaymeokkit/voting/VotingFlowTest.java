@@ -101,7 +101,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         @Test
         void unionOfSuggestionsBecomesVetoCandidates() throws Exception {
             Room r = started(3);
-            String pizza = menuId(r, "피자"), chicken = menuId(r, "치킨"), ramen = menuId(r, "라멘");
+            String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이"), ramen = menuId(r, "김치찌개");
             ballot(r, r.p(0), ids(pizza, chicken)).andExpect(status().isCreated());
             ballot(r, r.p(1), ids(chicken, ramen)).andExpect(status().isCreated())
                     .andExpect(jsonPath("$.submittedCount").value(2))
@@ -110,7 +110,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
                     .andExpect(jsonPath("$.state").value("VETO"));
 
             JsonNode v = view(r, r.p(2));
-            // 방 메뉴 순서(라멘 12, 피자 14, 치킨 17)
+            // 방 메뉴 순서(김치찌개 3, 스테이크 39, 서브웨이 58: 그리드 칸 순서)
             assertThat(texts(v.get("candidateIds"))).containsExactly(ramen, pizza, chicken);
             assertThat(v.get("submittedCount").asInt()).isZero();
         }
@@ -118,7 +118,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         @Test
         void limitsAndOwnership() throws Exception {
             Room r = started(2);
-            String a = menuId(r, "피자"), b = menuId(r, "치킨"), c = menuId(r, "라멘"), d = menuId(r, "초밥");
+            String a = menuId(r, "스테이크"), b = menuId(r, "서브웨이"), c = menuId(r, "김치찌개"), d = menuId(r, "삼겹살");
             ballot(r, r.p(0), ids(a, b, c, d)).andExpect(status().isBadRequest());
             ballot(r, r.p(0), ids(a, a)).andExpect(status().isBadRequest());
 
@@ -131,7 +131,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         @Test
         void sameRetryOkChangedRetryRevises() throws Exception {
             Room r = started(3);
-            String a = menuId(r, "피자"), b = menuId(r, "치킨");
+            String a = menuId(r, "스테이크"), b = menuId(r, "서브웨이");
             ballot(r, r.p(0), ids(a, b)).andExpect(status().isCreated());
             ballot(r, r.p(0), ids(b, a)).andExpect(status().isOk()); // 순서만 다름 = 같은 표
             ballot(r, r.p(0), ids(a)).andExpect(status().isOk());
@@ -146,19 +146,22 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
         @Test
         void aliasMergesButModifierStaysSeparate() throws Exception {
+            // 돈가스 계열(고정)의 그리드 카드는 돈가스 또는 치즈돈가스다(가중 추첨). 둘 중 카드가 아닌 쪽만 새로 생긴다.
             Room r = started(2);
-            String donkatsu = menuId(r, "돈가스");
+            int before = view(r, r.host()).get("menus").size();
             ballot(r, r.p(0), "{\"menus\":[{\"customName\":\"돈까스\"},{\"customName\":\"치즈돈가스\",\"category\":\"JAPANESE\"}]}")
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.myBallot.menuIds[0]").value(donkatsu));
+                    .andExpect(jsonPath("$.myBallot.menuIds.length()").value(2));
             JsonNode v = view(r, r.host());
-            assertThat(v.get("menus").size()).isEqualTo(21); // 치즈돈가스만 새로 추가
+            assertThat(v.get("menus").size()).isEqualTo(before + 1); // 별칭 돈까스는 돈가스로 합쳐진다
             List<String> names = new ArrayList<>();
             v.get("menus").forEach(m -> names.add(m.get("name").asText()));
-            assertThat(names).contains("치즈돈가스").doesNotContain("돈까스");
-            // 치즈돈가스는 카탈로그 메뉴라 분류 없이 카탈로그로 연결된다 (v1.1 카탈로그, CONTRACT §3.5)
-            assertThat(jdbc.queryForObject("SELECT origin FROM room_menu WHERE name_key = '치즈돈가스'", String.class))
-                    .isEqualTo("CATALOG");
+            assertThat(names).contains("돈가스", "치즈돈가스").doesNotContain("돈까스");
+            String donkatsu = menuId(r, "돈가스");
+            assertThat(texts(view(r, r.p(0)).get("myBallot").get("menuIds"))).contains(donkatsu);
+            // 새로 생긴 쪽은 카탈로그 메뉴라 분류 없이 카탈로그로 연결된다 (v1.1 카탈로그, CONTRACT §3.5)
+            assertThat(jdbc.queryForList("SELECT origin FROM room_menu WHERE name_key IN ('돈가스', '치즈돈가스')", String.class))
+                    .containsExactlyInAnyOrder("DEFAULT", "CATALOG");
             // 카탈로그에 없는 이름의 직접 추가는 분류가 필요 (마라샹궈는 v1.1 카탈로그에 들어가서 다른 이름으로 확인)
             ballot(r, r.p(1), "{\"menus\":[{\"customName\":\"우리집특제비빔국수\"}]}").andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.fields.category").exists());
@@ -171,13 +174,18 @@ class VotingFlowTest extends MySqlIntegrationTest {
             assertThat(all.get("items").size()).isEqualTo(20);
             JsonNode alias = json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=돈까스"));
             assertThat(alias.get("items").get(0).get("name").asText()).isEqualTo("돈가스");
-            assertThat(alias.get("items").get(0).get("inRoom").asBoolean()).isTrue();
+            // 그리드 카드가 돈가스이면 방 메뉴로, 치즈돈가스이면 카탈로그 메뉴로 나온다
+            boolean cardIsDonkatsu = false;
+            for (JsonNode m : view(r, r.host()).get("menus")) cardIsDonkatsu |= m.get("name").asText().equals("돈가스");
+            assertThat(alias.get("items").get(0).get("inRoom").asBoolean()).isEqualTo(cardIsDonkatsu);
             assertThat(alias.get("exactMatch").asBoolean()).isTrue();
             // 카탈로그에 없는 이름만 직접 추가 대상 (마라샹궈는 v1.1 카탈로그 메뉴라 exactMatch)
             assertThat(json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=우리집특제비빔국수")).get("exactMatch").asBoolean()).isFalse();
             assertThat(json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=마라샹궈")).get("exactMatch").asBoolean()).isTrue();
+            // 영어 이름은 방 후보의 영문명으로 찾는다. 피자 계열은 고정이라 어떤 피자 카드든 방에 있다.
             JsonNode en = json(getAs(r.p(1), "/api/rooms/" + r.code() + "/catalog?q=pizza"));
-            assertThat(en.get("items").get(0).get("name").asText()).isEqualTo("피자");
+            assertThat(en.get("items").get(0).get("nameEn").asText()).containsIgnoringCase("pizza");
+            assertThat(en.get("items").get(0).get("inRoom").asBoolean()).isTrue();
         }
 
         @Test
@@ -224,8 +232,8 @@ class VotingFlowTest extends MySqlIntegrationTest {
     class T06_Veto {
         @Test
         void absoluteVetoExcludesAndTiedHighestGoToChoose() throws Exception {
-            Room r = toVeto(3, "피자", "치킨", "라멘");
-            String pizza = menuId(r, "피자"), chicken = menuId(r, "치킨"), ramen = menuId(r, "라멘");
+            Room r = toVeto(3, "스테이크", "서브웨이", "김치찌개");
+            String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이"), ramen = menuId(r, "김치찌개");
             ballot(r, r.p(0), vetoes()).andExpect(status().isCreated()); // 뺄 메뉴 없음
             ballot(r, r.p(1), vetoes(ramen, "CANNOT_EAT")).andExpect(status().isCreated());
             // 마감 전에는 결과가 공개되지 않는다
@@ -238,7 +246,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
             JsonNode result = json(getAs(r.p(0), "/api/rooms/" + r.code() + "/result"));
             JsonNode excluded = result.get("veto").get("excluded").get(0);
-            assertThat(excluded.get("name").asText()).isEqualTo("라멘");
+            assertThat(excluded.get("name").asText()).isEqualTo("김치찌개");
             assertThat(excluded.get("reasons").get("CANNOT_EAT").get("count").asInt()).isEqualTo(1);
             assertThat(texts(excluded.get("reasons").get("CANNOT_EAT").get("nicknames"))).isEmpty();
             assertThat(texts(excluded.get("reasons").get("PREFERENCE").get("nicknames"))).isEmpty();
@@ -248,20 +256,20 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
         @Test
         void unlimitedVetoesButOneReasonEach() throws Exception {
-            Room r = toVeto(3, "피자", "치킨");
-            String pizza = menuId(r, "피자"), chicken = menuId(r, "치킨");
+            Room r = toVeto(3, "스테이크", "서브웨이");
+            String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이");
             ballot(r, r.p(0), vetoes(pizza, "PREFERENCE", pizza, "CANNOT_EAT")).andExpect(status().isBadRequest());
             ballot(r, r.p(0), vetoes(pizza, "ALLERGY")).andExpect(status().isBadRequest());
-            ballot(r, r.p(0), vetoes(menuId(r, "김밥"), "PREFERENCE")).andExpect(status().isBadRequest()); // 후보 아님
+            ballot(r, r.p(0), vetoes(menuId(r, "마라탕"), "PREFERENCE")).andExpect(status().isBadRequest()); // 후보 아님
             ballot(r, r.p(0), vetoes(pizza, "PREFERENCE")).andExpect(status().isBadRequest());
             ballot(r, r.p(2), vetoes(pizza, "PREFERENCE", chicken, "CANNOT_EAT")).andExpect(status().isCreated());
         }
 
         @Test
         void absoluteExclusionsOpenFailureAndAllowEnd() throws Exception {
-            Room r = toVeto(2, "피자", "치킨");
-            ballot(r, r.p(0), vetoes(menuId(r, "치킨"), "CANNOT_EAT")).andExpect(status().isCreated());
-            ballot(r, r.p(1), vetoes(menuId(r, "피자"), "CANNOT_EAT"))
+            Room r = toVeto(2, "스테이크", "서브웨이");
+            ballot(r, r.p(0), vetoes(menuId(r, "서브웨이"), "CANNOT_EAT")).andExpect(status().isCreated());
+            ballot(r, r.p(1), vetoes(menuId(r, "스테이크"), "CANNOT_EAT"))
                     .andExpect(jsonPath("$.state").value("FAILED"));
             post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}")
                     .andExpect(jsonPath("$.state").value("CLOSED"))
@@ -271,25 +279,25 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
         @Test
         void singleSurvivorIsDecided() throws Exception {
-            Room r = toVeto(2, "피자", "치킨");
+            Room r = toVeto(2, "스테이크", "서브웨이");
             ballot(r, r.p(0), vetoes()).andExpect(status().isCreated());
-            ballot(r, r.p(1), vetoes(menuId(r, "피자"), "CANNOT_EAT"))
+            ballot(r, r.p(1), vetoes(menuId(r, "스테이크"), "CANNOT_EAT"))
                     .andExpect(jsonPath("$.state").value("CLOSED"))
-                    .andExpect(jsonPath("$.decision.name").value("치킨"))
+                    .andExpect(jsonPath("$.decision.name").value("서브웨이"))
                     .andExpect(jsonPath("$.decision.method").value("VETO_SINGLE"));
         }
     }
 
     @Test
     void zeroScoreIsValidAndRecommendationCanEndWithNoChoices() throws Exception {
-        Room r = toVeto(2, "피자", "치킨");
-        ballot(r, r.p(0), vetoes(menuId(r, "치킨"), "PREFERENCE")).andExpect(status().isCreated());
-        ballot(r, r.p(1), vetoes(menuId(r, "피자"), "CANNOT_EAT"))
+        Room r = toVeto(2, "스테이크", "서브웨이");
+        ballot(r, r.p(0), vetoes(menuId(r, "서브웨이"), "PREFERENCE")).andExpect(status().isCreated());
+        ballot(r, r.p(1), vetoes(menuId(r, "스테이크"), "CANNOT_EAT"))
                 .andExpect(jsonPath("$.state").value("CLOSED"))
-                .andExpect(jsonPath("$.decision.name").value("치킨"));
-        Room failed = toVeto(2, "피자", "치킨");
-        ballot(failed, failed.p(0), vetoes(menuId(failed, "치킨"), "CANNOT_EAT"));
-        ballot(failed, failed.p(1), vetoes(menuId(failed, "피자"), "CANNOT_EAT"))
+                .andExpect(jsonPath("$.decision.name").value("서브웨이"));
+        Room failed = toVeto(2, "스테이크", "서브웨이");
+        ballot(failed, failed.p(0), vetoes(menuId(failed, "서브웨이"), "CANNOT_EAT"));
+        ballot(failed, failed.p(1), vetoes(menuId(failed, "스테이크"), "CANNOT_EAT"))
                 .andExpect(jsonPath("$.state").value("FAILED"));
         post(failed.host(), "/api/rooms/" + failed.code() + "/method", "{\"method\":\"RECOMMEND\"}")
                 .andExpect(jsonPath("$.state").value("REASONS"));
@@ -310,7 +318,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
                 cleanDatabase();
                 Room r = started(3);
                 String phase = phaseId(r);
-                String pizza = menuId(r, "피자");
+                String pizza = menuId(r, "스테이크");
                 ballot(r, r.p(0), ids(pizza)).andExpect(status().isCreated());
                 Long[] guestIds = {
                         jdbc.queryForObject("SELECT guest_id FROM participant WHERE nickname='친구1'", Long.class),
@@ -343,7 +351,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
             String closeUrl = "/api/rooms/" + r.code() + "/phases/" + phaseId(r) + "/close";
             post(r.host(), closeUrl, "{\"confirm\":true}").andExpect(status().isConflict())
                     .andExpect(jsonPath("$.error.code").value("NO_BALLOTS"));
-            ballot(r, r.p(1), ids(menuId(r, "피자"))).andExpect(status().isCreated());
+            ballot(r, r.p(1), ids(menuId(r, "스테이크"))).andExpect(status().isCreated());
             post(r.p(1), closeUrl, "{\"confirm\":true}").andExpect(status().isForbidden());
             post(r.host(), closeUrl, "{\"confirm\":false}").andExpect(status().isBadRequest());
             post(r.host(), closeUrl, "{\"confirm\":true}").andExpect(status().isOk())
@@ -358,7 +366,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         void simultaneousCloseAndLastBallot() throws Exception {
             Room r = started(2);
             String phase = phaseId(r);
-            String pizza = menuId(r, "피자");
+            String pizza = menuId(r, "스테이크");
             ballot(r, r.p(0), ids(pizza)).andExpect(status().isCreated());
             Long hostGuest = jdbc.queryForObject("SELECT guest_id FROM participant WHERE nickname='방장'", Long.class);
             Long friendGuest = jdbc.queryForObject("SELECT guest_id FROM participant WHERE nickname='친구1'", Long.class);
@@ -381,7 +389,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
     @Nested
     class Majority {
         private Room toChoose() throws Exception {
-            Room r = toVeto(3, "피자", "치킨", "라멘");
+            Room r = toVeto(3, "스테이크", "서브웨이", "김치찌개");
             for (int i = 0; i < 3; i++) ballot(r, r.p(i), vetoes()).andExpect(status().isCreated());
             assertThat(view(r, r.host()).get("state").asText()).isEqualTo("CHOOSE");
             return r;
@@ -393,14 +401,14 @@ class VotingFlowTest extends MySqlIntegrationTest {
             post(r.p(1), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}").andExpect(status().isForbidden());
             post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}")
                     .andExpect(jsonPath("$.state").value("MAJORITY"));
-            String pizza = menuId(r, "피자"), chicken = menuId(r, "치킨");
+            String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이");
             ballot(r, r.p(0), "{\"menuId\":\"" + pizza + "\"}").andExpect(status().isCreated());
             // 마감 전에는 득표 대신 진행 상태만
             assertThat(json(getAs(r.p(0), "/api/rooms/" + r.code() + "/result")).get("majority").isNull()).isTrue();
             ballot(r, r.p(1), "{\"menuId\":\"" + pizza + "\"}").andExpect(status().isCreated());
             ballot(r, r.p(2), "{\"menuId\":\"" + chicken + "\"}")
                     .andExpect(jsonPath("$.state").value("CLOSED"))
-                    .andExpect(jsonPath("$.decision.name").value("피자"))
+                    .andExpect(jsonPath("$.decision.name").value("스테이크"))
                     .andExpect(jsonPath("$.decision.method").value("MAJORITY"));
         }
 
@@ -408,7 +416,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         void runoffTieAllowsOnlyTiedCandidates() throws Exception {
             Room r = toChoose();
             post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}");
-            String pizza = menuId(r, "피자"), chicken = menuId(r, "치킨"), ramen = menuId(r, "라멘");
+            String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이"), ramen = menuId(r, "김치찌개");
             ballot(r, r.p(0), "{\"menuId\":\"" + pizza + "\"}");
             ballot(r, r.p(1), "{\"menuId\":\"" + chicken + "\"}");
             post(r.host(), "/api/rooms/" + r.code() + "/phases/" + phaseId(r) + "/close", "{\"confirm\":true}")
@@ -432,7 +440,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
     class T09_Idle {
         @Test
         void idleRoomClosesButKeepsFinishedResults() throws Exception {
-            Room r = toVeto(2, "피자", "치킨");
+            Room r = toVeto(2, "스테이크", "서브웨이");
             clock.advance(Duration.ofHours(23));
             // 폴링·heartbeat는 활동이 아니다
             getAs(r.host(), "/api/rooms/" + r.code());
@@ -450,7 +458,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
         void progressActionExtends() throws Exception {
             Room r = started(2);
             clock.advance(Duration.ofHours(23));
-            ballot(r, r.p(0), ids(menuId(r, "피자"))).andExpect(status().isCreated());
+            ballot(r, r.p(0), ids(menuId(r, "스테이크"))).andExpect(status().isCreated());
             clock.advance(Duration.ofHours(2));
             assertThat(view(r, r.host()).get("state").asText()).isEqualTo("SUGGEST");
         }

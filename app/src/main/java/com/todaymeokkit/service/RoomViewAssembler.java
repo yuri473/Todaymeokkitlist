@@ -61,10 +61,7 @@ public class RoomViewAssembler {
         boolean canClaim = !room.isHost(me) && room.getState() != RoomState.CLOSED
                 && HostRules.eligibleClaimer(room, active, now, props).map(p -> p.getId().equals(me.getId())).orElse(false);
 
-        List<RoomView.MenuItem> menuItems = roomMenus.findByRoomIdOrderByPosition(room.getId()).stream()
-                .map(m -> new RoomView.MenuItem(m.getId().toString(), m.getName(), foodFeatures.englishName(m.getNameKey(), m.getNameEn()),
-                        m.getCategory().name(), m.getOrigin().name()))
-                .toList();
+        List<RoomView.MenuItem> menuItems = menuItems(roomMenus.findByRoomIdOrderByPosition(room.getId()));
 
         Ballot mine = effective.get(me.getId());
         RoomView.Phase phase = open.map(ph -> new RoomView.Phase(ph.getId().toString(), ph.getKind().name(), ph.getAttempt()))
@@ -83,6 +80,28 @@ public class RoomViewAssembler {
                         .filter(ph -> ph.getOutcome() != null).isPresent(),
                 room.getState() == RoomState.REASONS ? recommendations.questions(room, me) : List.of(),
                 room.getState() == RoomState.SUGGEST ? pastExcluded(room, me) : List.of());
+    }
+
+    /**
+     * 후보 목록. 기본 그리드 행은 대분류·칸·계열·펼치기 순서를 함께 준다.
+     * 그리드 열이 없는 기존 대표 메뉴(source=none, 이 기능 이전에 만든 방)는 5분류를 같은 이름의 대분류로 옮기고
+     * 목록 순서대로 칸 번호를 붙여서 화면이 한 가지 방식으로 그리게 한다.
+     */
+    private List<RoomView.MenuItem> menuItems(List<RoomMenu> rows) {
+        Map<String, Integer> legacySlots = new HashMap<>();
+        List<RoomView.MenuItem> items = new ArrayList<>();
+        for (RoomMenu m : rows) {
+            String category = m.getDisplayCategory();
+            Integer slot = m.getGridSlot() == null ? null : (int) m.getGridSlot();
+            if (category == null && m.getOrigin() == MenuOrigin.DEFAULT) {
+                category = m.getCategory().name();
+                slot = legacySlots.merge(category, 1, Integer::sum);
+            }
+            items.add(new RoomView.MenuItem(m.getId().toString(), m.getName(),
+                    foodFeatures.englishName(m.getNameKey(), m.getNameEn()), m.getCategory().name(), m.getOrigin().name(),
+                    category, slot, m.getFamilyKey(), m.getExpandOrder() == null ? null : (int) m.getExpandOrder()));
+        }
+        return items;
     }
 
     /** 본인 최근 종료 방 하나의 실제 절대 제외 메뉴만 현재 후보와 대조한다. */

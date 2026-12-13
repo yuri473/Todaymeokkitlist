@@ -65,13 +65,18 @@ class BuilderCatalogTest extends MySqlIntegrationTest {
         Browser host = new Browser(), friend = new Browser();
         String code = createRoom(host, "민지");
         JsonNode room = json(getAs(host, "/api/rooms/" + code));
-        assertThat(room.get("menus").size()).isEqualTo(20); // 방도 대표 20개로 시작
+        // v1.1: 방은 카탈로그 기본 그리드로 시작한다(대표 20개가 아님, 명세 §6.4). 김치볶음밥 계열은 랜덤 칸이라 있을 수도 있다.
+        boolean onGrid = false;
+        for (JsonNode m : room.get("menus")) {
+            assertThat(m.get("origin").asText()).isEqualTo("DEFAULT");
+            onGrid |= m.get("name").asText().equals("김치볶음밥");
+        }
         join(friend, code, "준호");
         post(host, "/api/rooms/" + code + "/start", "{}").andExpect(status().isOk());
 
         JsonNode search = json(getAs(host, "/api/rooms/" + code + "/catalog?q=김치 볶음"));
         assertThat(search.get("items").get(0).get("name").asText()).isEqualTo("김치볶음밥"); // 카탈로그 이름
-        assertThat(search.get("items").get(0).get("inRoom").asBoolean()).isFalse();
+        assertThat(search.get("items").get(0).get("inRoom").asBoolean()).isEqualTo(onGrid);
         assertThat(json(getAs(host, "/api/rooms/" + code + "/catalog?q=김치 볶음밥")).get("exactMatch").asBoolean()).isTrue();
         // 카탈로그 밖 확장 메뉴는 방 검색에도 나오지 않고, 직접 추가 대상이다
         JsonNode outside = json(getAs(host, "/api/rooms/" + code + "/catalog?q=막창"));
@@ -84,9 +89,11 @@ class BuilderCatalogTest extends MySqlIntegrationTest {
                 .andExpect(status().isCreated());
         post(friend, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"menus\":[{\"customName\":\"김치 볶음밥\"}]}")
                 .andExpect(status().isCreated());
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM room_menu WHERE origin = 'CATALOG'", Integer.class)).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT name FROM room_menu WHERE origin = 'CATALOG'", String.class)).isEqualTo("김치볶음밥");
+        // 두 표가 같은 방 후보 하나로 모인다: 그리드 카드가 있으면 그 행, 없으면 새 CATALOG 행 하나
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM room_menu WHERE origin = 'CATALOG'", Integer.class))
+                .isEqualTo(onGrid ? 0 : 1);
+        assertThat(jdbc.queryForObject("SELECT name FROM room_menu WHERE name_key = '김치볶음밥'", String.class)).isEqualTo("김치볶음밥");
         assertThat(jdbc.queryForObject("SELECT rm.catalog_menu_id = m.id FROM room_menu rm JOIN menu m "
-                + "ON m.canonical_key = '김치볶음밥' WHERE rm.origin = 'CATALOG'", Boolean.class)).isTrue();
+                + "ON m.canonical_key = '김치볶음밥' WHERE rm.name_key = '김치볶음밥'", Boolean.class)).isTrue();
     }
 }

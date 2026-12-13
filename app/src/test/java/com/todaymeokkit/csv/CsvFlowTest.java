@@ -51,7 +51,8 @@ class CsvFlowTest extends MySqlIntegrationTest {
         void utf8WithBomAndQuotedFieldsIsAdded() throws Exception {
             Browser host = new Browser();
             String code = createRoom(host, "민지");
-            String csv = "name,category\r\n마라샹궈,CHINESE\r\n\"감자탕, 뼈해장국\",KOREAN\r\n\"\"\"특\"\" 냉면\",KOREAN\r\n\r\n";
+            int base = menuCount(host, code);
+            String csv = "name,category\r\n우리동네마라샹궈,CHINESE\r\n\"감자탕, 뼈해장국\",KOREAN\r\n\"\"\"특\"\" 냉면\",KOREAN\r\n\r\n";
             upload(host, code, "menus.csv", "application/vnd.ms-excel", bom(csv)) // 윈도우 MIME도 허용
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.added.length()").value(3))
@@ -59,22 +60,24 @@ class CsvFlowTest extends MySqlIntegrationTest {
                     .andExpect(jsonPath("$.added[2].name").value("\"특\" 냉면"))
                     .andExpect(jsonPath("$.csvTotal").value(3));
             JsonNode menus = json(getAs(host, "/api/rooms/" + code)).get("menus");
-            assertThat(menus.size()).isEqualTo(23);
-            assertThat(menus.get(20).get("origin").asText()).isEqualTo("CSV");
+            assertThat(menus.size()).isEqualTo(base + 3);
+            assertThat(menus.get(base).get("origin").asText()).isEqualTo("CSV"); // 기본 그리드 뒤에 붙는다
         }
 
         @Test
         void anyErrorRollsBackWithRowNumbers() throws Exception {
             Browser host = new Browser();
             String code = createRoom(host, "민지");
-            String csv = "name,category\n마라샹궈,CHINESE\n돈까스,JAPANESE\n쌀국수,VIETNAMESE\n마라샹궈,CHINESE\n,KOREAN\n";
+            int base = menuCount(host, code);
+            // 그리드 밖 이름(우리동네마라샹궈)과, 매 방 고정 계열 카드인 서브웨이의 별칭(써브웨이)
+            String csv = "name,category\n우리동네마라샹궈,CHINESE\n써브웨이,OTHER\n쌀국수,VIETNAMESE\n우리동네마라샹궈,CHINESE\n,KOREAN\n";
             MvcResult r = upload(host, code, csv).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.code").value("CSV_INVALID")).andReturn();
             List<Integer> rows = new ArrayList<>();
             json(r).get("error").get("rows").forEach(x -> rows.add(x.get("row").asInt()));
-            // 3행 돈까스(=돈가스, 별칭으로 기존 후보와 중복), 4행 분류 오류, 5행 파일 안 중복, 6행 빈 이름
+            // 3행 써브웨이(=서브웨이, 별칭으로 기존 후보와 중복), 4행 분류 오류, 5행 파일 안 중복, 6행 빈 이름
             assertThat(rows).containsExactly(3, 4, 5, 6);
-            assertThat(menuCount(host, code)).isEqualTo(20); // 한 줄도 반영 안 됨
+            assertThat(menuCount(host, code)).isEqualTo(base); // 한 줄도 반영 안 됨
         }
 
         @Test
@@ -95,6 +98,7 @@ class CsvFlowTest extends MySqlIntegrationTest {
         void sizeTypeAndCumulativeLimits() throws Exception {
             Browser host = new Browser();
             String code = createRoom(host, "민지");
+            int base = menuCount(host, code);
             byte[] big = ("name,category\n" + "x".repeat(70_000)).getBytes(StandardCharsets.UTF_8);
             upload(host, code, "big.csv", "text/csv", big).andExpect(status().isPayloadTooLarge());
             upload(host, code, "menus.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -107,7 +111,7 @@ class CsvFlowTest extends MySqlIntegrationTest {
             for (int i = 31; i <= 37; i++) seven.append("특별메뉴").append(i).append(",OTHER\n");
             upload(host, code, seven.toString()).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.code").value("CSV_LIMIT"));
-            assertThat(menuCount(host, code)).isEqualTo(50);
+            assertThat(menuCount(host, code)).isEqualTo(base + 30);
         }
 
         @Test
@@ -115,8 +119,9 @@ class CsvFlowTest extends MySqlIntegrationTest {
             Browser host = new Browser(), friend = new Browser();
             String code = createRoom(host, "민지");
             join(friend, code, "준호");
-            upload(friend, code, "name,category\n마라샹궈,CHINESE\n").andExpect(status().isForbidden());
-            String id = json(upload(host, code, "name,category\n마라샹궈,CHINESE\n")).get("added").get(0).get("id").asText();
+            int base = menuCount(host, code);
+            upload(friend, code, "name,category\n우리동네마라샹궈,CHINESE\n").andExpect(status().isForbidden());
+            String id = json(upload(host, code, "name,category\n우리동네마라샹궈,CHINESE\n")).get("added").get(0).get("id").asText();
 
             String defaultId = json(getAs(host, "/api/rooms/" + code)).get("menus").get(0).get("id").asText();
             mvc.perform(MockMvcRequestBuilders.delete("/api/rooms/" + code + "/menus/" + defaultId).with(csrf()).cookie(host.cookies()))
@@ -125,16 +130,16 @@ class CsvFlowTest extends MySqlIntegrationTest {
                     .andExpect(status().isForbidden());
             mvc.perform(MockMvcRequestBuilders.delete("/api/rooms/" + code + "/menus/" + id).with(csrf()).cookie(host.cookies()))
                     .andExpect(status().isNoContent());
-            assertThat(menuCount(host, code)).isEqualTo(20);
+            assertThat(menuCount(host, code)).isEqualTo(base);
 
             post(host, "/api/rooms/" + code + "/start", "{}").andExpect(status().isOk());
-            upload(host, code, "name,category\n마라샹궈,CHINESE\n").andExpect(status().isConflict());
+            upload(host, code, "name,category\n우리동네마라샹궈,CHINESE\n").andExpect(status().isConflict());
         }
     }
 
     @Nested
     class Download {
-        /** 3명, CSV 메뉴 "=SUM(A1)" 포함. 1차에 피자·치킨·=SUM, 2차에 치킨 PREFERENCE, 피자 CANNOT_EAT 1명씩 */
+        /** 3명, CSV 메뉴 "=SUM(A1)" 포함. 1차에 스테이크·서브웨이·=SUM, 2차에 서브웨이 PREFERENCE, 스테이크 CANNOT_EAT 1명씩 */
         private String closedRoom(Browser host, Browser a, Browser b) throws Exception {
             String code = createRoom(host, "민지");
             join(a, code, "준호");
@@ -145,8 +150,8 @@ class CsvFlowTest extends MySqlIntegrationTest {
             String pizza = null, chicken = null, formula = null;
             for (JsonNode m : v.get("menus")) {
                 switch (m.get("name").asText()) {
-                    case "피자" -> pizza = m.get("id").asText();
-                    case "치킨" -> chicken = m.get("id").asText();
+                    case "스테이크" -> pizza = m.get("id").asText();
+                    case "서브웨이" -> chicken = m.get("id").asText();
                     case "=SUM(A1)" -> formula = m.get("id").asText();
                     default -> { }
                 }
@@ -179,8 +184,8 @@ class CsvFlowTest extends MySqlIntegrationTest {
             assertThat(bytes[0] & 0xFF).isEqualTo(0xEF); // UTF-8 BOM
             String text = new String(bytes, StandardCharsets.UTF_8).substring(1);
             assertThat(text).isEqualTo("menu_name,survives,preference_veto_count,cannot_eat_count,final_choice\r\n"
-                    + "피자,false,0,1,false\r\n"
-                    + "치킨,false,1,0,false\r\n"
+                    + "스테이크,false,0,1,false\r\n"
+                    + "서브웨이,false,1,0,false\r\n"
                     + "'=SUM(A1),true,0,0,true\r\n");
             assertThat(text).doesNotContain("민지").doesNotContain("준호").doesNotContain("수아"); // 닉네임 없음
         }
@@ -202,7 +207,7 @@ class CsvFlowTest extends MySqlIntegrationTest {
             Browser host = new Browser(), friend = new Browser();
             String code = createRoom(host, "민지");
             join(friend, code, "준호");
-            String csvId = json(upload(host, code, "name,category\n마라샹궈,CHINESE\n")).get("added").get(0).get("id").asText();
+            String csvId = json(upload(host, code, "name,category\n우리동네마라샹궈,CHINESE\n")).get("added").get(0).get("id").asText();
             post(host, "/api/rooms/" + code + "/start", "{}");
             String phase = json(getAs(host, "/api/rooms/" + code)).get("phaseId").asText();
             post(host, "/api/rooms/" + code + "/phases/" + phase + "/ballots", "{\"menus\":[{\"menuId\":\"" + csvId + "\"}]}");
