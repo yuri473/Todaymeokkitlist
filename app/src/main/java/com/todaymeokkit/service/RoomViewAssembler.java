@@ -79,7 +79,8 @@ public class RoomViewAssembler {
                 room.getState() == RoomState.CHOOSE && phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.MAJORITY)
                         .filter(ph -> ph.getOutcome() != null).isPresent(),
                 room.getState() == RoomState.REASONS ? recommendations.questions(room, me) : List.of(),
-                room.getState() == RoomState.SUGGEST ? pastExcluded(room, me) : List.of());
+                room.getState() == RoomState.SUGGEST ? pastExcluded(room, me) : List.of(),
+                tiedFamilies(room));
     }
 
     /**
@@ -190,13 +191,8 @@ public class RoomViewAssembler {
 
     private List<String> candidateIds(BattleRoom room, Optional<RoomPhase> open) {
         List<Long> ids = switch (room.getState()) {
-            case VETO, MAJORITY, REASONS, RECOMMEND -> open.map(ph -> payloads.readIds(ph.getCandidates())).orElse(List.of());
-            case CHOOSE -> phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.MAJORITY)
-                    .filter(ph -> ph.getOutcome() != null)
-                    .or(() -> phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.VETO))
-                    .filter(ph -> ph.getOutcome() != null)
-                    .map(ph -> payloads.read(ph.getOutcome(), Payloads.Outcome.class).next())
-                    .orElse(List.of());
+            case VETO, CHOOSE, MAJORITY, REASONS, RECOMMEND ->
+                    open.map(ph -> payloads.readIds(ph.getCandidates())).orElse(List.of());
             case SUPPORT, LADDER_PICK, SKILL_READY, SKILL_PLAY, GAME_REVEAL -> games.findById(room.getId())
                     .map(g -> payloads.readIds(g.getCandidates())).orElse(List.of());
             default -> List.of();
@@ -224,13 +220,38 @@ public class RoomViewAssembler {
             case RECOMMEND -> new RoomView.MyBallot(payloads.read(mine.getPayload(), Payloads.Suggest.class).menuIds().stream().map(String::valueOf).toList(), null, null);
             case MAJORITY -> new RoomView.MyBallot(null, null,
                     payloads.read(mine.getPayload(), Payloads.Majority.class).menuId().toString());
+            case METHOD -> new RoomView.MyBallot(null, null, null,
+                    payloads.read(mine.getPayload(), Payloads.Method.class).method());
         };
     }
 
     private RoomView.Decision decision(BattleRoom room) {
+        Optional<Payloads.Outcome> veto = vetoOutcome(room);
         return decisions.findById(room.getId())
-                .flatMap(d -> roomMenus.findById(d.getRoomMenuId())
-                        .map(m -> new RoomView.Decision(m.getId().toString(), m.getName(), m.getNameEn(), d.getMethod())))
+                .flatMap(d -> roomMenus.findById(d.getRoomMenuId()).map(m -> {
+                    Optional<Payloads.FamilyOutcome> family = veto.flatMap(o -> o.familyOf(m.getId()));
+                    return family.map(f -> new RoomView.Decision(m.getId().toString(), f.name(), f.nameEn(),
+                                    d.getMethod(), f.menuIds().stream().map(String::valueOf).toList()))
+                            .orElse(new RoomView.Decision(m.getId().toString(), m.getName(),
+                                    foodFeatures.englishName(m.getNameKey(), m.getNameEn()), d.getMethod(),
+                                    List.of(m.getId().toString())));
+                }))
                 .orElse(null);
+    }
+
+    private Optional<Payloads.Outcome> vetoOutcome(BattleRoom room) {
+        return phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.VETO)
+                .filter(ph -> ph.getOutcome() != null && !ph.getOutcome().contains("\"aborted\""))
+                .map(ph -> payloads.read(ph.getOutcome(), Payloads.Outcome.class));
+    }
+
+    /** 최초 판정의 공동 최고 계열. 단독 결정·실패·이전 버전 기록이면 빈 목록. */
+    private List<RoomView.TiedFamily> tiedFamilies(BattleRoom room) {
+        Payloads.Outcome o = vetoOutcome(room).orElse(null);
+        if (o == null || o.top() == null || o.top().size() < 2 || o.families() == null) return List.of();
+        return o.families().stream().filter(f -> o.top().contains(f.key()))
+                .map(f -> new RoomView.TiedFamily(f.representative().toString(), f.name(), f.nameEn(),
+                        f.menuIds().stream().map(String::valueOf).toList(), f.support(), f.dislike(), f.net()))
+                .toList();
     }
 }

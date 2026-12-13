@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 시간에 따른 자동 전이 (명세 §4, §7).
- * 24시간 활동이 없으면 결정 없이 종료하고, 게임 단계 기한(응원·사다리·5초·연출)을 진행한다. 1초 스케줄러와 요청 직전 검사를 함께 쓴다.
+ * 24시간 활동이 없으면 결정 없이 종료하고, 방식 투표·결선(30초)과 룰렛 연출 등 단계 기한을 진행한다. 1초 스케줄러와 요청 직전 검사를 함께 쓴다.
  * 독립 트랜잭션이라, 기한이 지난 뒤 들어온 요청이 실패하더라도 종료 전이는 커밋된다.
  */
 @Service
@@ -27,11 +27,13 @@ public class RoomTimerService {
     private final BattleRoomRepository rooms;
     private final RoomPhaseRepository phases;
     private final GameService games;
+    private final VotingService voting;
     private final Clock clock;
     private final AppProperties props;
 
-    public RoomTimerService(BattleRoomRepository rooms, RoomPhaseRepository phases, GameService games, Clock clock,
-                            AppProperties props) {
+    public RoomTimerService(BattleRoomRepository rooms, RoomPhaseRepository phases, GameService games,
+                            VotingService voting, Clock clock, AppProperties props) {
+        this.voting = voting;
         this.games = games;
         this.rooms = rooms;
         this.phases = phases;
@@ -51,7 +53,8 @@ public class RoomTimerService {
             expireIfIdle(r, now);
             // 연출 끝 → 종료처럼 한 번에 여러 기한이 지났을 수 있다
             for (int i = 0; i < 4 && r.getState() != RoomState.CLOSED && isTimerDue(r, now); i++) {
-                games.onDue(r, now);
+                if (VotingService.isTimedVote(r.getState())) voting.onDue(r, now);
+                else games.onDue(r, now);
             }
         });
     }

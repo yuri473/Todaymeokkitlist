@@ -185,7 +185,7 @@ class CsvFlowTest extends MySqlIntegrationTest {
             String text = new String(bytes, StandardCharsets.UTF_8).substring(1);
             assertThat(text).isEqualTo("menu_name,survives,preference_veto_count,cannot_eat_count,final_choice\r\n"
                     + "스테이크,false,0,1,false\r\n"
-                    + "서브웨이,false,1,0,false\r\n"
+                    + "서브웨이,true,1,0,false\r\n" // v1.1 §9.2: 제안 1 − 불호 1 = 0점은 탈락이 아닌 유효 후보
                     + "'=SUM(A1),true,0,0,true\r\n");
             assertThat(text).doesNotContain("민지").doesNotContain("준호").doesNotContain("수아"); // 닉네임 없음
         }

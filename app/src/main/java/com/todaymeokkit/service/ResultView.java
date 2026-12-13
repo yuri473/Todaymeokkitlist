@@ -25,7 +25,9 @@ public record ResultView(
 
     public record Player(String nickname, Integer errorMs) {}
 
-    public record Decision(String menuId, String name, String nameEn, String method, String gameType) {}
+    /** 결정. 계열로 결정되면 name은 계열명이고 menuIds에 유효 세부 메뉴가 모두 들어간다 (명세 §9.2-5). */
+    public record Decision(String menuId, String name, String nameEn, String method, String gameType,
+                           List<String> menuIds) {}
 
     public record MenuRef(String id, String name, String nameEn) {}
 

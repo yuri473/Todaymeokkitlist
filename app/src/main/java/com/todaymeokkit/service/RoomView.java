@@ -31,7 +31,9 @@ public record RoomView(
         /** 3차 게임 진행 상태. 게임 단계가 아니면 null. */
         Game game,
         /** 대기실에서 고른 메뉴 목록(모임). 없으면 null. */
-        String groupId, boolean runoffDone, List<ReasonQuestion> reasonQuestions, List<String> pastExcludedIds) {
+        String groupId, boolean runoffDone, List<ReasonQuestion> reasonQuestions, List<String> pastExcludedIds,
+        /** 최초 판정의 공동 최고 계열 (방식 투표·결선·룰렛·공동 종료 화면용). 없으면 빈 목록. */
+        List<TiedFamily> tiedFamilies) {
 
     public record Phase(String id, String kind, int attempt) {}
 
@@ -47,13 +49,26 @@ public record RoomView(
     public record MenuItem(String id, String name, String nameEn, String category, String origin,
                            String displayCategory, Integer slot, String family, Integer expandOrder) {}
 
-    public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId) {}
+    public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId, String method) {
+        public MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId) {
+            this(menuIds, vetoes, menuId, null);
+        }
+    }
+
+    /**
+     * 공동 최고 계열. id는 계열을 가리키는 대표 방 메뉴(결선 표·룰렛 칸의 값), menuIds는 유효 세부 메뉴.
+     * 이름은 유효 세부 메뉴가 여럿이면 계열명, 하나면 그 메뉴명 (명세 §9.2-5).
+     * support/dislike/net은 계열 지지 U, 계열 불호 B, F = U − B.
+     */
+    public record TiedFamily(String id, String name, String nameEn, List<String> menuIds,
+                             int support, int dislike, int net) {}
 
     public record ReasonQuestion(String menuId, String name, String nameEn, boolean positive, List<String> tags) {}
 
     public record VetoItem(String menuId, String reason) {}
 
-    public record Decision(String menuId, String name, String nameEn, String method) {}
+    /** 결정. 계열로 결정되면 name은 계열명이고 menuIds에 유효 세부 메뉴가 모두 들어간다. */
+    public record Decision(String menuId, String name, String nameEn, String method, List<String> menuIds) {}
 
     /**
      * 게임 화면 데이터. 공개 시점 (명세 §6, §8):
