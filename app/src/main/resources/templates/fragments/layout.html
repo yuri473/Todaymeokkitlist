@@ -27,7 +27,7 @@
     <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#history}"/></svg><span th:text="#{tab.history}">내 기록</span></a>
   <a th:href="@{/}" class="home" th:attr="aria-current=${active == 'home'} ? 'page' : null">
     <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#home}"/></svg></span><span th:text="#{tab.home}">홈</span></a>
-  <a th:href="@{/games/standalone.html}" th:attr="aria-current=${active == 'game'} ? 'page' : null">
+  <a th:href="@{/duels}" th:attr="aria-current=${active == 'game'} ? 'page' : null">
     <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#game}"/></svg><span th:text="#{tab.game}">게임</span></a>
   <a th:href="@{/profile}" th:attr="aria-current=${active == 'profile'} ? 'page' : null">
     <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#user}"/></svg><span th:text="#{tab.profile}">프로필</span></a>

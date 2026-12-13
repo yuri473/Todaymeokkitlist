@@ -16,7 +16,7 @@ entry = phone('B1 게임 탭: 메뉴 배틀 진입', topbar() + '''
     <form class="join"><input placeholder="초대 링크 또는 코드 입력" aria-label="초대 링크 또는 코드"><button class="btn" type="button">입장</button></form>
   </div>
   <p class="muted small">게임 결과는 내 기록이나 모임 기록에 남지 않아요.</p>
-  <p class="note-b">게스트는 [배틀방 만들기] 뒤 닉네임만 입력, 회원은 바로 생성. 게임 목록·종목 미리보기·기록 불러오기 없음.</p>
+  <p class="note-b">경로 /duels (D4). 로그인 없이 생성·참여 가능, 게스트는 닉네임만 입력 (D3). 게임 목록·종목 미리보기·기록 불러오기 없음.</p>
 </main>''', tabs='game')
 
 lobby_body = topbar(False) + '''
@@ -32,7 +32,7 @@ lobby_body = topbar(False) + '''
     + cheer('🍗', 2, 'BBQ 황금올리브', ['지훈']) + '''
       <button type="button" class="add-card"><span class="menu-photo" aria-hidden="true">＋</span><span class="menu-name">다른 메뉴 추가하기</span></button>
     </div>
-    <p class="note-b">모두 준비되면 버튼은 '시작하기', 미준비자가 있으면 B4 확인 창. 응원 0명인 후보는 숨김. 다른 카드를 누르면 내 응원이 옮겨짐(시작 전까지).</p>
+    <p class="note-b">모두 준비되면 버튼은 '시작하기', 미준비자가 있으면 B4 확인 창. 준비 1명 이하면 버튼 비활성 + '2명 이상 응원하면 시작할 수 있어요' (D5). 응원 0명인 후보는 숨김. 다른 카드를 누르면 내 응원이 옮겨짐(시작 전까지).</p>
   </section>
   <section class="card">
     <h2>참가자 준비</h2>
@@ -74,36 +74,45 @@ close = phone('B4 조기 마감 확인', lobby_body + '''
   <div class="dock-row"><button class="btn secondary" type="button">기다리기</button><button class="btn primary" type="button">시작하기</button></div>
 </dialog>''')
 
-reveal = phone('B5 종목 공개 (처음 공개, 탭 숨김)', topbar(False) + '''
+reveal = phone('B5 종목 공개 → 3·2·1 (탭 숨김)', topbar(False) + '''
 <main class="container">
   <section class="game-stage">
     <p class="kicker">이번 종목</p>
-    <h1 class="game-name">[종목 이름]</h1>
-    <p class="game-rule">규칙 한두 줄. 예: 화면의 숫자가 5.00초가 되었다고 생각할 때 멈춤을 눌러요. 가장 가까운 사람이 이겨요.</p>
+    <h1 class="game-name">반응속도</h1>
+    <p class="game-rule">화면이 노랗게 바뀌면 바로 눌러요. 바뀌기 전에 누르면 실격이에요. 가장 빨리 누른 사람이 이겨요.</p>
     <div class="my-cheer">''' + photo('🍔', 1) + '''<span><span class="small">내 응원</span><br><b>버거킹 와퍼</b></span></div>
     <button class="btn primary block" type="button">준비됐어요</button>
-    <p class="small">준비 3/4 · 지훈님 기다리는 중</p>
+    <p class="small">준비 3/4 · 지훈님 기다리는 중 · 기회는 한 번이에요</p>
   </section>
-  <p class="note-b">종목은 서버가 '실제 구현된 종목' 중 균등 랜덤으로 1개 고름. 종목 목록·선택 UI 없음. 종목 수는 미정(결정 필요).</p>
+  <section class="game-stage" style="margin-top:12px" aria-live="assertive"><p class="kicker">모두 준비됐어요</p><div class="countdown">3</div></section>
+  <p class="note-b">서버가 4종(5초 맞추기·반응속도·타이밍 맞추기·숫자 순서대로) 중 균등 랜덤 1개, 응원 확정 뒤 처음 공개 (D1). 규칙 설명 → 준비 → 3·2·1.</p>
 </main>''')
 
-play = phone('B6 플레이 → 제출 후 대기', topbar(False) + '''
-<main class="container">
-  <section class="game-stage">
-    <p class="kicker">[종목 이름] · 남은 시간 18초</p>
-    <div class="game-display" aria-live="off">3.41</div>
-    <button class="btn primary block" type="button">멈춤</button>
-  </section>
-  <section class="card" style="margin-top:14px">
-    <h2>다른 참가자</h2>
-    <ul class="ready-list">
-      <li><span class="avatar">준</span><span class="name">준호</span><span class="state-chip ready">제출</span></li>
-      <li><span class="avatar">수</span><span class="name">수아</span><span class="state-chip wait">하는 중</span></li>
-      <li><span class="avatar">지</span><span class="name">지훈</span><span class="state-chip off">연결 끊김</span></li>
-    </ul>
-  </section>
-  <p class="note-b">제출 후에는 버튼 비활성 + "기록을 보냈어요. 다른 사람을 기다리는 중". 재접속 시 이 화면으로 복귀.</p>
-</main>''')
+others = '''<section class="card" style="margin-top:14px"><h2>다른 참가자</h2><ul class="ready-list">
+  <li><span class="avatar">준</span><span class="name">준호</span><span class="state-chip ready">제출</span></li>
+  <li><span class="avatar">수</span><span class="name">수아</span><span class="state-chip wait">하는 중</span></li>
+  <li><span class="avatar">지</span><span class="name">지훈</span><span class="state-chip off">연결 끊김</span></li></ul></section>'''
+def stage(cap, kicker, inner, note):
+    return phone(cap, topbar(False) + f'''<main class="container"><section class="game-stage"><p class="kicker">{kicker}</p>{inner}</section>
+  <p class="note-b">{note}</p></main>''')
+play_five = stage('B6a 5초 맞추기', '5초 맞추기 · 마음속으로 5초', '''<div class="game-display" aria-hidden="true">?.??</div>
+  <p class="game-rule">시간은 보이지 않아요. 5초라고 느낄 때 멈춰요.</p><button class="btn primary block" type="button">멈춤</button>''',
+  '시간 표시 없음. 제한 10초. 목표 5.000초와의 절대 오차가 가장 작은 사람 승리. 기록 1ms 단위.')
+play_react = stage('B6b 반응속도', '반응속도', '''<button class="reaction-pad" type="button">기다려요…</button>
+  <div class="dock-row"><button class="reaction-pad go" type="button" tabindex="-1" style="aspect-ratio:1.4;font-size:1.2rem">지금!</button>
+  <button class="reaction-pad out" type="button" tabindex="-1" style="aspect-ratio:1.4;font-size:1rem">너무 빨랐어요<br>실격</button></div>''',
+  '시작 후 0.5초는 터치 무시, 2~6초 사이 균등 랜덤 신호. 0.5초 뒤~신호 전 터치는 실격(out). 신호 후 2초 안에 터치, 반응 시간이 짧은 사람 승리. 위: 대기, 아래: 신호(go)·실격(out) 상태.')
+play_timing = stage('B6c 타이밍 맞추기', '타이밍 맞추기 · 남은 시간 7초', '''<div class="timing-track" aria-hidden="true"><span class="timing-bar" style="--x:38%"></span></div>
+  <p class="game-rule">막대가 가운데 노란 선에 오면 멈춰요.</p><button class="btn primary block" type="button">멈춤</button>''',
+  '좌우 왕복, 편도 1초, 제한 10초. 전체 이동 거리 대비 중앙 오차(0.01% 단위)가 가장 작은 사람 승리. --x는 CSSOM으로 갱신(CSP).')
+play_num = stage('B6d 숫자 순서대로 누르기', '숫자 순서대로 · 남은 시간 11초', '''<div class="number-grid">
+  <button class="done">1</button><button>7</button><button class="done">2</button><button>4</button><button class="miss">9</button><button class="done">3</button><button>5</button><button>8</button><button>6</button></div>
+  <p class="small">다음: <b>4</b> · 틀림 1번 <span class="penalty">+0.5초</span></p>''',
+  '3×3에 1~9 무작위, 모든 참가자 같은 배치. 오입력당 +0.5초, 제한 15초. 보정 완료 시간이 가장 짧은 사람 승리.')
+wait = phone('B6e 제출 후 대기', topbar(False) + '''<main class="container"><section class="game-stage"><p class="kicker">반응속도</p>
+  <div class="game-display" style="font-size:3rem">0.243초</div><p class="game-rule">기록을 보냈어요. 다른 사람을 기다리는 중이에요.</p>
+  <button class="btn primary block" type="button" disabled>제출 완료</button></section>''' + others + '''
+  <p class="note-b">종목당 기회 1회. 재접속 시 이 화면으로 복귀. 측정·동기화·중복/부정 제출 방지 설계는 B (D7).</p></main>''')
 
 def result(cap, head, body):
     return phone(cap, topbar(False) + '<main class="container"><section class="card">' + head + body + '''</section>
@@ -118,7 +127,7 @@ win = result('B7 결과: 승리 메뉴', '''<div class="winner"><p class="muted"
     <li><span class="rank">3</span><span class="who"><b>민지</b><span class="small muted">버거킹 와퍼</span></span><span class="rec">0.40초</span></li>
     <li class="none"><span class="rank">–</span><span class="who"><b>지훈</b><span class="small muted">BBQ 황금올리브</span></span><span class="rec">기록 없음</span></li>
   </ol>
-  <p class="note-b">'합의'·'모두가 원한' 같은 표현 금지. 기록 없는 사람은 순위 없이 아래.</p>''')
+  <p class="note-b">개인 기록 1등이 응원한 메뉴 승리. 응원 인원·팀 평균·합산 미반영. 유효 기록 1명이면 그 사람 승리. '합의' 같은 표현 금지 (D6).</p>''')
 
 same = result('B8 결과: 모두 같은 메뉴 (게임 생략)', '''<div class="winner"><p class="muted">모두 같은 메뉴를 응원했어요</p>''' + photo('🍕', 5) + '''<p class="final-menu">도미노 포테이토</p>
   <p class="muted small">그래서 게임 없이 정했어요</p></div>''', '')
@@ -128,17 +137,21 @@ rematch = phone('B9 공동 1등, 다른 메뉴 → 재대결', topbar(False) + '
   <section class="game-stage">
     <p class="kicker">재대결</p>
     <h1 class="game-name">공동 1등이 나왔어요</h1>
-    <p class="game-rule">준호님(버거킹 와퍼)과 수아님(도미노 포테이토)이 같은 기록이에요. 두 사람만 한 번 더 겨뤄요.</p>
+    <p class="game-rule">준호님(버거킹 와퍼)과 수아님(도미노 포테이토)이 같은 기록이에요. 두 사람만 다른 종목으로 한 번 더 겨뤄요.</p><p class="small">재대결 1/2</p>
     <button class="btn primary block" type="button">재대결 시작</button>
     <p class="small">다른 참가자는 결과를 기다려요</p>
   </section>
-  <p class="note-b">같은 메뉴를 응원한 공동 1등이면 재대결 없이 그 메뉴 승리. 재대결 종목·횟수 제한은 미정(결정 필요).</p>
+  <p class="note-b">같은 메뉴 공동 1등은 그 메뉴 승리. 재대결 종목은 이미 한 종목 제외 랜덤, 최대 2회, 이후 동점이면 미결정 종료(B10b) (D6).</p>
 </main>''')
 
-norec = result('B10 결과: 유효 기록 없음', '''<div class="winner"><span class="error-plate" aria-hidden="true">🍽️</span>
+retry = phone('B10a 전원 무기록 → 같은 종목 재시도', topbar(False) + '''<main class="container"><section class="game-stage">
+  <p class="kicker">다시 한 번</p><h1 class="game-name">아무도 기록을 내지 못했어요</h1>
+  <p class="game-rule">같은 종목으로 한 번 더 해요.</p><button class="btn primary block" type="button">준비됐어요</button></section>
+  <p class="note-b">전원 무기록이면 같은 종목 1회 재시도 (D6).</p></main>''')
+norec = result('B10b 결과: 미결정 종료', '''<div class="winner"><span class="error-plate" aria-hidden="true">🍽️</span>
   <p class="final-menu" style="font-size:1.5rem">이번 판은 승부가 나지 않았어요</p>
-  <p class="muted small">아무도 기록을 내지 않았어요. 한 판 더 하거나 홈으로 갈 수 있어요.</p></div>''', '''
-  <p class="note-b">무기록을 실력 승리로 표시하지 않음. 재시도 정책은 미정(결정 필요).</p>''')
+  <p class="muted small">한 판 더 하거나 홈으로 갈 수 있어요.</p></div>''', '''
+  <p class="note-b">재시도 뒤에도 전원 무기록, 또는 재대결 2회 뒤에도 동점. 승리로 표시하지 않음. 한 판 더는 같은 방에서 응원부터, 4종 전체에서 랜덤. 기록 저장 없음 (D6).</p>''')
 
-open('battle.html', 'w').write(head('메뉴 배틀 시안') + entry + lobby + sheet + close + reveal + play + win + same + rematch + norec + '</body></html>')
+open('battle.html', 'w').write(head('메뉴 배틀 시안') + entry + lobby + sheet + close + reveal + play_five + play_react + play_timing + play_num + wait + win + same + rematch + retry + norec + '</body></html>')
 print('battle.html')
