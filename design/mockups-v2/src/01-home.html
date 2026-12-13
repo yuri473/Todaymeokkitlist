@@ -1,0 +1,73 @@
+<!-- title:홈 v2 — 브랜드 영역, 회원, 이어서 하기와 최근 모임 -->
+<div class="app with-tabs">
+  <header class="appbar">
+    <a class="wordmark" href="#" aria-label="오늘 뭐 빼?">오늘 뭐<span class="seal" aria-hidden="true"></span>?</a>
+    <span style="flex:1"></span>
+    <button class="iconbtn" aria-label="English"><svg class="icon"><use href="icons.svg#globe"/></svg></button>
+  </header>
+  <main class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <!-- 핵심 행동의 축소판: 여섯 메뉴 중 다섯 개에 '빼' 도장이 차례로 찍히고 하나가 남는다 -->
+      <div class="board" aria-hidden="true">
+        <span class="photo out"><img src="photos/마라탕.jpg" alt=""><i class="stamp"></i></span>
+        <span class="photo out"><img src="photos/초밥.jpg" alt=""><i class="stamp"></i></span>
+        <span class="photo out"><img src="photos/파스타.jpg" alt=""><i class="stamp"></i></span>
+        <span class="photo out"><img src="photos/떡볶이.jpg" alt=""><i class="stamp"></i></span>
+        <span class="photo keep"><img src="photos/김치찌개.jpg" alt=""><i class="sticker"><svg class="icon"><use href="icons.svg#check"/></svg></i></span>
+        <span class="photo out"><img src="photos/돈가스.jpg" alt=""><i class="stamp"></i></span>
+      </div>
+      <h1 class="title-xl" id="hero-title">싫은 걸 빼면<br>먹을 게 남아요</h1>
+      <p class="sub">친구들과 먹기 싫은 메뉴를 하나씩 빼면서<br>오늘 같이 먹을 메뉴를 정해요.</p>
+    </section>
+
+    <section class="start">
+      <a class="btn primary wide" href="#">방 만들기</a>
+      <form class="join" onsubmit="return false">
+        <label class="field"><input placeholder="초대 코드나 링크로 입장" aria-label="초대 코드나 링크"></label>
+        <button class="btn secondary">입장</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="section-head"><h2 class="title-m">이어서 하기</h2></div>
+      <ul class="rows">
+        <li><a class="row" href="#">
+          <span class="thumb"><span class="photo"><img src="photos/비빔밥.jpg" alt=""></span></span>
+          <span class="grow"><b>컴공 점심팟</b><span class="small muted">별로인 메뉴 고르는 중 · 4명 중 3명 제출</span></span>
+          <svg class="icon chev"><use href="icons.svg#right"/></svg></a></li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="section-head"><h2 class="title-m">최근 이용한 모임</h2><a class="link" href="#">전체 보기</a></div>
+      <ul class="rows">
+        <li><div class="row">
+          <a class="grow" href="#"><b>저녁팟</b><span class="small muted">회원 5명 · 지난번 돈가스</span></a>
+          <button class="btn secondary small">메뉴 정하기</button></div></li>
+      </ul>
+    </section>
+  </main>
+  {{tabs:home}}
+</div>
+<style>
+  .hero { display: grid; gap: var(--s3); padding-top: var(--s2); }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: var(--s3); }
+  .board .photo { border-radius: 16px; }
+  .board .out > img { animation: fade .3s ease both; }
+  .board .out .stamp { inset: 16%; animation: press .34s cubic-bezier(.2, .9, .3, 1.25) both; }
+  .board .keep { animation: keep .45s ease both 1.9s; box-shadow: 0 0 0 3px var(--yellow); }
+  .board .keep .sticker { top: 6px; right: 6px; animation: pop .3s cubic-bezier(.2, .9, .3, 1.4) both 2s; }
+  /* 차례로 찍힌다 */
+  .board .out:nth-child(1) .stamp, .board .out:nth-child(1) > img { animation-delay: .35s; }
+  .board .out:nth-child(2) .stamp, .board .out:nth-child(2) > img { animation-delay: .65s; }
+  .board .out:nth-child(3) .stamp, .board .out:nth-child(3) > img { animation-delay: .95s; }
+  .board .out:nth-child(4) .stamp, .board .out:nth-child(4) > img { animation-delay: 1.25s; }
+  .board .out:nth-child(6) .stamp, .board .out:nth-child(6) > img { animation-delay: 1.55s; }
+  @keyframes fade { to { filter: grayscale(.9); opacity: .4; } }
+  @keyframes keep { from { box-shadow: 0 0 0 0 var(--yellow); } to { box-shadow: 0 0 0 3px var(--yellow); } }
+  @keyframes pop { from { transform: scale(0) rotate(-30deg); } to { transform: rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { .board .out > img { filter: grayscale(.9); opacity: .4; } }
+  .start { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); margin-top: calc(-1 * var(--s2)); }
+  .join { display: flex; gap: var(--s2); }
+  .row b { font-weight: 650; }
+</style>

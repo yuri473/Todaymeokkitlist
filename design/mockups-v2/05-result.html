@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<title>결과 v2 — 처음 투표로 냉면 계열 결정, 모임 미연결</title></head>
+<body>
+<!-- title:결과 v2 — 처음 투표로 냉면 계열 결정, 모임 미연결 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="홈으로"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="name">민지님의 방</span><span class="count-people"><svg class="icon"><use href="icons.svg#person"/></svg>4</span></header>
+  <main class="page result">
+    <section class="winner">
+      <p class="label-kicker">오늘의 메뉴</p>
+      <figure class="hero-photo">
+        <span class="photo"><img src="photos/냉면.jpg" alt="냉면 사진"></span>
+        <i class="sticker" aria-hidden="true"><svg class="icon"><use href="icons.svg#check"/></svg></i>
+      </figure>
+      <h1 class="dish">냉면</h1>
+      <p class="variants small muted">물냉면 2명, 비빔냉면 1명이 골랐어요</p>
+    </section>
+    <div class="stats" aria-label="냉면에 대한 의견">
+      <div><b>3</b><span>먹고 싶어요</span></div>
+      <div><b>1</b><span>의견 없음</span></div>
+      <div><b>0</b><span>별로예요</span></div>
+    </div>
+    <div class="dock">
+      <p class="small muted center">내 기록에는 자동으로 남아요</p>
+      <button class="btn primary wide">모임에 저장하기</button>
+      <button class="btn ghost">홈으로</button>
+    </div>
+  </main>
+</div>
+<style>
+  .result { gap: var(--s6); }
+  .winner { display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+  .hero-photo { position: relative; width: 100%; margin-top: var(--s2); }
+  .hero-photo .photo { aspect-ratio: 4 / 3.4; border-radius: 22px; box-shadow: 0 0 0 3px var(--yellow); }
+  .hero-photo .sticker { width: 44px; height: 44px; top: -10px; right: -8px; }
+  .hero-photo .sticker .icon { width: 24px; height: 24px; }
+  .dish { font-size: 34px; font-weight: 820; letter-spacing: -.04em; line-height: 1.2; margin-top: var(--s3); }
+  .center { text-align: center; }
+  .dock { gap: 6px; }
+</style>
+
+</body></html>

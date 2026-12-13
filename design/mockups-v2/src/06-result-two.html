@@ -1,0 +1,32 @@
+<!-- title:결과 v2 — 추천에서 두 메뉴 부분 수용, 모임에 이미 저장 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="홈으로"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="name">저녁팟</span><span class="count-people"><svg class="icon"><use href="icons.svg#person"/></svg>5</span></header>
+  <main class="page result">
+    <section class="body">
+      <h1 class="title-l">이 두 메뉴는 어때요?</h1>
+      <p class="sub">친구들이 가장 많이 고른 두 메뉴예요.</p>
+      <div class="pair">
+        <figure><span class="photo"><img src="photos/규동.jpg" alt="규동 사진"></span>
+          <figcaption><b>규동</b><span class="small muted num">5명 중 4명</span><span class="meter" aria-hidden="true"><i style="width:80%"></i></span></figcaption></figure>
+        <figure><span class="photo"><img src="photos/돈가스.jpg" alt="돈가스 사진"></span>
+          <figcaption><b>돈가스</b><span class="small muted num">5명 중 3명</span><span class="meter" aria-hidden="true"><i style="width:60%"></i></span></figcaption></figure>
+      </div>
+    </section>
+    <div class="dock">
+      <p class="saved small"><svg class="icon"><use href="icons.svg#check"/></svg>저녁팟 기록에 저장했어요</p>
+      <div class="row-btns"><a class="btn secondary wide" href="#">모임 보기</a><a class="btn primary wide" href="#">홈으로</a></div>
+    </div>
+  </main>
+</div>
+<style>
+  .body { margin: auto 0; display: grid; gap: var(--s2); text-align: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s6); text-align: center; }
+  .pair .photo { aspect-ratio: 3 / 3.6; border-radius: 18px; }
+  .pair figcaption { display: grid; gap: 4px; margin-top: var(--s3); justify-items: center; }
+  .pair b { font-size: var(--t-xl); font-weight: 750; letter-spacing: -.03em; }
+  .meter { width: 72%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 2px; }
+  .meter i { display: block; height: 100%; background: var(--charcoal); }
+  .saved { display: flex; justify-content: center; align-items: center; gap: 5px; font-weight: 600; }
+  .saved .icon { width: 16px; height: 16px; stroke-width: 2.6; }
+</style>
