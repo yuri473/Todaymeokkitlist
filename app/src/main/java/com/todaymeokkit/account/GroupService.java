@@ -3,6 +3,7 @@ package com.todaymeokkit.account;
 import com.todaymeokkit.api.ApiException;
 import com.todaymeokkit.domain.*;
 import com.todaymeokkit.repository.*;
+import com.todaymeokkit.service.MenuCatalog;
 import com.todaymeokkit.service.Payloads;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -41,6 +42,7 @@ public class GroupService {
     private final GroupMemberRepository members;
     private final GroupMenuRepository groupMenus;
     private final MenuRepository menus;
+    private final MenuCatalog menuCatalog;
     private final AppUserRepository users;
     private final BattleRoomRepository rooms;
     private final RoomDecisionRepository decisions;
@@ -51,13 +53,14 @@ public class GroupService {
     private final Clock clock;
 
     public GroupService(MenuGroupRepository groups, GroupMemberRepository members, GroupMenuRepository groupMenus,
-                        MenuRepository menus, AppUserRepository users, BattleRoomRepository rooms,
+                        MenuRepository menus, MenuCatalog menuCatalog, AppUserRepository users, BattleRoomRepository rooms,
                         RoomDecisionRepository decisions, RoomMenuRepository roomMenus, RoomPhaseRepository phases,
                         ParticipantRepository participants, Payloads payloads, Clock clock) {
         this.groups = groups;
         this.members = members;
         this.groupMenus = groupMenus;
         this.menus = menus;
+        this.menuCatalog = menuCatalog;
         this.users = users;
         this.rooms = rooms;
         this.decisions = decisions;
@@ -155,8 +158,9 @@ public class GroupService {
                 errors.add(new com.todaymeokkit.api.ApiError.RowError(row.line(), "열은 name,category 두 개여야 해요."));
                 continue;
             }
-            String key = MenuKeys.normalize(row.fields().get(0));
-            Menu menu = menus.findByAliasKey(key).or(() -> menus.findByCanonicalKey(key)).orElse(null);
+            // 카탈로그 이름·별칭과 정확히 같고 DB에 반영된 메뉴만 (CONTRACT §3.5)
+            Menu menu = menuCatalog.resolve(row.fields().get(0)).map(MenuCatalog.Found::menuId)
+                    .flatMap(menus::findById).orElse(null);
             if (menu == null || !menu.getCategory().name().equals(row.fields().get(1).strip())) {
                 errors.add(new com.todaymeokkit.api.ApiError.RowError(row.line(), "카탈로그 메뉴와 분류가 일치해야 해요."));
                 continue;
