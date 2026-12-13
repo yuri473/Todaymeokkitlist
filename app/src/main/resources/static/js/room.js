@@ -230,11 +230,11 @@
     } else setActions();
   }
 
-  // 사진은 사용자 수집 전에는 준비 중 표시. 이름을 경로 세그먼트로만 인코딩한다.
+  // 사진이 준비되기 전에는 음식 이모지와 접시 색(food-art.js)으로 표시한다. 이름을 경로 세그먼트로만 인코딩한다.
   function menuPhoto(m) {
-    const placeholder = el('span', { class: 'menu-photo', text: t('menu.photoPending') });
+    const placeholder = FoodArt.decorate(el('span', { class: 'menu-photo' }), m.name, m.category);
     const img = el('img', { alt: '', loading: 'lazy' });
-    img.addEventListener('load', () => { placeholder.replaceChildren(img); });
+    img.addEventListener('load', () => { placeholder.replaceChildren(img); placeholder.classList.add('has-img'); });
     img.addEventListener('error', () => { img.remove(); });
     if (m.origin !== 'CUSTOM' && m.origin !== 'CSV') {
       img.src = '/images/menus/' + encodeURIComponent(m.name) + '.webp';
@@ -410,7 +410,7 @@
       if (draft.category === 'ADDED') {
         for (const c of draft.custom) {
           cards.push(el('div', { class: 'menu-card static', 'aria-pressed': 'true' },
-            el('span', { class: 'menu-photo', text: t('menu.photoPending') }), el('span', { class: 'menu-name', text: c.customName }),
+            FoodArt.decorate(el('span', { class: 'menu-photo' }), c.customName), el('span', { class: 'menu-name', text: c.customName }),
             el('small', { class: 'muted', text: t('add.customLabel') })));
         }
       }

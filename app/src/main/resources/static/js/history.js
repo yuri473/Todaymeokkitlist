@@ -28,10 +28,10 @@
   /** 기록 한 줄 이름. 미결정이면 null. */
   const recordLabel = (r) => r.items.length ? r.items.map(itemName).join(' · ') : null;
 
-  /** 음식 사진 한 칸. 사진이 없으면 첫 글자로 대신한다(누락 사진). 미결정은 중립 식기. */
+  /** 음식 사진 한 칸. 사진이 없으면 음식 이모지와 접시 색(food-art.js). 미결정은 중립 식기. */
   function tile(item) {
     if (!item) return el('span', { class: 'tile neutral', 'aria-hidden': 'true', text: '🍽' });
-    const box = el('span', { class: 'tile', 'aria-hidden': 'true', text: itemName(item).slice(0, 1) });
+    const box = FoodArt.decorate(el('span', { class: 'tile' }), item.photoName || itemName(item));
     if (item.photoName) {
       const img = el('img', { alt: '', loading: 'lazy' });
       img.addEventListener('load', () => { box.textContent = ''; box.append(img); box.classList.add('photo'); });

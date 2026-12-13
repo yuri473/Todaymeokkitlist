@@ -5,6 +5,12 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container home-shell">
   <section class="home-intro">
+    <div class="home-tray" aria-hidden="true">
+      <span class="menu-photo" data-e="🍲" data-t="2"></span>
+      <span class="menu-photo" data-e="🍜" data-t="5"></span>
+      <span class="menu-photo stamped" data-e="🍣" data-t="4"></span>
+      <span class="menu-photo" data-e="🍛" data-t="1"></span>
+    </div>
     <p class="eyebrow" th:text="#{home.eyebrow}">함께 먹는 한 끼</p>
     <h1 th:text="#{home.headline}">오늘 뭐 먹지?</h1>
     <p class="muted" th:text="#{home.lead}">먹고 싶은 메뉴를 모으고, 서로의 의견으로 결정해요.</p>
