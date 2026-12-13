@@ -441,6 +441,12 @@
 
     /** 메뉴 위치로 이동·스크롤·잠시 강조. 펼치기 후보면 그 계열 창을 연다. */
     function reveal(m) {
+      if (m.origin === 'RECENT' && recent) {
+        refresh();
+        const target = recent.querySelector('[data-menu-id="' + m.id + '"]');
+        if (target) { target.scrollIntoView({ block: 'center' }); target.classList.add('flash'); setTimeout(() => target.classList.remove('flash'), 1200); }
+        return;
+      }
       const home = homeOf(v, m);
       draft.category = home.tab;
       if (expandOptions(v, home.card).length) openFamily = home.card.family;
@@ -455,8 +461,16 @@
       }
     }
 
+    // 모임 방: 지난번 선택했던 메뉴 최대 3개 (명세 §8, U05). 자동 선택 없음, 실제 기록 메뉴 그대로.
+    const recentMenus = v.menus.filter((m) => m.origin === 'RECENT');
+    const recent = recentMenus.length ? el('section', { class: 'recent-strip', 'aria-label': t('recent.title') },
+      el('h3', { text: t('recent.title') }), el('div', { class: 'menu-grid three' })) : null;
+    function renderRecent() {
+      if (recent) recent.lastChild.replaceChildren(...recentMenus.map((m) => card(m, () => onCard(m))));
+    }
+
     function refresh() {
-      renderTabs(); renderGrid(); renderPanel(); renderSummary();
+      renderTabs(); renderGrid(); renderPanel(); renderSummary(); renderRecent();
     }
 
     // 배치: 안내 → 검색 → 탭 → 카드 (UX U05)
@@ -474,7 +488,7 @@
       draft.custom.push(choice);
       draft.category = 'ADDED';
       refresh();
-    }), tabs, grid);
+    }), ...(recent ? [recent] : []), tabs, grid);
     stage.append(el('p', { class: 'muted small', text: t('lockedHint') }));
     refresh();
     // 선택 칩과 확정 버튼은 스크롤과 상관없이 하단 고정 영역에 (UX U02, U05)

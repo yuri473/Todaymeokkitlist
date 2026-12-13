@@ -134,6 +134,48 @@ class RoomGridFlowTest extends MySqlIntegrationTest {
         assertThat(cards(groupRoom).get("KOREAN")).hasSize(12);
     }
 
+    /**
+     * 모임 방 (명세 §8): 직전 완료 방 하나의 최초 순점수 상위 최대 3개를 '지난번 선택했던 메뉴'로 그대로 보여 주고,
+     * 절대 제외된 메뉴는 빼며, 하단 기본 그리드에서는 그 계열 전체를 뺀다. 첫 이용이면 없다.
+     */
+    @Test
+    void groupRoomShowsPreviousTopAndHidesTheirFamiliesFromGrid() throws Exception {
+        Browser owner = new Browser(), friend = new Browser();
+        signupAndLogin(owner, "owner9", "민지");
+        String g = json(post(owner, "/api/groups", "{\"name\":\"저녁팟\"}").andExpect(status().isCreated())).get("id").asText();
+        String code = json(post(owner, "/api/rooms", "{\"groupId\":\"" + g + "\"}")).get("code").asText();
+        JsonNode first = view(owner, code);
+        assertThat(first.get("menus")).noneMatch(m -> m.get("origin").asText().equals("RECENT"));   // 첫 이용
+        join(friend, code, "준호");
+        post(owner, "/api/rooms/" + code + "/start", "{}").andExpect(status().isOk());
+
+        List<JsonNode> korean = new ArrayList<>();
+        for (JsonNode m : first.get("menus")) {
+            if ("KOREAN".equals(m.get("displayCategory").asText(null)) && !m.get("slot").isNull()) korean.add(m);
+        }
+        korean.sort(Comparator.comparingInt(m -> m.get("slot").asInt()));
+        JsonNode a = korean.get(0), b = korean.get(1), c = korean.get(2), d = korean.get(3);
+        String url = "/api/rooms/" + code + "/phases/" + phaseId(owner, code) + "/ballots";
+        post(owner, url, ids(a.get("id").asText(), b.get("id").asText(), d.get("id").asText())).andExpect(status().isCreated());
+        post(friend, url, ids(a.get("id").asText(), c.get("id").asText())).andExpect(status().isCreated());
+        String veto = "/api/rooms/" + code + "/phases/" + phaseId(owner, code) + "/ballots";
+        post(owner, veto, "{\"vetoes\":[]}");
+        post(friend, veto, "{\"vetoes\":[{\"menuId\":\"" + b.get("id").asText() + "\",\"reason\":\"CANNOT_EAT\"},"
+                + "{\"menuId\":\"" + d.get("id").asText() + "\",\"reason\":\"PREFERENCE\"}]}");
+        assertThat(view(owner, code).get("state").asText()).isEqualTo("CLOSED");   // a: 2점 단독
+
+        JsonNode next = json(post(owner, "/api/rooms", "{\"groupId\":\"" + g + "\"}"));
+        List<String> recent = new ArrayList<>();
+        for (JsonNode m : next.get("menus")) if (m.get("origin").asText().equals("RECENT")) recent.add(m.get("name").asText());
+        // a 2점, c 1점, d 0점(제안1 − 불호1), b는 절대 제외라 빠진다
+        assertThat(recent).containsExactly(a.get("name").asText(), c.get("name").asText(), d.get("name").asText());
+        Set<String> topFamilies = Set.of(a.get("family").asText(), c.get("family").asText(), d.get("family").asText());
+        for (JsonNode m : next.get("menus")) {
+            if (m.get("origin").asText().equals("DEFAULT")) assertThat(topFamilies).doesNotContain(m.get("family").asText(null));
+        }
+        assertThat(cards(next).get("KOREAN")).hasSize(12);   // 다른 계열로 채워 12칸 유지
+    }
+
     private org.springframework.test.web.servlet.ResultActions putAs(Browser b, String url, String body) throws Exception {
         var req = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url)
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content(body)

@@ -35,6 +35,14 @@ public class RoomGridService {
 
     /** 호출자의 트랜잭션 안에서 실행한다. 방에는 아직 기본 메뉴가 없어야 한다. */
     public void seed(BattleRoom room) {
+        seed(room, Set.of());
+    }
+
+    /**
+     * excludedFamilies: 기본 그리드에 넣지 않을 계열 (모임 직전 상위 메뉴의 계열 전체, 명세 §8).
+     * 그 계열 대신 같은 대분류의 다른 계열로 채운다. 같은 방 코드·제외 집합이면 같은 결과다.
+     */
+    public void seed(BattleRoom room, Set<String> excludedFamilies) {
         if (catalog == null) {
             int position = 1;
             for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
@@ -43,7 +51,7 @@ public class RoomGridService {
             return;
         }
         Random random = new Random(RoomGridPlanner.seed(room.getCode(), catalog.version()));
-        List<RoomGridPlanner.Card> cards = RoomGridPlanner.plan(catalog, random, Set.of());
+        List<RoomGridPlanner.Card> cards = RoomGridPlanner.plan(catalog, random, excludedFamilies);
         Map<String, Long> ids = menuIds(cards);
 
         int position = 1;

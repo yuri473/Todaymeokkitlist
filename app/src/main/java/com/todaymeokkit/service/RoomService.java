@@ -35,11 +35,13 @@ public class RoomService {
     private final MenuCatalog menuCatalog;
     private final Clock clock;
     private final AppProperties props;
+    private final GroupTop groupTop;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
                        RoomAccess access, RoomViewAssembler views, Payloads payloads, GroupService groups,
-                       RoomGridService grid, Clock clock, AppProperties props, MenuCatalog menuCatalog) {
+                       RoomGridService grid, Clock clock, AppProperties props, MenuCatalog menuCatalog, GroupTop groupTop) {
+        this.groupTop = groupTop;
         this.menuCatalog = menuCatalog;
         this.grid = grid;
         this.groups = groups;
@@ -78,12 +80,8 @@ public class RoomService {
         room.assignHost(host.getId());
 
         Long groupId = parseGroupId(groupIdText);
-        if (groupId != null && !grid.usesCatalog()) {
-            applyGroup(room, actor, groupId);
-        } else {
-            grid.seed(room);
-            if (groupId != null) applyGroup(room, actor, groupId);
-        }
+        if (groupId == null) grid.seed(room);
+        else rebuildForGroup(room, actor, groupId);
         guestService.touch(actor.guestId());
         participants.flush();
         return views.build(room, host, now);
@@ -244,7 +242,7 @@ public class RoomService {
             Long groupId = parseGroupId(groupIdText);
             if (!java.util.Objects.equals(groupId, room.getGroupId())) {
                 if (groupId == null) restoreDefaults(room);
-                else applyGroup(room, actor, groupId);
+                else rebuildForGroup(room, actor, groupId);
             }
         }
         room.touchActivity(now);
@@ -264,9 +262,44 @@ public class RoomService {
         room.useGroup(groupId);
     }
 
+    /**
+     * 모임 방의 기본 구성 (명세 §8): 직전 완료 방 상위 최대 3개(RECENT) + 그 계열 전체를 뺀 기본 그리드 + 모임 메뉴.
+     * 대기실에서 모임을 바꿀 때도 같은 순서로 다시 만든다. 방장 CSV·직접 추가 메뉴는 그대로 둔다.
+     */
+    private void rebuildForGroup(BattleRoom room, Actor actor, Long groupId) {
+        groups.menusForRoom(actor.userId(), groupId);   // 모임을 쓸 수 있는 사람인지 먼저 확인
+        List<RoomMenu> top = groupTop.top(groupId);
+        roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP, MenuOrigin.RECENT));
+        if (grid.usesCatalog()) {
+            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.DEFAULT));
+            roomMenus.flush();
+            java.util.Set<String> families = new java.util.HashSet<>();
+            for (RoomMenu m : top) if (m.getFamilyKey() != null) families.add(m.getFamilyKey());
+            grid.seed(room, families);
+        }
+        roomMenus.flush();
+        java.util.Set<Integer> used = new java.util.HashSet<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (RoomMenu m : roomMenus.findByRoomIdOrderByPosition(room.getId())) {
+            used.add((int) m.getPosition());
+            names.add(m.getNameKey());
+        }
+        int position = 1;
+        for (RoomMenu m : top) {
+            if (!names.add(m.getNameKey())) continue;
+            while (used.contains(position)) position++;
+            roomMenus.save(RoomMenu.recent(room.getId(), m, position));
+            used.add(position);
+        }
+        roomMenus.flush();
+        applyGroup(room, actor, groupId);
+    }
+
     private void restoreDefaults(BattleRoom room) {
         if (grid.usesCatalog()) {
-            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP));
+            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP, MenuOrigin.RECENT, MenuOrigin.DEFAULT));
+            roomMenus.flush();
+            grid.seed(room);
             room.useGroup(null);
             return;
         }
