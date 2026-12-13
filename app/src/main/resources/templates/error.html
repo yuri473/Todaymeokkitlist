@@ -3,11 +3,20 @@
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
-  <h1 th:text="${status == 404} ? #{error.page.notFound} : (${status == 403} ? #{error.page.forbidden} : #{error.page.other})">오류</h1>
-  <p class="muted" th:text="#{error.page.status(${status})}"></p>
-  <p class="muted small" th:if="${requestId}" th:text="#{error.page.requestId(${requestId})}"></p>
-  <a class="btn primary" th:href="@{/}" th:text="#{common.home}">홈으로</a>
+<main class="container page-narrow" th:with="kind=${status == 404} ? 'notFound' : (${status == 403} ? 'forbidden' : 'other')">
+  <!-- 시안 E1(404)·E2(403)·E4(500): 빈 접시 + 무엇이 문제인지 + 할 수 있는 행동 + 요청 번호 -->
+  <section class="error-page">
+    <span class="error-plate" aria-hidden="true"
+          th:text="${kind == 'notFound'} ? '🍽️' : (${kind == 'forbidden'} ? '🔒' : '🥄')">🍽️</span>
+    <h1 th:text="#{${'error.page.' + kind}}">페이지를 찾을 수 없어요</h1>
+    <p class="muted" th:text="#{${'error.page.' + kind + '.lead'}}"></p>
+    <div class="stack-actions">
+      <a class="btn primary block" th:href="@{/}" th:text="#{common.home}">홈으로</a>
+      <a class="btn block" th:if="${kind == 'forbidden'}" th:href="@{/login}" th:text="#{auth.login}">로그인</a>
+    </div>
+    <p class="code"><span th:text="#{error.page.status(${status})}">오류 코드 404</span><th:block th:if="${requestId}"><br>
+      <span th:text="#{error.page.requestId(${requestId})}"></span></th:block></p>
+  </section>
 </main>
 </body>
 </html>

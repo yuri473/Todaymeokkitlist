@@ -6,32 +6,36 @@
 <main class="container form-shell">
   <h1 th:text="#{auth.signup}">회원가입</h1>
   <p class="muted" th:text="#{auth.signup.lead}"></p>
-  <form method="post" th:action="@{/signup}" class="stack form-card" novalidate>
+  <form method="post" th:action="@{/signup}" class="form-card auth-card" novalidate>
     <label for="username" th:text="#{auth.username}">아이디</label>
     <input id="username" name="username" th:value="${username}" required minlength="4" maxlength="24"
            pattern="[a-z0-9_]{4,24}" autocomplete="username" autocapitalize="none" spellcheck="false"
-           aria-describedby="username-hint username-error">
-    <small id="username-hint" class="muted" th:text="#{auth.username.hint}"></small>
-    <p id="username-error" class="error" role="alert" th:if="${errors?.get('username')}" th:text="#{${errors.get('username')}}"></p>
+           aria-describedby="username-hint username-error"
+           th:attr="aria-invalid=${errors?.get('username') != null} ? 'true' : null">
+    <p id="username-hint" class="field-hint" th:text="#{auth.username.hint}"></p>
+    <p id="username-error" class="field-error" role="alert" th:if="${errors?.get('username')}" th:text="#{${errors.get('username')}}"></p>
 
     <label for="displayName" th:text="#{auth.displayName}">표시 이름</label>
     <input id="displayName" name="displayName" th:value="${displayName}" required minlength="2" maxlength="20"
-           autocomplete="nickname" aria-describedby="displayName-hint displayName-error">
-    <small id="displayName-hint" class="muted" th:text="#{auth.displayName.hint}"></small>
-    <p id="displayName-error" class="error" role="alert" th:if="${errors?.get('displayName')}" th:text="#{${errors.get('displayName')}}"></p>
+           autocomplete="nickname" aria-describedby="displayName-hint displayName-error"
+           th:attr="aria-invalid=${errors?.get('displayName') != null} ? 'true' : null">
+    <p id="displayName-hint" class="field-hint" th:text="#{auth.displayName.hint}"></p>
+    <p id="displayName-error" class="field-error" role="alert" th:if="${errors?.get('displayName')}" th:text="#{${errors.get('displayName')}}"></p>
 
     <label for="password" th:text="#{auth.password}">비밀번호</label>
     <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password"
-           aria-describedby="password-hint password-error">
-    <small id="password-hint" class="muted" th:text="#{auth.password.hint}"></small>
-    <p id="password-error" class="error" role="alert" th:if="${errors?.get('password')}" th:text="#{${errors.get('password')}}"></p>
+           aria-describedby="password-hint password-error"
+           th:attr="aria-invalid=${errors?.get('password') != null} ? 'true' : null">
+    <p id="password-hint" class="field-hint" th:text="#{auth.password.hint}"></p>
+    <p id="password-error" class="field-error" role="alert" th:if="${errors?.get('password')}" th:text="#{${errors.get('password')}}"></p>
 
     <label for="passwordConfirm" th:text="#{auth.passwordConfirm}">비밀번호 확인</label>
     <input id="passwordConfirm" name="passwordConfirm" type="password" required autocomplete="new-password"
-           aria-describedby="passwordConfirm-error">
-    <p id="passwordConfirm-error" class="error" role="alert" th:if="${errors?.get('passwordConfirm')}" th:text="#{${errors.get('passwordConfirm')}}"></p>
+           aria-describedby="passwordConfirm-error"
+           th:attr="aria-invalid=${errors?.get('passwordConfirm') != null} ? 'true' : null">
+    <p id="passwordConfirm-error" class="field-error" role="alert" th:if="${errors?.get('passwordConfirm')}" th:text="#{${errors.get('passwordConfirm')}}"></p>
 
-    <div class="bottom-bar">
+    <div class="stack-actions">
       <button type="submit" class="btn primary block" th:text="#{auth.signup}">회원가입</button>
     </div>
   </form>

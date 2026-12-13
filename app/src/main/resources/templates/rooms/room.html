@@ -42,14 +42,20 @@
     </form>
     <section class="csv-box" aria-labelledby="csv-title">
       <h3 id="csv-title"></h3>
-      <p class="muted small" id="csv-hint"></p>
-      <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a>
       <form id="csv-form" class="stack">
-        <label for="csv-file" id="csv-file-label"></label>
-        <input type="file" id="csv-file" name="file" accept=".csv,text/csv">
+        <!-- 시안 C4: 고르기 칸 · 줄별 오류와 전체 롤백 안내 · 성공 띠 -->
+        <div class="upload-box">
+          <label for="csv-file"><b id="csv-file-label"></b></label>
+          <input type="file" id="csv-file" name="file" accept=".csv,text/csv">
+          <p class="small" id="csv-hint"></p>
+          <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a>
+        </div>
         <button type="submit" class="btn" id="csv-upload"></button>
       </form>
-      <ul id="csv-errors" class="list errors" aria-live="polite"></ul>
+      <div id="csv-result" aria-live="polite">
+        <p class="banner" id="csv-banner" hidden></p>
+        <ul id="csv-errors" class="row-errors"></ul>
+      </div>
       <p class="muted small" id="csv-list-title"></p>
       <ul id="csv-list" class="list"></ul>
     </section>
