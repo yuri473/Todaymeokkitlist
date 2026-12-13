@@ -230,3 +230,10 @@ a { color: #9e381c; }
 .method-option small { color: #5a5249; font-size: .85rem; }
 .method-option[aria-pressed="true"] { border: 2px solid #247447; background: #e8f4ea; padding: 11px 13px; }
 .method-option[aria-pressed="true"] strong::before { content: "✓ "; }
+
+/* 결과 항목: 단독은 크게, 공동·복수는 2열 (명세 §11) */
+.result-items { display: grid; gap: 12px; }
+.result-items.multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.result-item { min-width: 0; }
+.result-item .final-menu { margin: 6px 0 0; overflow-wrap: anywhere; }
+.result-items.multi .final-menu { font-size: 1.25rem; line-height: 1.3; }

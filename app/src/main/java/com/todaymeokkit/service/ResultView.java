@@ -14,7 +14,9 @@ public record ResultView(
         Suggest suggest,
         Veto veto,
         Majority majority,
-        Game game, Majority recommendation) {
+        Game game, Majority recommendation,
+        /** 통합 결과 (유형·방식·항목). 결과 화면·기록·CSV와 같은 원천 (RoomResults). 진행 중이면 null. */
+        RoomResults.Summary result) {
 
     /** 3차 게임 요약: 종류, 실제 결정 방식, 응원 수, 5초 기록(닉네임별 오차·팀 평균), 사다리 출발/도착. */
     public record Game(String type, String via, List<Counted> supports, String fiveOutcome,

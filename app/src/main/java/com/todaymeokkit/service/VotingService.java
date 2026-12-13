@@ -45,12 +45,15 @@ public class VotingService {
     private final AppProperties props;
     private final RecommendationService recommendations;
     private final FamilyNames familyNames;
+    private final RoomResults results;
 
     public VotingService(RoomAccess access, RoomViewAssembler views, ParticipantRepository participants,
                          RoomPhaseRepository phases, BallotRepository ballots, RoomMenuRepository roomMenus,
                          MenuCatalog menuCatalog, RoomGameRepository games, RoomDecisionRepository decisions,
                          GuestService guestService, GameService gameService, Payloads payloads, Clock clock,
-                         AppProperties props, RecommendationService recommendations, FamilyNames familyNames) {
+                         AppProperties props, RecommendationService recommendations, FamilyNames familyNames,
+                         RoomResults results) {
+        this.results = results;
         this.familyNames = familyNames;
         this.gameService = gameService;
         this.access = access;
@@ -328,7 +331,8 @@ public class VotingService {
             return new ResultView.Majority(outcome.submitted(), outcome.members(), counts,
                     outcome.next().stream().map(String::valueOf).toList());
         }).orElse(null);
-        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority, game, recommendation);
+        return new ResultView(room.getState().name(), room.getCloseReason(), decision, suggest, veto, majority, game,
+                recommendation, results.of(room).orElse(null));
     }
 
     private ResultView.Game gameSummary(RoomGame g, Map<Long, RoomMenu> byId) {
