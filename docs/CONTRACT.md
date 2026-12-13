@@ -76,7 +76,7 @@ V5(`V5__catalog_order_and_source.sql`, B)가 DB에서 TSV를 손실 없이 되�
 3. 다시 실행해도 결과가 같아야 한다(멱등). 한 트랜잭션. 카탈로그 키·별칭이 이미 다른 메뉴에 연결돼 있으면 전부 롤백하고 종료 코드 3.
 4. 반영 결과를 리포트로 남긴다(`catalog-report.json/md`, 파일별 행 수·SHA-256, 반영 건수).
 5. 반영 후 DB에서 읽은 데이터가 TSV에서 읽은 데이터와 **완전히 같아야 한다**(§3의 동등성 테스트, `JdbcCatalogQueryTest`).
-6. 공공데이터 Builder(`--apply`)는 카탈로그 메뉴(`catalog_key` 있음)를 건너뛴다(리포트의 "음식 카탈로그 관리"). 두 명령은 어떤 순서로 다시 돌려도 서로의 결과를 바꾸지 않는다.
+6. 공공데이터 Builder(`--apply`)는 카탈로그 메뉴(`catalog_key` 있음)를 건너뛰고, 카탈로그 반영 후에는 새 행을 비활성으로 넣는다(리포트의 "음식 카탈로그 관리"). 두 명령은 어떤 순서로 다시 돌려도 서로의 결과를 바꾸지 않는다.
 
 새 컬럼이 생겼어도 기존 JPA 엔티티는 바뀌지 않았다(ddl-auto=validate 통과). 서비스 코드는 새 컬럼을 엔티티로 읽지 말고 §3의 `CatalogQuery`로 읽는다.
 
@@ -273,7 +273,7 @@ TEST_DB_URL='jdbc:mysql://localhost:3306/<테스트 DB>' TEST_DB_USERNAME=menu_a
 - MySQL 통합 테스트는 `MySqlIntegrationTest`를 상속한다. 매 테스트 전에 방 데이터와 V4 카탈로그 테이블을 비운다(`cleanCatalogTables()`).
 - DB에 카탈로그가 필요한 테스트는 `applyCatalog()`를 부르고, 끝나면 `cleanCatalogTables()`로 되돌린다(추가 행 삭제, 대표 메뉴 이름·활성 복원).
 - 이 PR 기준: 전체 120개 통과(기존 108 + 공통 계약·TSV 10 + V4 스키마 2).
-- `feature/data-catalog` 기준: 전체 134개 통과(+ DB 계약 6, 반영 멱등·비활성·충돌 롤백·빈 카탈로그 4, Builder 입력 검사 4).
+- `feature/data-catalog` 기준: 전체 135개 통과(+ DB 계약 6, 반영 멱등·비활성·충돌 롤백·빈 카탈로그 4, Builder 입력 검사 4, 반영 후 공공데이터 재실행 1).
 - 추천 이식(A)은 `reference/integration_lab_v0.5/results/*_input.json` 시나리오를 Java 테스트로 옮겨 Python과 같은 결과인지 비교한다.
 
 ## 12. 아직 정하지 않은 것

@@ -89,8 +89,8 @@ public final class MenuDataBuilder {
         try (Connection c = DriverManager.getConnection(url, env.getOrDefault("DB_USERNAME", ""), env.getOrDefault("DB_PASSWORD", ""))) {
             DbApplier.Summary s = DbApplier.apply(c, result, rules);
             Reports.writeAll(opts.outputDir(), result, rules, inputSha, upstream, s, "성공");
-            System.out.printf("db: inserted=%d updated=%d unchanged=%d matchedDefault=%d catalogManaged=%d aliasInserted=%d aliasUnchanged=%d aliasSkipped=%d%n",
-                    s.inserted(), s.updated(), s.unchanged(), s.matchedDefault(), s.catalogManaged(), s.aliasInserted(), s.aliasUnchanged(), s.aliasSkipped().size());
+            System.out.printf("db: inserted=%d updated=%d unchanged=%d matchedDefault=%d catalogManaged=%d insertedInactive=%d aliasInserted=%d aliasUnchanged=%d aliasSkipped=%d%n",
+                    s.inserted(), s.updated(), s.unchanged(), s.matchedDefault(), s.catalogManaged(), s.insertedInactive(), s.aliasInserted(), s.aliasUnchanged(), s.aliasSkipped().size());
             return EXIT_OK;
         } catch (Exception e) {
             System.err.println("error: DB 적용 실패, 롤백했습니다: " + e.getMessage());

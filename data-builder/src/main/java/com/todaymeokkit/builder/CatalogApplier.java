@@ -57,14 +57,45 @@ public final class CatalogApplier {
         }
     }
 
+    /** 단계별 건수. 단계 메서드가 채우고 마지막에 Summary로 바꾼다. */
+    private static final class Counts {
+        int menuIns, menuUpd, menuSame, inactivated, removed, untouched;
+        int famIns, famUpd, famSame;
+        int aliasIns, aliasUpd, aliasSame, aliasCleared;
+        boolean derivedReplaced;
+        Map<String, Integer> derivedRows = new LinkedHashMap<>();
+
+        Summary summary() {
+            return new Summary(menuIns, menuUpd, menuSame, inactivated, removed, untouched, famIns, famUpd, famSame,
+                    aliasIns, aliasUpd, aliasSame, aliasCleared, derivedReplaced, derivedRows);
+        }
+    }
+
+    private static final String MENU_COLS = "name, name_en, category, catalog_key, family_key, display_category, active, "
+            + "grid_eligible, search_eligible, expand_eligible, expand_order, variant_weight, exposure_group, mapping_status, "
+            + "original_category, image_status, image_note, feature_status, catalog_version, legacy_db_id, catalog_source_ref";
+
     private static Summary applyInTransaction(Connection c, CatalogSource src) throws SQLException, ConflictException {
-        // ---------------------------------------------------------------- 계열
-        int famIns = 0, famUpd = 0, famSame = 0;
-        Map<String, List<String>> existingFamilies = new HashMap<>();
+        Counts n = new Counts();
+        applyFamilies(c, src, n);
+        Map<String, Long> ids = applyMenus(c, src, n);
+        applyCatalogOrder(c, src, ids, n);
+        n.inactivated = exec(c, "UPDATE menu SET active = FALSE WHERE catalog_order IS NULL AND active = TRUE AND " + DATA_MENU);
+        n.untouched = Integer.parseInt(query(c, "SELECT COUNT(*) FROM menu WHERE catalog_order IS NULL AND active = TRUE AND NOT "
+                + DATA_MENU).get(0).get(0));
+        applyAliases(c, src, ids, n);
+        applyDerived(c, src, ids, n);
+        return n.summary();
+    }
+
+    /** 계열 upsert. 카탈로그에서 빠진 계열은 지우지 않고 순서만 0으로(앱이 읽지 않음, 방 기록이 참조할 수 있음). */
+    private static void applyFamilies(Connection c, CatalogSource src, Counts n) throws SQLException {
+        Map<String, List<String>> existing = new HashMap<>();
         for (List<String> row : query(c, "SELECT family_key, name_ko, display_category, selection_type, is_fixed, exposure_group, "
                 + "grid_available, expand_enabled, display_order FROM menu_family FOR UPDATE")) {
-            existingFamilies.put(row.get(0), row);
+            existing.put(row.get(0), row);
         }
+        Set<String> wanted = new HashSet<>();
         try (PreparedStatement up = c.prepareStatement("INSERT INTO menu_family (family_key, name_ko, display_category, "
                 + "selection_type, is_fixed, exposure_group, grid_available, expand_enabled, display_order) VALUES (?,?,?,?,?,?,?,?,?) "
                 + "ON DUPLICATE KEY UPDATE name_ko=VALUES(name_ko), display_category=VALUES(display_category), "
@@ -75,81 +106,63 @@ public final class CatalogApplier {
                 List<String> want = Arrays.asList(r.get("family_id"), r.get("family_name_ko"),
                         CatalogSource.DISPLAY_CATEGORY.get(r.get("display_category")), r.get("selection_type"), r.get("is_fixed"),
                         r.get("exposure_group"), r.get("grid_available"), r.get("expand_enabled"), String.valueOf(++order));
-                List<String> have = existingFamilies.get(want.get(0));
-                if (want.equals(have)) { famSame++; continue; }
+                wanted.add(want.get(0));
+                List<String> have = existing.get(want.get(0));
+                if (want.equals(have)) { n.famSame++; continue; }
                 bind(up, want);
                 up.executeUpdate();
-                if (have == null) famIns++; else famUpd++;
+                if (have == null) n.famIns++; else n.famUpd++;
             }
         }
-        // 카탈로그에서 빠진 계열은 지우지 않고 순서만 0으로(앱이 읽지 않음). 방 기록(room_grid_item)이 참조할 수 있다.
-        Set<String> wantedFamilies = new HashSet<>();
-        src.rows("menu_families.tsv").forEach(r -> wantedFamilies.add(r.get("family_id")));
-        for (var e : existingFamilies.entrySet()) {
-            if (!wantedFamilies.contains(e.getKey()) && !"0".equals(e.getValue().get(8))) {
+        for (var e : existing.entrySet()) {
+            if (!wanted.contains(e.getKey()) && !"0".equals(e.getValue().get(8))) {
                 exec(c, "UPDATE menu_family SET display_order = 0 WHERE family_key = ?", e.getKey());
-                famUpd++;
+                n.famUpd++;
             }
         }
+    }
 
-        // ---------------------------------------------------------------- 메뉴
+    /** 메뉴: canonical_key로 찾아 UPDATE, 없으면 INSERT. 값이 같으면 쓰지 않는다. canonical_key → menu.id를 돌려준다. */
+    private static Map<String, Long> applyMenus(Connection c, CatalogSource src, Counts n) throws SQLException, ConflictException {
         List<String> conflicts = new ArrayList<>();
         Map<String, String> canonicalByCatalogKey = new HashMap<>();
         for (List<String> row : query(c, "SELECT catalog_key, canonical_key FROM menu WHERE catalog_key IS NOT NULL FOR UPDATE")) {
             canonicalByCatalogKey.put(row.get(0), row.get(1));
         }
-        String menuCols = "name, name_en, category, catalog_key, family_key, display_category, active, grid_eligible, "
-                + "search_eligible, expand_eligible, expand_order, variant_weight, exposure_group, mapping_status, "
-                + "original_category, image_status, image_note, feature_status, catalog_version, legacy_db_id, catalog_source_ref";
         Map<String, Long> ids = new HashMap<>();
-        Map<String, Integer> wantedOrder = new LinkedHashMap<>();
-        Map<String, Integer> currentOrder = new HashMap<>();
-        int menuIns = 0, menuUpd = 0, menuSame = 0;
-        try (PreparedStatement find = c.prepareStatement("SELECT id, catalog_order, " + menuCols + " FROM menu WHERE canonical_key = ? FOR UPDATE");
+        try (PreparedStatement find = c.prepareStatement("SELECT id, " + MENU_COLS + " FROM menu WHERE canonical_key = ? FOR UPDATE");
              PreparedStatement insert = c.prepareStatement("INSERT INTO menu (canonical_key, name, category, allergen_status, "
                      + "allergen_tags, source_ref) VALUES (?, ?, ?, 'UNKNOWN', JSON_ARRAY(), ?)", Statement.RETURN_GENERATED_KEYS);
-             PreparedStatement update = c.prepareStatement("UPDATE menu SET " + menuCols.replace(", ", "=?, ") + "=? WHERE id=?")) {
-            int order = 0;
+             PreparedStatement update = c.prepareStatement("UPDATE menu SET " + MENU_COLS.replace(", ", "=?, ") + "=? WHERE id=?")) {
             for (var r : src.rows("menu_catalog.tsv")) {
                 String key = src.canonicalOf.get(r.get("menu_key"));
-                wantedOrder.put(key, ++order);
                 String holder = canonicalByCatalogKey.get(r.get("menu_key"));
                 if (holder != null && !holder.equals(key)) {
                     conflicts.add(r.get("menu_key") + " 는 이미 다른 메뉴(" + holder + ")에 연결됨");
                     continue;
                 }
-                List<String> want = Arrays.asList(r.get("name_ko"), r.get("name_en"), r.get("suggested_legacy_category"),
-                        r.get("menu_key"), r.get("family_id"), CatalogSource.DISPLAY_CATEGORY.get(r.get("display_category")),
-                        r.get("active"), r.get("grid_eligible"), r.get("search_eligible"), r.get("expand_eligible"),
-                        r.get("expand_order"), r.get("variant_weight"), r.get("exposure_group"), r.get("mapping_status"),
-                        r.get("original_category"), r.get("image_status"), r.get("image_note"), r.get("feature_status"),
-                        CatalogSource.VERSION, r.get("existing_db_id"), r.get("source_ref"));
+                List<String> want = menuValues(r);
                 find.setString(1, key);
                 Long id = null;
-                List<String> have = null;
+                List<String> have = new ArrayList<>();
                 try (ResultSet rs = find.executeQuery()) {
                     if (rs.next()) {
                         id = rs.getLong(1);
-                        int co = rs.getInt(2);
-                        if (!rs.wasNull()) currentOrder.put(key, co);
-                        have = new ArrayList<>();
-                        for (int i = 3; i <= 2 + want.size(); i++) have.add(rs.getString(i));
+                        for (int i = 2; i <= 1 + want.size(); i++) have.add(rs.getString(i));
                     }
                 }
                 if (id == null) {
-                    insert.setString(1, key);
-                    insert.setString(2, r.get("name_ko"));
-                    insert.setString(3, r.get("suggested_legacy_category"));
-                    insert.setString(4, SOURCE_PREFIX + CatalogSource.VERSION + ":" + r.get("menu_key"));
+                    bind(insert, Arrays.asList(key, r.get("name_ko"), r.get("suggested_legacy_category"),
+                            SOURCE_PREFIX + CatalogSource.VERSION + ":" + r.get("menu_key")));
                     insert.executeUpdate();
                     try (ResultSet keys = insert.getGeneratedKeys()) { keys.next(); id = keys.getLong(1); }
-                    menuIns++;
+                    n.menuIns++;
                 } else if (want.equals(have)) {
-                    menuSame++;
+                    n.menuSame++;
                     ids.put(key, id);
                     continue;
                 } else {
-                    menuUpd++;
+                    n.menuUpd++;
                 }
                 ids.put(key, id);
                 List<String> params = new ArrayList<>(want);
@@ -159,35 +172,51 @@ public final class CatalogApplier {
             }
         }
         if (!conflicts.isEmpty()) throw new ConflictException(conflicts);
+        return ids;
+    }
 
-        // 카탈로그 순서: 바뀐 게 있으면 비우고 다시 쓴다 (UNIQUE 충돌 방지). 이전 카탈로그에서 빠진 메뉴는 순서를 비운다.
-        int removed = 0;
-        for (List<String> row : query(c, "SELECT canonical_key FROM menu WHERE catalog_order IS NOT NULL")) {
-            if (!wantedOrder.containsKey(row.get(0))) removed++;
+    /** MENU_COLS 순서의 값. */
+    private static List<String> menuValues(Map<String, String> r) {
+        return Arrays.asList(r.get("name_ko"), r.get("name_en"), r.get("suggested_legacy_category"),
+                r.get("menu_key"), r.get("family_id"), CatalogSource.DISPLAY_CATEGORY.get(r.get("display_category")),
+                r.get("active"), r.get("grid_eligible"), r.get("search_eligible"), r.get("expand_eligible"),
+                r.get("expand_order"), r.get("variant_weight"), r.get("exposure_group"), r.get("mapping_status"),
+                r.get("original_category"), r.get("image_status"), r.get("image_note"), r.get("feature_status"),
+                CatalogSource.VERSION, r.get("existing_db_id"), r.get("source_ref"));
+    }
+
+    /** 카탈로그 순서: 바뀐 게 있으면 비우고 다시 쓴다(UNIQUE 충돌 방지). 이전 카탈로그에서 빠진 메뉴는 순서를 비운다. */
+    private static void applyCatalogOrder(Connection c, CatalogSource src, Map<String, Long> ids, Counts n) throws SQLException {
+        Map<String, Integer> wanted = new HashMap<>();
+        int order = 0;
+        for (var r : src.rows("menu_catalog.tsv")) wanted.put(src.canonicalOf.get(r.get("menu_key")), ++order);
+        Map<String, Integer> current = new HashMap<>();
+        for (List<String> row : query(c, "SELECT canonical_key, catalog_order FROM menu WHERE catalog_order IS NOT NULL")) {
+            current.put(row.get(0), Integer.valueOf(row.get(1)));
+            if (!wanted.containsKey(row.get(0))) n.removed++;
         }
-        if (removed > 0 || !wantedOrder.equals(currentOrder)) {
-            exec(c, "UPDATE menu SET catalog_order = NULL WHERE catalog_order IS NOT NULL");
-            try (PreparedStatement ps = c.prepareStatement("UPDATE menu SET catalog_order = ? WHERE id = ?")) {
-                for (var e : wantedOrder.entrySet()) {
-                    ps.setInt(1, e.getValue());
-                    ps.setLong(2, ids.get(e.getKey()));
-                    ps.addBatch();
-                }
-                ps.executeBatch();
+        if (wanted.equals(current)) return;
+        exec(c, "UPDATE menu SET catalog_order = NULL WHERE catalog_order IS NOT NULL");
+        try (PreparedStatement ps = c.prepareStatement("UPDATE menu SET catalog_order = ? WHERE id = ?")) {
+            for (var e : wanted.entrySet()) {
+                ps.setInt(1, e.getValue());
+                ps.setLong(2, ids.get(e.getKey()));
+                ps.addBatch();
             }
+            ps.executeBatch();
         }
-        int inactivated = exec(c, "UPDATE menu SET active = FALSE WHERE catalog_order IS NULL AND active = TRUE AND " + DATA_MENU);
-        int untouched = Integer.parseInt(query(c, "SELECT COUNT(*) FROM menu WHERE catalog_order IS NULL AND active = TRUE AND NOT "
-                + DATA_MENU).get(0).get(0));
+    }
 
-        // ---------------------------------------------------------------- 별칭
-        int aliasIns = 0, aliasUpd = 0, aliasSame = 0;
-        Map<String, List<String>> existingAliases = new HashMap<>();
+    /** 별칭: 없으면 추가(catalog_added), 같은 메뉴면 상태만, 다른 메뉴의 별칭이면 중단. 빠진 카탈로그 별칭은 상태만 비운다. */
+    private static void applyAliases(Connection c, CatalogSource src, Map<String, Long> ids, Counts n)
+            throws SQLException, ConflictException {
+        Map<String, List<String>> existing = new HashMap<>();
         for (List<String> row : query(c, "SELECT a.alias_key, m.canonical_key, a.catalog_status, a.catalog_order "
                 + "FROM menu_alias a JOIN menu m ON m.id = a.menu_id FOR UPDATE")) {
-            existingAliases.put(row.get(0), row);
+            existing.put(row.get(0), row);
         }
-        Set<String> wantedAliases = new HashSet<>();
+        List<String> conflicts = new ArrayList<>();
+        Set<String> wanted = new HashSet<>();
         try (PreparedStatement ins = c.prepareStatement("INSERT INTO menu_alias (alias_key, menu_id, catalog_status, catalog_order, "
                 + "catalog_added) VALUES (?,?,?,?,TRUE)");
              PreparedStatement upd = c.prepareStatement("UPDATE menu_alias SET catalog_status = ?, catalog_order = ? WHERE alias_key = ?")) {
@@ -195,68 +224,63 @@ public final class CatalogApplier {
             for (var r : src.rows("menu_alias_suggestions.tsv")) {
                 String alias = r.get("alias"), key = src.canonicalOf.get(r.get("menu_key"));
                 String ord = String.valueOf(++order);
-                wantedAliases.add(alias);
-                List<String> have = existingAliases.get(alias);
+                wanted.add(alias);
+                List<String> have = existing.get(alias);
                 if (have == null) {
                     bind(ins, Arrays.asList(alias, String.valueOf(ids.get(key)), r.get("status"), ord));
                     ins.executeUpdate();
-                    aliasIns++;
+                    n.aliasIns++;
                 } else if (!have.get(1).equals(key)) {
                     conflicts.add("별칭 " + alias + " 는 이미 다른 메뉴(" + have.get(1) + ")의 별칭");
                 } else if (Objects.equals(have.get(2), r.get("status")) && Objects.equals(have.get(3), ord)) {
-                    aliasSame++;
+                    n.aliasSame++;
                 } else {
                     bind(upd, Arrays.asList(r.get("status"), ord, alias));
                     upd.executeUpdate();
-                    aliasUpd++;
+                    n.aliasUpd++;
                 }
             }
         }
         if (!conflicts.isEmpty()) throw new ConflictException(conflicts);
-        int aliasCleared = 0;
-        for (var e : existingAliases.entrySet()) {
-            if (e.getValue().get(2) != null && !wantedAliases.contains(e.getKey())) {
+        for (var e : existing.entrySet()) {
+            if (e.getValue().get(2) != null && !wanted.contains(e.getKey())) {
                 exec(c, "UPDATE menu_alias SET catalog_status = NULL, catalog_order = NULL WHERE alias_key = ?", e.getKey());
-                aliasCleared++;
+                n.aliasCleared++;
             }
         }
+    }
 
-        // ---------------------------------------------------------------- 특징·이유·관계·정책
+    /** 특징·이유·관계·정책: 사용자 데이터가 참조하지 않는 파생 표라, 내용이 다를 때만 통째로 다시 쓴다. */
+    private static void applyDerived(Connection c, CatalogSource src, Map<String, Long> ids, Counts n) throws SQLException {
         Map<String, List<List<String>>> want = derivedRows(src);
-        Map<String, List<List<String>>> have = new LinkedHashMap<>();
-        for (var e : DERIVED_SELECT.entrySet()) have.put(e.getKey(), sorted(query(c, e.getValue())));
-        boolean replace = false;
-        for (var e : want.entrySet()) if (!sorted(e.getValue()).equals(have.get(e.getKey()))) replace = true;
-        Map<String, Integer> derivedCounts = new LinkedHashMap<>();
-        want.forEach((k, v) -> derivedCounts.put(k, v.size()));
-        if (replace) {
-            for (String t : List.of("menu_independent_option", "menu_reason_option", "menu_feature_policy", "menu_feature",
-                    "tag_relation", "reason", "feature_tag")) {
-                exec(c, "DELETE FROM " + t);
-            }
-            insertAll(c, "INSERT INTO feature_tag (tag_id, category, name_ko, name_en, kind, review_status, strict_avoidance_enabled, "
-                    + "strict_label_ko, strict_label_en, display_order) VALUES (?,?,?,?,?,?,?,?,?,?)", want.get("feature_tag"), null);
-            insertAll(c, "INSERT INTO tag_relation (from_tag, to_tag, relation, rule_note, display_order) VALUES (?,?,?,?,?)",
-                    want.get("tag_relation"), null);
-            insertAll(c, "INSERT INTO reason (reason_id, tag_id, polarity, label_ko, label_en, generalize, review_status, "
-                    + "effect_tag_id, effect_direction, effect_scope, display_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)", want.get("reason"), null);
-            insertAll(c, "INSERT INTO menu_feature (menu_id, tag_id, state, basis, review_status) VALUES (?,?,?,?,?)",
-                    want.get("menu_feature"), ids);
-            insertAll(c, "INSERT INTO menu_feature_policy (menu_id, spicy_operational, crustacean_prompt_eligible, "
-                    + "crustacean_recipe_variable, eating_effort_prompt_candidate, allergy_safety_verified, "
-                    + "odor_transfer_prompt_candidate, self_cooking_prompt_candidate) VALUES (?,?,?,?,?,?,?,?)",
-                    want.get("menu_feature_policy"), ids);
-            insertAll(c, "INSERT INTO menu_reason_option (menu_id, polarity, reason_id, display_order, review_status, "
-                    + "label_ko_override, label_en_override, strict_eligible, veto_effect, veto_label_ko, veto_label_en, "
-                    + "strict_label_ko, strict_label_en, strict_target_tag, priority_class, effect_tag_id, effect_direction, "
-                    + "effect_scope) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", want.get("menu_reason_option"), ids);
-            insertAll(c, "INSERT INTO menu_independent_option (menu_id, option_id, label_ko, label_en, allowed_opinions, "
-                    + "requires_reason_id, effect_tag_id, effect_direction, scope, default_checked, safety_verified) "
-                    + "VALUES (?,?,?,?,?,?,?,?,?,?,?)", want.get("menu_independent_option"), ids);
+        want.forEach((k, v) -> n.derivedRows.put(k, v.size()));
+        for (var e : DERIVED_SELECT.entrySet()) {
+            if (!sorted(want.get(e.getKey())).equals(sorted(query(c, e.getValue())))) n.derivedReplaced = true;
         }
-
-        return new Summary(menuIns, menuUpd, menuSame, inactivated, removed, untouched, famIns, famUpd, famSame,
-                aliasIns, aliasUpd, aliasSame, aliasCleared, replace, derivedCounts);
+        if (!n.derivedReplaced) return;
+        for (String t : List.of("menu_independent_option", "menu_reason_option", "menu_feature_policy", "menu_feature",
+                "tag_relation", "reason", "feature_tag")) {
+            exec(c, "DELETE FROM " + t);
+        }
+        insertAll(c, "INSERT INTO feature_tag (tag_id, category, name_ko, name_en, kind, review_status, strict_avoidance_enabled, "
+                + "strict_label_ko, strict_label_en, display_order) VALUES (?,?,?,?,?,?,?,?,?,?)", want.get("feature_tag"), null);
+        insertAll(c, "INSERT INTO tag_relation (from_tag, to_tag, relation, rule_note, display_order) VALUES (?,?,?,?,?)",
+                want.get("tag_relation"), null);
+        insertAll(c, "INSERT INTO reason (reason_id, tag_id, polarity, label_ko, label_en, generalize, review_status, "
+                + "effect_tag_id, effect_direction, effect_scope, display_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)", want.get("reason"), null);
+        insertAll(c, "INSERT INTO menu_feature (menu_id, tag_id, state, basis, review_status) VALUES (?,?,?,?,?)",
+                want.get("menu_feature"), ids);
+        insertAll(c, "INSERT INTO menu_feature_policy (menu_id, spicy_operational, crustacean_prompt_eligible, "
+                + "crustacean_recipe_variable, eating_effort_prompt_candidate, allergy_safety_verified, "
+                + "odor_transfer_prompt_candidate, self_cooking_prompt_candidate) VALUES (?,?,?,?,?,?,?,?)",
+                want.get("menu_feature_policy"), ids);
+        insertAll(c, "INSERT INTO menu_reason_option (menu_id, polarity, reason_id, display_order, review_status, "
+                + "label_ko_override, label_en_override, strict_eligible, veto_effect, veto_label_ko, veto_label_en, "
+                + "strict_label_ko, strict_label_en, strict_target_tag, priority_class, effect_tag_id, effect_direction, "
+                + "effect_scope) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", want.get("menu_reason_option"), ids);
+        insertAll(c, "INSERT INTO menu_independent_option (menu_id, option_id, label_ko, label_en, allowed_opinions, "
+                + "requires_reason_id, effect_tag_id, effect_direction, scope, default_checked, safety_verified) "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?)", want.get("menu_independent_option"), ids);
     }
 
     /** DB에서 읽는 비교용 행. 메뉴는 canonical_key로 바꿔 읽는다(id는 환경마다 다름). 열 순서 = derivedRows와 같음. */

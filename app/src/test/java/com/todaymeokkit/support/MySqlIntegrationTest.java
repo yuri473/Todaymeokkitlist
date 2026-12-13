@@ -85,14 +85,21 @@ public abstract class MySqlIntegrationTest {
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'mfds-nutri-std:%'");
     }
 
-    /** V2 시드의 대표 메뉴 영문명. 카탈로그 반영이 바꾼 이름을 테스트 뒤에 되돌릴 때 쓴다. */
-    private static final String DEFAULT_NAME_EN = "CASE canonical_key WHEN '떡볶이' THEN 'Tteokbokki' WHEN '김밥' THEN 'Gimbap' "
-            + "WHEN '김치찌개' THEN 'Kimchi Stew' WHEN '삼겹살' THEN 'Grilled Pork Belly' WHEN '국밥' THEN 'Gukbap' "
-            + "WHEN '비빔밥' THEN 'Bibimbap' WHEN '닭갈비' THEN 'Dakgalbi' WHEN '짜장면' THEN 'Jajangmyeon' "
-            + "WHEN '짬뽕' THEN 'Jjamppong' WHEN '마라탕' THEN 'Malatang' WHEN '초밥' THEN 'Sushi' WHEN '라멘' THEN 'Ramen' "
-            + "WHEN '돈가스' THEN 'Pork Cutlet' WHEN '피자' THEN 'Pizza' WHEN '파스타' THEN 'Pasta' WHEN '햄버거' THEN 'Burger' "
-            + "WHEN '치킨' THEN 'Fried Chicken' WHEN '쌀국수' THEN 'Pho' WHEN '샤브샤브' THEN 'Shabu-shabu' "
-            + "WHEN '샐러드' THEN 'Salad' ELSE name_en END";
+    /** 대표 메뉴 20개의 마이그레이션 직후 값 (canonical_key → name, name_en, category). V2 시드 파일에서 읽는다. */
+    private static final java.util.Map<String, String[]> DEFAULT_MENUS = readDefaultSeed();
+
+    private static java.util.Map<String, String[]> readDefaultSeed() {
+        try (var in = MySqlIntegrationTest.class.getResourceAsStream("/db/migration/V2__seed_default_menus.sql")) {
+            String sql = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            var m = java.util.regex.Pattern.compile("\\('([^']+)',\\s*'([^']+)',\\s*'([^']+)',\\s*'([^']+)',").matcher(sql);
+            java.util.Map<String, String[]> out = new java.util.LinkedHashMap<>();
+            while (m.find()) out.put(m.group(1), new String[]{m.group(2), m.group(3), m.group(4)});
+            if (out.size() != 20) throw new IllegalStateException("V2 시드에서 대표 메뉴 20개를 읽지 못했습니다: " + out.size());
+            return out;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
 
     /**
      * 카탈로그 반영(Builder catalog --apply)을 되돌려 마이그레이션 직후 상태로 만든다 (docs/CONTRACT.md §2).
@@ -113,7 +120,9 @@ public abstract class MySqlIntegrationTest {
                 + "image_status = NULL, image_note = NULL, feature_status = NULL, catalog_version = NULL, "
                 + "catalog_order = NULL, legacy_db_id = NULL, catalog_source_ref = NULL "
                 + "WHERE catalog_key IS NOT NULL OR family_key IS NOT NULL OR catalog_order IS NOT NULL OR NOT active");
-        jdbc.update("UPDATE menu SET name = canonical_key, name_en = " + DEFAULT_NAME_EN + " WHERE default_position IS NOT NULL");
+        DEFAULT_MENUS.forEach((key, v) -> jdbc.update(
+                "UPDATE menu SET name = ?, name_en = ?, category = ? WHERE canonical_key = ? AND default_position IS NOT NULL",
+                v[0], v[1], v[2], key));
         jdbc.update("DELETE FROM menu_family");
     }
 
