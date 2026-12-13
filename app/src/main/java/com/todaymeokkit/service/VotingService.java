@@ -453,25 +453,16 @@ public class VotingService {
                 }
             }
             case RECOMMEND -> {
-                Map<Long, Integer> counts = new HashMap<>();
-                for (Ballot ballot : effective.values()) {
-                    for (Long id : payloads.read(ballot.getPayload(), Payloads.Suggest.class).menuIds()) {
-                        counts.merge(id, 1, Integer::sum);
-                    }
-                }
-                int top = 0;
-                List<Long> winners = new ArrayList<>();
-                for (Long id : candidates) {
-                    int count = counts.getOrDefault(id, 0);
-                    if (count == 0 || count < top) continue;
-                    if (count > top) {
-                        top = count;
-                        winners.clear();
-                    }
-                    winners.add(id);
-                }
-                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, counts, Map.of(), winners)), now);
-                room.close(winners.isEmpty() ? CloseReason.RECOMMENDATION_FAILED : CloseReason.RECOMMENDED, now);
+                // 최종 수용 판정 (명세 §10.6): 전원 수용 앞 2개(이름순), 없으면 상위 2개, 0표 제외. 재추천 반복 없음.
+                Map<Long, RoomMenu> byId = new HashMap<>();
+                roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> byId.put(m.getId(), m));
+                Map<Long, List<Long>> votes = new HashMap<>();
+                effective.forEach((seat, b) -> votes.put(seat, payloads.read(b.getPayload(), Payloads.Suggest.class).menuIds()));
+                Acceptance.Result accepted = Acceptance.decide(candidates, votes, members,
+                        id -> byId.get(id).getName(), id -> byId.get(id).getNameKey());
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, accepted.counts(), Map.of(),
+                        accepted.selected(), null, List.of(accepted.status().name()), null)), now);
+                room.close(accepted.selected().isEmpty() ? CloseReason.RECOMMENDATION_FAILED : CloseReason.RECOMMENDED, now);
             }
             case MAJORITY -> {
                 // 결선: 공동 최고 계열 중 하나. 재동점이면 그 계열들 사이 균등 룰렛 1회, 0표면 공동 종료 (명세 §9.3)
