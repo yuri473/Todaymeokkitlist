@@ -979,22 +979,22 @@
       return;
     }
     const box = el('div');
-    if (r.decision) {
-      box.append(menuPhoto(r.decision), el('p', { class: 'muted', text: t('result.decided') }),
-        el('p', { class: 'final-menu', text: (EN && r.decision.nameEn) ? r.decision.nameEn : r.decision.name }),
-        el('p', { class: 'muted small', text: t('result.method.' + r.decision.method) }));
+    // 통합 결과 (RoomResults): 단독·공동 종료·전원/공동/부분 수용·미결정 (명세 §11)
+    const res = r.result;
+    if (res && res.items.length) {
+      box.append(el('p', { class: 'muted', text: t('result.type.' + res.type) }));
+      const list = el('div', { class: 'result-items' + (res.items.length > 1 ? ' multi' : '') });
+      for (const it of res.items) {
+        const card = el('div', { class: 'result-item' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
+          el('p', { class: 'final-menu', text: (EN && it.nameEn) ? it.nameEn : it.name }));
+        if (it.family && it.menuIds.length > 1) card.append(el('p', { class: 'muted small', text: t('tie.kinds', { list: names(it.menuIds) }) }));
+        if (it.accepted != null) card.append(el('p', { text: t('result.accepted', { n: it.accepted, total: res.members }) }));
+        list.append(card);
+      }
+      box.append(list);
+      if (res.method) box.append(el('p', { class: 'muted small', text: t('result.method.' + res.method) }));
     } else {
       box.append(el('p', { class: 'final-reason', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
-    }
-
-    if (r.recommendation && r.recommendation.winners.length) {
-      const rec = r.recommendation;
-      for (const c of rec.counts) {
-        if (!rec.winners.includes(c.id)) continue;
-        box.append(menuPhoto(c), el('p', { class: 'final-menu', text: menuName(c) }),
-          el('p', { text: t('progress', { done: c.count, total: rec.members }) }),
-          el('p', { class: 'muted', text: t(c.count === rec.members ? 'recommend.common' : 'recommend.top') }));
-      }
     }
     if (r.closeReason === 'RECOMMENDATION_FAILED' || r.closeReason === 'ALL_VETOED') {
       box.append(el('p', { class: 'notice-box', text: t('recommend.alternative') }));

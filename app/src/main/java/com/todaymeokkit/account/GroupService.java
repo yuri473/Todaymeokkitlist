@@ -32,7 +32,9 @@ public class GroupService {
     public record Summary(String id, String name, boolean owner, int memberCount) {}
     public record MenuItem(int position, String menuId, String name, String nameEn, String category) {}
     public record Member(String userId, String displayName, boolean owner, Instant joinedAt) {}
-    public record History(Instant closedAt, String finalMenu, String finalMenuEn, String code, boolean participated) {}
+    /** finalMenu: 결과 한 줄 이름(복수 결과는 " · "로 연결, 미결정은 null). resultType: RoomResults.Type. */
+    public record History(Instant closedAt, String finalMenu, String finalMenuEn, String code, boolean participated,
+                          String resultType, List<com.todaymeokkit.service.RoomResults.Item> items) {}
     public record Recommendation(String key, String name, String nameEn, String category, int rooms) {}
     public record Detail(String id, String name, boolean owner, List<MenuItem> menus, List<Member> members,
                          List<History> history, List<Recommendation> recommendations) {}
@@ -45,7 +47,7 @@ public class GroupService {
     private final MenuCatalog menuCatalog;
     private final AppUserRepository users;
     private final BattleRoomRepository rooms;
-    private final RoomDecisionRepository decisions;
+    private final com.todaymeokkit.service.RoomResults results;
     private final RoomMenuRepository roomMenus;
     private final RoomPhaseRepository phases;
     private final ParticipantRepository participants;
@@ -54,7 +56,7 @@ public class GroupService {
 
     public GroupService(MenuGroupRepository groups, GroupMemberRepository members, GroupMenuRepository groupMenus,
                         MenuRepository menus, MenuCatalog menuCatalog, AppUserRepository users, BattleRoomRepository rooms,
-                        RoomDecisionRepository decisions, RoomMenuRepository roomMenus, RoomPhaseRepository phases,
+                        com.todaymeokkit.service.RoomResults results, RoomMenuRepository roomMenus, RoomPhaseRepository phases,
                         ParticipantRepository participants, Payloads payloads, Clock clock) {
         this.groups = groups;
         this.members = members;
@@ -63,7 +65,7 @@ public class GroupService {
         this.menuCatalog = menuCatalog;
         this.users = users;
         this.rooms = rooms;
-        this.decisions = decisions;
+        this.results = results;
         this.roomMenus = roomMenus;
         this.phases = phases;
         this.participants = participants;
@@ -105,11 +107,11 @@ public class GroupService {
                 .toList();
         List<History> history = new ArrayList<>();
         for (BattleRoom r : rooms.findClosedByGroup(g.getId(), RoomState.CLOSED)) {
-            var menu = decisions.findById(r.getId()).flatMap(d -> roomMenus.findById(d.getRoomMenuId()));
+            var result = results.of(r).orElseThrow();
             boolean participated = participants.findByRoomIdAndUserId(r.getId(), userId).filter(Participant::isActive).isPresent();
             // 날짜·최종 메뉴만. 방 코드는 당시 참여자에게만(상세는 참여자 전용)
-            history.add(new History(r.getClosedAt(), menu.map(RoomMenu::getName).orElse(null),
-                    menu.map(RoomMenu::getNameEn).orElse(null), participated ? r.getCode() : null, participated));
+            history.add(new History(r.getClosedAt(), result.label(false), result.label(true),
+                    participated ? r.getCode() : null, participated, result.type().name(), result.items()));
         }
         return new Detail(g.getId().toString(), g.getName(), owner, items, memberList, history,
                 owner ? recommendations(g.getId(), items) : List.of());

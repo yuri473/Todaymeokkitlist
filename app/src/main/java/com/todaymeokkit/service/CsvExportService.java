@@ -19,16 +19,27 @@ public class CsvExportService {
     private final RoomAccess access;
     private final RoomPhaseRepository phases;
     private final RoomMenuRepository roomMenus;
-    private final RoomDecisionRepository decisions;
+    private final RoomResults results;
     private final Payloads payloads;
 
     public CsvExportService(RoomAccess access, RoomPhaseRepository phases, RoomMenuRepository roomMenus,
-                            RoomDecisionRepository decisions, Payloads payloads) {
+                            RoomResults results, Payloads payloads) {
         this.access = access;
         this.phases = phases;
         this.roomMenus = roomMenus;
-        this.decisions = decisions;
+        this.results = results;
         this.payloads = payloads;
+    }
+
+    /**
+     * 실제로 결정·수용된 방 메뉴 ID (RoomResults와 같은 원천). 계열로 결정되면 유효 세부 메뉴 모두,
+     * 재추천이면 출력된 1–2개. 공동 종료·미결정은 비어 있다.
+     */
+    private Set<Long> finalIds(BattleRoom room) {
+        Set<Long> ids = new HashSet<>();
+        results.of(room).filter(s -> s.type() != RoomResults.Type.TIE_ENDED && s.type() != RoomResults.Type.UNDECIDED)
+                .ifPresent(s -> s.items().forEach(i -> i.menuIds().forEach(id -> ids.add(Long.valueOf(id)))));
+        return ids;
     }
 
     @Transactional(readOnly = true)
@@ -42,7 +53,7 @@ public class CsvExportService {
         if (veto.isPresent()) {
             Payloads.Outcome o = payloads.read(veto.get().getOutcome(), Payloads.Outcome.class);
             Set<Long> survivors = new HashSet<>(o.next());
-            Long finalId = decisions.findById(room.getId()).map(RoomDecision::getRoomMenuId).orElse(null);
+            Set<Long> finals = finalIds(room);
             Map<Long, RoomMenu> byId = new HashMap<>();
             roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> byId.put(m.getId(), m));
             for (Long id : payloads.readIds(veto.get().getCandidates())) {
@@ -51,7 +62,7 @@ public class CsvExportService {
                         .append(survivors.contains(id)).append(',')
                         .append(r.getOrDefault(VetoReason.PREFERENCE.name(), List.of()).size()).append(',')
                         .append(r.getOrDefault(VetoReason.CANNOT_EAT.name(), List.of()).size()).append(',')
-                        .append(id.equals(finalId)).append("\r\n");
+                        .append(finals.contains(id)).append("\r\n");
             }
         }
         return out.toString().getBytes(StandardCharsets.UTF_8);
@@ -68,7 +79,14 @@ public class CsvExportService {
         boolean english = "en".equals(locale.getLanguage());
         StringBuilder out = new StringBuilder("﻿");
         out.append(english ? "menu,stage,selected_count,status" : "메뉴,단계,의견인원,상태").append("\r\n");
-        Long winner = decisions.findById(room.getId()).map(RoomDecision::getRoomMenuId).orElse(null);
+        Set<Long> finals = finalIds(room);
+        RoomResults.Type type = results.of(room).map(RoomResults.Summary::type).orElse(RoomResults.Type.UNDECIDED);
+        // 부분 수용은 확정·전원 합의로 표현하지 않는다 (명세 U11)
+        String finalStatus = switch (type) {
+            case ALL_ACCEPTED, JOINT_ACCEPTED -> english ? "Accepted by all" : "전원 수용";
+            case PARTIAL_ACCEPTED -> english ? "Partly accepted" : "부분 수용";
+            default -> english ? "Decided" : "확정";
+        };
         for (PhaseKind kind : List.of(PhaseKind.SUGGEST, PhaseKind.MAJORITY, PhaseKind.RECOMMEND)) {
             var phase = phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), kind);
             if (phase.isEmpty() || phase.get().getOutcome() == null || phase.get().getOutcome().contains("\"aborted\"")) continue;
@@ -85,7 +103,7 @@ public class CsvExportService {
                 RoomMenu menu = roomMenus.findById(id).orElseThrow();
                 String name = english && menu.getNameEn() != null ? menu.getNameEn() : menu.getName();
                 String status = english ? "Recorded" : "기록";
-                if (id.equals(winner)) status = english ? "Decided" : "확정";
+                if (finals.contains(id)) status = finalStatus;
                 else if (kind == PhaseKind.RECOMMEND && outcome.next().contains(id))
                     status = english ? "Recommended" : "추천";
                 out.append(CsvSupport.cell(name, true)).append(',').append(stage).append(',')

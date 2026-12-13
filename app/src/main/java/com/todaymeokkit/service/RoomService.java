@@ -32,13 +32,15 @@ public class RoomService {
     private final Payloads payloads;
     private final GroupService groups;
     private final RoomGridService grid;
+    private final MenuCatalog menuCatalog;
     private final Clock clock;
     private final AppProperties props;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
                        RoomAccess access, RoomViewAssembler views, Payloads payloads, GroupService groups,
-                       RoomGridService grid, Clock clock, AppProperties props) {
+                       RoomGridService grid, Clock clock, AppProperties props, MenuCatalog menuCatalog) {
+        this.menuCatalog = menuCatalog;
         this.grid = grid;
         this.groups = groups;
         this.rooms = rooms;
@@ -286,7 +288,8 @@ public class RoomService {
         for (Menu menu : list) {
             if (kept.contains(menu.getCanonicalKey())) continue;
             while (usedPositions.contains(position)) position++;
-            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, origin, position));
+            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, origin, position,
+                    menuCatalog.familyKey(menu.getCanonicalKey())));
             usedPositions.add(position);
         }
     }

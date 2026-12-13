@@ -12,21 +12,21 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MyRoomsService {
     public record ActiveRoom(String code, String title, String state, boolean host) {}
+    /** finalMenu: 결과 한 줄 이름(복수 결과는 " · "로 연결, 미결정은 null). resultType: RoomResults.Type. */
     public record PastRoom(String code, String title, java.time.Instant closedAt, String finalMenu,
-                           String finalMenuEn, String closeReason) {}
+                           String finalMenuEn, String closeReason, String resultType,
+                           List<com.todaymeokkit.service.RoomResults.Item> items) {}
     public record History(List<ActiveRoom> active, List<PastRoom> past) {}
 
     private final ParticipantRepository participants;
     private final BattleRoomRepository rooms;
-    private final RoomDecisionRepository decisions;
-    private final RoomMenuRepository roomMenus;
+    private final com.todaymeokkit.service.RoomResults results;
 
     public MyRoomsService(ParticipantRepository participants, BattleRoomRepository rooms,
-                          RoomDecisionRepository decisions, RoomMenuRepository roomMenus) {
+                          com.todaymeokkit.service.RoomResults results) {
         this.participants = participants;
         this.rooms = rooms;
-        this.decisions = decisions;
-        this.roomMenus = roomMenus;
+        this.results = results;
     }
 
     @Transactional(readOnly = true)
@@ -43,10 +43,10 @@ public class MyRoomsService {
             if (r.getState() != RoomState.CLOSED) {
                 active.add(new ActiveRoom(r.getCode(), r.getTitle(), r.getState().name(), r.isHost(seat)));
             } else {
-                var menu = decisions.findById(r.getId()).flatMap(d -> roomMenus.findById(d.getRoomMenuId()));
+                var result = results.of(r).orElseThrow();
                 past.add(new PastRoom(r.getCode(), r.getTitle(), r.getClosedAt(),
-                        menu.map(RoomMenu::getName).orElse(null), menu.map(RoomMenu::getNameEn).orElse(null),
-                        r.getCloseReason()));
+                        result.label(false), result.label(true), r.getCloseReason(), result.type().name(),
+                        result.items()));
             }
         }
         past.sort(Comparator.comparing(PastRoom::closedAt, Comparator.nullsLast(Comparator.reverseOrder())));

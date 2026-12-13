@@ -78,8 +78,10 @@ public class RoomMenu {
         return m;
     }
 
-    public static RoomMenu fromCatalog(Long roomId, Menu menu, MenuOrigin origin, int position) {
+    /** familyKey: 카탈로그 계열 (MenuCatalog.familyKey). 모르면 null. */
+    public static RoomMenu fromCatalog(Long roomId, Menu menu, MenuOrigin origin, int position, String familyKey) {
         RoomMenu m = new RoomMenu();
+        m.familyKey = familyKey;
         m.roomId = roomId;
         m.catalogMenuId = menu.getId();
         m.nameKey = menu.getCanonicalKey();
@@ -96,8 +98,9 @@ public class RoomMenu {
      * catalogMenuId는 같은 DB의 menu.id이고, 카탈로그가 아직 DB에 반영되지 않았으면 null이다(name_key로 연결).
      */
     public static RoomMenu catalogPick(Long roomId, String canonicalKey, String name, String nameEn, MenuCategory category,
-                                       Long catalogMenuId, int position) {
+                                       Long catalogMenuId, int position, String familyKey) {
         RoomMenu m = new RoomMenu();
+        m.familyKey = familyKey;
         m.roomId = roomId;
         m.catalogMenuId = catalogMenuId;
         m.nameKey = canonicalKey;
@@ -122,8 +125,9 @@ public class RoomMenu {
 
     /** CSV 후보. 이름은 원문 그대로, 카탈로그와 같은 메뉴면 연결만 해 둔다. */
     public static RoomMenu csv(Long roomId, String nameKey, String name, MenuCategory category, Long catalogMenuId,
-                               int position) {
+                               int position, String familyKey) {
         RoomMenu m = new RoomMenu();
+        m.familyKey = familyKey;
         m.roomId = roomId;
         m.catalogMenuId = catalogMenuId;
         m.nameKey = nameKey;

@@ -15,9 +15,12 @@ public class RecommendationService {
     private final BallotRepository ballots;
     private final ParticipantRepository participants;
     private final Payloads payloads;
+    private final MenuCatalog menuCatalog;
 
     public RecommendationService(FoodFeatures features, MenuRepository catalog, RoomMenuRepository roomMenus,
-            RoomPhaseRepository phases, BallotRepository ballots, ParticipantRepository participants, Payloads payloads) {
+            RoomPhaseRepository phases, BallotRepository ballots, ParticipantRepository participants, Payloads payloads,
+            MenuCatalog menuCatalog) {
+        this.menuCatalog = menuCatalog;
         this.features = features;
         this.catalog = catalog;
         this.roomMenus = roomMenus;
@@ -171,7 +174,8 @@ public class RecommendationService {
             if (families.getOrDefault(family, 0) >= 2) continue;
             RoomMenu menu = byKey.get(item.food().key());
             if (menu == null) {
-                menu = roomMenus.saveAndFlush(RoomMenu.fromCatalog(room.getId(), item.menu(), MenuOrigin.CATALOG, ++position));
+                menu = roomMenus.saveAndFlush(RoomMenu.fromCatalog(room.getId(), item.menu(), MenuOrigin.CATALOG, ++position,
+                        menuCatalog.familyKey(item.menu().getCanonicalKey())));
             }
             result.add(menu.getId());
             families.merge(family, 1, Integer::sum);
