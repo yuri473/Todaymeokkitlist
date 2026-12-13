@@ -212,3 +212,14 @@ a { color: #9e381c; }
 @media (prefers-reduced-motion: reduce) { .menu-card.flash { transition: none; } }
 .menu-grid > .expand-panel { grid-column: 1 / -1; margin: 0; }
 .bottom-bar .selected-summary { margin: 0 0 8px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+
+/* 2차 일반 불호 → 절대 제외: 상태를 색과 글자 표시로 함께 구분한다 (U07) */
+.step-label { margin: 0; font-size: .85rem; font-weight: 650; color: #5a5249; }
+.menu-card .opinion-tag { min-height: 1.2em; font-size: .8rem; font-weight: 650; }
+.menu-card.disliked[aria-pressed="true"] { border-color: #a86200; background: #fff5e0; }
+.menu-card.disliked .opinion-tag { color: #7a4700; }
+.menu-card.excluded[aria-pressed="true"] { border-color: #b3261e; background: #fdeceb; }
+.menu-card.excluded .opinion-tag { color: #8c1d18; }
+.menu-card.excluded .opinion-tag::before { content: "✕ "; }
+.menu-card.own { opacity: .72; }
+.menu-card .opinion-tag.own { color: #5a5249; font-weight: 500; }

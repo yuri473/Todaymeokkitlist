@@ -30,7 +30,7 @@
 
   // 단계별 로컬 선택 상태 (phaseId 기준)
   let editing = false;
-  let draft = { phaseId: null, suggest: [], custom: [], vetoes: {}, majority: null, category: 'KOREAN', vetoFilter: 'ALL' };
+  let draft = { phaseId: null, suggest: [], custom: [], dislikes: [], excludes: [], vetoStep: 'DISLIKE', majority: null, category: 'KOREAN' };
 
   // ------------------------------------------------------------ 작은 도우미
 
@@ -76,7 +76,7 @@
 
     if (draft.phaseId !== v.phaseId) {
       editing = false;
-      draft = { phaseId: v.phaseId, suggest: [], custom: [], vetoes: {}, majority: null, category: 'KOREAN', vetoFilter: 'ALL' };
+      draft = { phaseId: v.phaseId, suggest: [], custom: [], dislikes: [], excludes: [], vetoStep: 'DISLIKE', majority: null, category: 'KOREAN' };
     }
     const g = v.game || {};
     const key = [v.state, v.phaseId, v.self.submitted, v.self.host, v.menus.length,
@@ -535,66 +535,123 @@
     }
   }
 
-  // ------------------------------------------------------------ 2차 싫은 메뉴 빼기
+  // ------------------------------------------------------------ 2차 일반 불호 → 절대 제외 (명세 §9.1, U07)
+  // 화면1에서 별로인 메뉴 D를 모두 고르고, 화면2에서 그중 꼭 뺄 메뉴 X를 고른다. X ⊆ D ⊆ 후보.
+  // 두 화면 사이에 다른 사람을 기다리지 않고, 마지막에 한 번만 제출한다.
+  // 서버 표는 메뉴마다 의견 하나: X는 CANNOT_EAT, D−X는 PREFERENCE.
 
   function stageVeto(stage, v) {
     if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.vetoes) || [];
-      stage.append(el('p', {
-        text: mine.length ? t('veto.mine', { list: mine.map((x) => names([x.menuId]) + '(' + t('veto.' + x.reason) + ')').join(', ') })
-          : t('veto.mineNone'),
-      }), el('p', { class: 'muted', text: t('submittedWait') }));
+      const of = (reason) => mine.filter((x) => x.reason === reason).map((x) => x.menuId);
+      const dislikes = of('PREFERENCE'), excludes = of('CANNOT_EAT');
+      if (!mine.length) stage.append(el('p', { text: t('dislike.mineNone') }));
+      if (dislikes.length) stage.append(el('p', { text: t('dislike.mineDislike', { list: names(dislikes) }) }));
+      if (excludes.length) stage.append(el('p', { text: t('dislike.mineExclude', { list: names(excludes) }) }));
+      stage.append(el('p', { class: 'muted', text: t('submittedWait') }));
       setActions(button(t('editBallot'), () => {
-        draft.vetoes = {};
-        for (const entry of mine) draft.vetoes[entry.menuId] = entry.reason;
+        draft.dislikes = mine.map((x) => x.menuId);
+        draft.excludes = excludes;
+        draft.vetoStep = 'DISLIKE';
         editing = true; stageKey = null; render(view);
       }, 'primary block'));
       return;
     }
-    stage.append(el('p', { text: t('veto.lead') }));
+    // 후보 순서를 따르고, 후보가 아닌 값은 버린다 (재접속·후보 변경 대비)
+    draft.dislikes = v.candidateIds.filter((id) => draft.dislikes.includes(id) && !v.mySuggestions.includes(id));
+    draft.excludes = draft.dislikes.filter((id) => draft.excludes.includes(id));
+    if (draft.vetoStep === 'EXCLUDE' && draft.dislikes.length) vetoExcludeStep(stage, v);
+    else vetoDislikeStep(stage, v);
+  }
 
-    const filters = el('div', { class: 'chips', role: 'group' });
-    for (const f of ['ALL', 'MINE', 'VETOED']) {
-      filters.append(el('button', {
-        type: 'button', class: 'chip', 'aria-pressed': String(draft.vetoFilter === f),
-        text: t('veto.filter.' + { ALL: 'all', MINE: 'mine', VETOED: 'vetoed' }[f]),
-        onclick: () => { draft.vetoFilter = f; stageKey = null; render(view); },
-      }));
-    }
-    stage.append(filters);
+  function rerenderStage() { stageKey = null; render(view); window.scrollTo(0, 0); }
 
-    const list = el('ul', { class: 'list veto-list' });
-    const visible = v.candidateIds.filter((id) =>
-      draft.vetoFilter === 'ALL' || (draft.vetoFilter === 'MINE' ? v.mySuggestions.includes(id) : !!draft.vetoes[id]));
-    if (!visible.length) list.append(el('li', { class: 'muted', text: t('veto.empty') }));
-    for (const id of visible) {
+  function opinionCard(m, pressed, label, onclick) {
+    return el('button', {
+      type: 'button', class: 'menu-card' + (pressed ? ' ' + label.cls : ''), 'data-menu-id': m.id,
+      'aria-pressed': String(pressed), onclick,
+    }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
+      el('small', { class: 'opinion-tag', text: pressed ? label.text : '' }));
+  }
+
+  function vetoDislikeStep(stage, v) {
+    draft.vetoStep = 'DISLIKE';
+    stage.append(el('p', { class: 'step-label', text: t('dislike.step', { n: 1 }) }),
+      el('h2', { text: t('dislike.title') }), el('p', { class: 'muted', text: t('dislike.lead') }));
+    const grid = el('div', { class: 'menu-grid opinion-grid' });
+    const label = { cls: 'disliked', text: t('dislike.tag') };
+    for (const id of v.candidateIds) {
       const m = menuById(id);
       if (v.mySuggestions.includes(id)) {
-        list.append(el('li', null, menuPhoto(m), el('strong', { text: menuName(m) }),
-          el('small', { class: 'muted', text: t('veto.own') })));
+        grid.append(el('div', { class: 'menu-card static own', 'aria-disabled': 'true' }, menuPhoto(m),
+          el('span', { class: 'menu-name', text: menuName(m) }), el('small', { class: 'opinion-tag own', text: t('dislike.own') })));
         continue;
       }
-      const group = el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': menuName(m) });
-      for (const reason of ['', 'PREFERENCE', 'CANNOT_EAT']) {
-        const name = 'veto-' + id;
-        const inputId = name + '-' + (reason || 'keep');
-        const radio = el('input', { type: 'radio', name, id: inputId, value: reason, checked: (draft.vetoes[id] || '') === reason });
-        radio.addEventListener('change', () => { if (reason) draft.vetoes[id] = reason; else delete draft.vetoes[id]; refresh(); });
-        group.append(radio, el('label', { for: inputId, text: reason ? t('veto.' + reason) : t('veto.keep') }));
-      }
-      list.append(el('li', null, menuPhoto(m), el('span', { class: 'name', text: menuName(m) }), group));
+      const card = opinionCard(m, draft.dislikes.includes(id), label, () => {
+        if (draft.dislikes.includes(id)) {
+          draft.dislikes = draft.dislikes.filter((x) => x !== id);
+          draft.excludes = draft.excludes.filter((x) => x !== id); // X ⊆ D 유지
+        } else {
+          draft.dislikes.push(id);
+        }
+        const on = draft.dislikes.includes(id);
+        card.className = 'menu-card' + (on ? ' disliked' : '');
+        card.setAttribute('aria-pressed', String(on));
+        card.querySelector('.opinion-tag').textContent = on ? label.text : '';
+        refresh();
+      });
+      grid.append(card);
     }
-    stage.append(list, el('p', { class: 'notice-box', text: t('veto.disclosure') }));
+    stage.append(grid, el('p', { class: 'notice-box', text: t('veto.disclosure') }));
 
-    const submit = button('', () => {
-      const vetoes = Object.entries(draft.vetoes).map(([menuId, reason]) => ({ menuId, reason }));
-      const msg = vetoes.length ? t('veto.confirm', { n: vetoes.length }) : t('veto.confirmNone');
-      if (!confirm(msg)) return; // 2차만 확인창 (명세 §4)
-      submitBallot(v, { vetoes });
+    const next = button('', () => {
+      if (!draft.dislikes.length) { submitVetoes(v); return; } // 불호가 없으면 둘째 화면 생략
+      draft.vetoStep = 'EXCLUDE'; rerenderStage();
     }, 'primary block');
-    function refresh() { submit.textContent = Object.keys(draft.vetoes).length ? t('veto.submit') : t('veto.none'); }
+    function refresh() {
+      const n = draft.dislikes.length;
+      next.textContent = n ? t('dislike.next', { n }) : t('dislike.none');
+    }
     refresh();
-    setActions(submit);
+    setActions(next);
+  }
+
+  function vetoExcludeStep(stage, v) {
+    stage.append(el('p', { class: 'step-label', text: t('dislike.step', { n: 2 }) }),
+      el('h2', { text: t('exclude.title') }), el('p', { class: 'muted', text: t('exclude.lead') }),
+      el('p', { class: 'notice-box', text: t('exclude.warn') }));
+    const grid = el('div', { class: 'menu-grid opinion-grid' });
+    const label = { cls: 'excluded', text: t('exclude.tag') };
+    for (const id of draft.dislikes) {
+      const m = menuById(id);
+      const card = opinionCard(m, draft.excludes.includes(id), label, () => {
+        if (draft.excludes.includes(id)) draft.excludes = draft.excludes.filter((x) => x !== id);
+        else draft.excludes.push(id);
+        const on = draft.excludes.includes(id);
+        card.className = 'menu-card' + (on ? ' excluded' : '');
+        card.setAttribute('aria-pressed', String(on));
+        card.querySelector('.opinion-tag').textContent = on ? label.text : '';
+        refresh();
+      });
+      grid.append(card);
+    }
+    stage.append(grid);
+
+    const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'block');
+    const done = button('', () => submitVetoes(v), 'primary block');
+    function refresh() {
+      const n = draft.excludes.length;
+      done.textContent = n ? t('exclude.done', { n }) : t('exclude.doneNone');
+    }
+    refresh();
+    setActions(done, back);
+  }
+
+  function submitVetoes(v) {
+    const vetoes = draft.dislikes.map((menuId) =>
+      ({ menuId, reason: draft.excludes.includes(menuId) ? 'CANNOT_EAT' : 'PREFERENCE' }));
+    draft.vetoStep = 'DISLIKE';
+    submitBallot(v, { vetoes });
   }
 
   function submitBallot(v, data) {
