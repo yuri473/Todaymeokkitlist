@@ -10,5 +10,10 @@ for src in sorted((here / 'src').glob('*.html')):
         cur = m.group(1)
         return re.sub(r'CUR-(\w+)', lambda t: 'aria-current="page"' if t.group(1) == cur else '', tabs)
     body = re.sub(r'\{\{tabs:(\w+)\}\}', tabbar, body)
+    # 받지 못한 사진은 제품과 같은 '사진 없음' 상태(이름 첫 글자)로 그린다
+    def photo(m):
+        name = m.group(1)
+        return m.group(0) if (here / 'photos' / f'{name}.jpg').exists() else f'<b class="initial" aria-hidden="true">{name[0]}</b>'
+    body = re.sub(r'<img src="photos/([^".]+)\.jpg" alt="[^"]*">', photo, body)
     (here / src.name).write_text(head + f'<title>{title}</title></head>\n<body>\n' + body + '\n</body></html>\n')
     print(src.name)
