@@ -33,7 +33,7 @@ import org.springframework.web.servlet.LocaleResolver;
 public class RateLimitFilter extends OncePerRequestFilter {
     static final Duration WINDOW = Duration.ofMinutes(1);
     private static final Pattern LIMITED = Pattern.compile(
-            "^(/api/rooms|/api/rooms/[^/]+/participants|/rooms|/join/[^/]+)$");
+            "^(/api/rooms|/api/rooms/[^/]+/participants|/api/duels|/api/duels/[^/]+/players|/rooms|/join/[^/]+)$");
 
     private final Map<String, Deque<Instant>> hits = new ConcurrentHashMap<>();
     private final Clock clock;
