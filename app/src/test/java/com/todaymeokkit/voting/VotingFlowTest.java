@@ -10,6 +10,7 @@ import com.todaymeokkit.service.VotingService;
 import com.todaymeokkit.support.MySqlIntegrationTest;
 import com.todaymeokkit.support.RequiresMySql;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.Nested;
@@ -395,12 +396,32 @@ class VotingFlowTest extends MySqlIntegrationTest {
             return r;
         }
 
+        private void method(Room r, int person, String method) throws Exception {
+            ballot(r, r.p(person), "{\"method\":\"" + method + "\"}").andExpect(status().is2xxSuccessful());
+        }
+
+        /**
+         * v1.1 정책 변경(명세 §9.3): 공동 최고 계열이면 방장 단독 선택이 아니라 참가자 전원이
+         * 다시 투표하기 / 랜덤 / 이대로 마치기 중 하나를 고른다. 방장의 /method는 최초 실패(FAILED)에서만 쓴다.
+         */
         @Test
-        void singleTopIsDecided() throws Exception {
+        void everyoneVotesMethodAndRevoteOpensTimedRunoff() throws Exception {
             Room r = toChoose();
-            post(r.p(1), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}").andExpect(status().isForbidden());
-            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}")
-                    .andExpect(jsonPath("$.state").value("MAJORITY"));
+            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}").andExpect(status().isConflict());
+            JsonNode v = view(r, r.p(1));
+            assertThat(v.get("phase").get("kind").asText()).isEqualTo("METHOD");
+            assertThat(v.get("tiedFamilies").size()).isEqualTo(3);
+            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(30));
+            ballot(r, r.p(1), "{\"method\":\"GAME\"}").andExpect(status().isBadRequest());
+            // 1:1:1 동률 → 다시 투표 > 랜덤 > 종료
+            method(r, 0, "END");
+            method(r, 1, "RANDOM");
+            method(r, 2, "REVOTE");
+            v = view(r, r.host());
+            assertThat(v.get("state").asText()).isEqualTo("MAJORITY");
+            assertThat(v.get("myBallot").isNull()).isTrue();
+            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(30));
+
             String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이");
             ballot(r, r.p(0), "{\"menuId\":\"" + pizza + "\"}").andExpect(status().isCreated());
             // 마감 전에는 득표 대신 진행 상태만
@@ -413,24 +434,74 @@ class VotingFlowTest extends MySqlIntegrationTest {
         }
 
         @Test
-        void runoffTieAllowsOnlyTiedCandidates() throws Exception {
+        void runoffReTieSpinsUniformRouletteOnceAmongReTied() throws Exception {
             Room r = toChoose();
-            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"MAJORITY\"}");
+            for (int i = 0; i < 3; i++) method(r, i, "REVOTE");
             String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이"), ramen = menuId(r, "김치찌개");
             ballot(r, r.p(0), "{\"menuId\":\"" + pizza + "\"}");
             ballot(r, r.p(1), "{\"menuId\":\"" + chicken + "\"}");
             post(r.host(), "/api/rooms/" + r.code() + "/phases/" + phaseId(r) + "/close", "{\"confirm\":true}")
-                    .andExpect(jsonPath("$.state").value("CHOOSE"));
-            assertThat(texts(view(r, r.host()).get("candidateIds"))).containsExactlyInAnyOrder(pizza, chicken)
-                    .doesNotContain(ramen);
+                    .andExpect(jsonPath("$.state").value("GAME_REVEAL"));
+            JsonNode v = view(r, r.host());
+            assertThat(texts(v.get("candidateIds"))).containsExactlyInAnyOrder(pizza, chicken).doesNotContain(ramen);
+            String winner = v.get("game").get("reveal").get("winnerId").asText();
+            assertThat(view(r, r.p(1)).get("game").get("reveal").get("winnerId").asText()).isEqualTo(winner); // 다시 뽑지 않음
+            clock.advance(Duration.ofSeconds(5));
+            getAs(r.host(), "/api/rooms/" + r.code())
+                    .andExpect(jsonPath("$.state").value("CLOSED"))
+                    .andExpect(jsonPath("$.decision.menuId").value(winner))
+                    .andExpect(jsonPath("$.decision.method").value("RUNOFF_RANDOM"));
         }
 
         @Test
-        void rouletteUsesTiedCandidates() throws Exception {
+        void randomMethodUsesAllTiedFamiliesEqually() throws Exception {
             Room r = toChoose();
-            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"GAME\"}")
-                    .andExpect(jsonPath("$.state").value("GAME_REVEAL"))
-                    .andExpect(jsonPath("$.candidateIds.length()").value(3));
+            method(r, 0, "RANDOM");
+            method(r, 1, "RANDOM");
+            method(r, 2, "END");
+            JsonNode v = view(r, r.host());
+            assertThat(v.get("state").asText()).isEqualTo("GAME_REVEAL");
+            assertThat(v.get("candidateIds").size()).isEqualTo(3);
+            for (JsonNode slice : v.get("game").get("reveal").get("wheel")) assertThat(slice.get("weight").asInt()).isEqualTo(1);
+            clock.advance(Duration.ofSeconds(5));
+            getAs(r.host(), "/api/rooms/" + r.code()).andExpect(jsonPath("$.decision.method").value("TIE_RANDOM"));
+        }
+
+        @Test
+        void noMethodVotesWithin30sEndsAsTie() throws Exception {
+            Room r = toChoose();
+            clock.advance(Duration.ofSeconds(29));
+            assertThat(view(r, r.host()).get("state").asText()).isEqualTo("CHOOSE");
+            clock.advance(Duration.ofSeconds(1));
+            getAs(r.host(), "/api/rooms/" + r.code())
+                    .andExpect(jsonPath("$.state").value("CLOSED"))
+                    .andExpect(jsonPath("$.closeReason").value("TIE_ENDED"))
+                    .andExpect(jsonPath("$.decision").doesNotExist())
+                    .andExpect(jsonPath("$.tiedFamilies.length()").value(3)); // 공동 후보는 남는다
+        }
+
+        @Test
+        void runoffWithoutVotesEndsWithOriginalTie() throws Exception {
+            Room r = toChoose();
+            method(r, 0, "REVOTE");
+            post(r.host(), "/api/rooms/" + r.code() + "/phases/" + phaseId(r) + "/close", "{\"confirm\":true}")
+                    .andExpect(jsonPath("$.state").value("MAJORITY"));
+            clock.advance(Duration.ofSeconds(30));
+            getAs(r.host(), "/api/rooms/" + r.code())
+                    .andExpect(jsonPath("$.state").value("CLOSED"))
+                    .andExpect(jsonPath("$.closeReason").value("TIE_ENDED"))
+                    .andExpect(jsonPath("$.tiedFamilies.length()").value(3));
+        }
+
+        @Test
+        void endNeedsMostValidVotes() throws Exception {
+            Room r = toChoose();
+            method(r, 0, "END");
+            method(r, 1, "END");
+            method(r, 2, "RANDOM");
+            getAs(r.host(), "/api/rooms/" + r.code())
+                    .andExpect(jsonPath("$.state").value("CLOSED"))
+                    .andExpect(jsonPath("$.closeReason").value("TIE_ENDED"));
         }
     }
 

@@ -223,3 +223,10 @@ a { color: #9e381c; }
 .menu-card.excluded .opinion-tag::before { content: "✕ "; }
 .menu-card.own { opacity: .72; }
 .menu-card .opinion-tag.own { color: #5a5249; font-weight: 500; }
+
+/* 계열 동점: 결정 방식 투표 (명세 §9.3) */
+.method-options { display: grid; gap: 8px; margin: 12px 0 4px; }
+.method-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 1rem; text-align: left; cursor: pointer; }
+.method-option small { color: #5a5249; font-size: .85rem; }
+.method-option[aria-pressed="true"] { border: 2px solid #247447; background: #e8f4ea; padding: 11px 13px; }
+.method-option[aria-pressed="true"] strong::before { content: "✓ "; }

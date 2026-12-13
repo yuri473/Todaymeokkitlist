@@ -66,11 +66,15 @@ public class GameService {
         room.changeState(RoomState.SUPPORT);
     }
 
-    /** 동점 메뉴만 같은 확률로 추첨한다. 방 잠금 내부에서 한 번 결과를 저장한다. */
-    public void openUniformRoulette(BattleRoom room, List<Long> candidates, Instant now) {
+    /**
+     * 동점 후보만 같은 확률로 추첨한다 (명세 §9.3: 세부 메뉴 수에 비례하지 않는 균등 1회).
+     * 방 잠금 내부에서 한 번 결과를 저장하므로 새로고침·재요청으로 다시 뽑지 않는다.
+     * origin: GameState.ORIGIN_TIE 또는 ORIGIN_RUNOFF.
+     */
+    public void openUniformRoulette(BattleRoom room, List<Long> candidates, String origin, Instant now) {
         RoomGame game = new RoomGame(room.getId(), payloads.write(candidates), now);
         game.assign(GameType.ROULETTE);
-        GameState state = GameState.opened("MAJORITY_TIE").withSupports(Map.of());
+        GameState state = GameState.opened(origin).withSupports(Map.of());
         uniformRoulette(room, game, state, candidates, now);
         games.save(game);
     }
@@ -310,7 +314,12 @@ public class GameService {
 
     private void finish(BattleRoom room, RoomGame game, Instant now) {
         GameState state = state(game);
-        DecisionMethod method = "MAJORITY_TIE".equals(state.origin()) ? DecisionMethod.MAJORITY_TIE_GAME : DecisionMethod.GAME;
+        DecisionMethod method = switch (state.origin()) {
+            case GameState.ORIGIN_TIE -> DecisionMethod.TIE_RANDOM;
+            case GameState.ORIGIN_RUNOFF -> DecisionMethod.RUNOFF_RANDOM;
+            case "MAJORITY_TIE" -> DecisionMethod.MAJORITY_TIE_GAME;
+            default -> DecisionMethod.GAME;
+        };
         decisions.save(new RoomDecision(room.getId(), state.winner(), method.name(), now));
         room.close(CloseReason.DECIDED, now);
     }

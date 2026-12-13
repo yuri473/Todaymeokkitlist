@@ -114,25 +114,24 @@ class GameFlowTest extends MySqlIntegrationTest {
             assertThat(after.get("game").get("supports").get(r.id("스테이크")).asInt()).isEqualTo(2);
         }
 
+        /**
+         * v1.1 정책 변경(명세 §9.3): 계열 동점은 전원 방식 투표로 정하고, '랜덤'이면 공동 후보만 균등 룰렛 1회.
+         * 응원·게임 배정은 더 이상 방 흐름에 연결되지 않는다(독립 메뉴 배틀).
+         */
         @Test
-        void majorityTieGoesToGameAndRecordsMethod() throws Exception {
+        void tieRandomIsUniformAndRecordsMethod() throws Exception {
             Room r = toChoose(2);
-            api(r, r.host(), "/method", "{\"method\":\"MAJORITY\"}");
-            ballot(r, r.p(0), "{\"menuId\":\"" + r.id("스테이크") + "\"}");
-            ballot(r, r.p(1), "{\"menuId\":\"" + r.id("서브웨이") + "\"}");
-            JsonNode v = view(r, r.host());
-            assertThat(v.get("state").asText()).isEqualTo("CHOOSE");
-            assertThat(v.get("candidateIds").size()).isEqualTo(2);
-
             random.script(0);
-            api(r, r.host(), "/method", "{\"method\":\"GAME\"}").andExpect(status().isOk());
+            ballot(r, r.p(0), "{\"method\":\"RANDOM\"}");
+            ballot(r, r.p(1), "{\"method\":\"RANDOM\"}");
             JsonNode revealed = view(r, r.host());
             assertThat(revealed.get("state").asText()).isEqualTo("GAME_REVEAL");
-            assertThat(wheel(revealed).values()).containsOnly(1); // 0응원 → 균등
+            assertThat(revealed.get("candidateIds").size()).isEqualTo(3);
+            assertThat(wheel(revealed).values()).containsOnly(1); // 균등
             clock.advance(Duration.ofSeconds(5));
             getAs(r.host(), "/api/rooms/" + r.code())
                     .andExpect(jsonPath("$.state").value("CLOSED"))
-                    .andExpect(jsonPath("$.decision.method").value("MAJORITY_TIE_GAME"));
+                    .andExpect(jsonPath("$.decision.method").value("TIE_RANDOM"));
         }
     }
 

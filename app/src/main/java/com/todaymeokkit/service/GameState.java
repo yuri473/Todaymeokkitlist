@@ -8,7 +8,8 @@ import java.util.Map;
  * 새로고침·재시도에도 같은 결과를 준다 (명세 §6).
  * 어떤 값을 언제 보여 줄지는 RoomViewAssembler가 상태별로 정한다.
  *
- * @param origin   GAME(3차에서 게임 선택) 또는 MAJORITY_TIE(다수결 공동 1위)
+ * @param origin   TIE(계열 동점 방식 투표 '랜덤'), RUNOFF(결선 재동점 룰렛).
+ *                 이전 버전 기록: GAME(3차에서 게임 선택), MAJORITY_TIE(다수결 공동 1위)
  * @param supports 메뉴별 응원 인원 (응원 마감 후 확정)
  * @param via      실제로 승자를 정한 방식: ROULETTE, PINBALL, LADDER, FIVE_SECONDS
  *                 (5초 게임의 동점·무기록·무응원·방장 예외는 ROULETTE)
@@ -38,6 +39,9 @@ public record GameState(
     public record Team(Long menuId, Long avgErrorMs, int validCount, List<Player> players) {}
 
     public record Player(String nickname, Integer errorMs) {}
+
+    public static final String ORIGIN_TIE = "TIE";
+    public static final String ORIGIN_RUNOFF = "RUNOFF";
 
     public static GameState opened(String origin) {
         return new GameState(origin, null, null, null, null, null, null, null);

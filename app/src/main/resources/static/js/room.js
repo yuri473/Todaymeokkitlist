@@ -70,7 +70,7 @@
     if (isLobbyHost && document.activeElement !== $('title-input')) $('title-input').value = v.title;
     if (isLobbyHost) { renderCsvList(v); loadGroups(v); }
 
-    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
+    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
     $('progress').hidden = !hasPhase;
     if (hasPhase) $('progress').textContent = t('progress', { done: v.submittedCount, total: v.participantCount });
 
@@ -79,7 +79,7 @@
       draft = { phaseId: v.phaseId, suggest: [], custom: [], dislikes: [], excludes: [], vetoStep: 'DISLIKE', majority: null, category: 'KOREAN' };
     }
     const g = v.game || {};
-    const key = [v.state, v.phaseId, v.self.submitted, v.self.host, v.menus.length,
+    const key = [v.state, v.phaseId, v.self.submitted, v.self.host, v.menus.length, v.myBallot && v.myBallot.method,
       v.state === 'LOBBY' ? v.participantCount >= minMembers : '',
       g.type, g.mySupport, g.myReady, g.readyCount > 0, g.startAt, g.hasRecord,
       g.ladder && g.ladder.start, g.reveal && g.reveal.winnerId].join('|');
@@ -171,7 +171,7 @@
   function renderMembers(v) {
     const counts = {};
     v.members.forEach((m) => { counts[m.nickname] = (counts[m.nickname] || 0) + 1; });
-    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
+    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
     const ul = $('members');
     ul.replaceChildren();
     for (const m of v.members) {
@@ -202,7 +202,7 @@
   function renderActions(v) {
     const bar = $('actions');
     bar.replaceChildren(...primaryActions);
-    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state)
+    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state)
       && v.submittedCount >= 1 && v.submittedCount < v.participantCount;
     if (canClose) {
       bar.append(button(t('closeEarly'), () => {
@@ -665,46 +665,70 @@
 
   // ------------------------------------------------------------ 3차 방법 선택·다수결
 
+  // ------------------------------------------------------------ 계열 동점: 방식 투표 → 결선 (명세 §9.3)
+  // 방장이 아니라 참가자 전원이 고른다. 각각 30초 또는 전원 제출 즉시 마감.
+
+  /** 공동 최고 계열. 유효 세부 메뉴가 여럿이면 계열명, 하나면 메뉴명 (서버가 정한 이름). */
+  function tiedFamily(v, id) { return (v.tiedFamilies || []).find((f) => f.id === id); }
+  function familyLabel(v, id) {
+    const f = tiedFamily(v, id);
+    return f ? ((EN && f.nameEn) ? f.nameEn : f.name) : names([id]);
+  }
+  function familyCard(v, id, attrs) {
+    const f = tiedFamily(v, id);
+    const kinds = f && f.menuIds.length > 1 ? el('small', { class: 'expand-cue', text: t('tie.kinds', { list: names(f.menuIds) }) }) : null;
+    const tag = attrs && attrs.onclick ? 'button' : 'div';
+    return el(tag, Object.assign({ class: 'menu-card' + (tag === 'div' ? ' static' : ''), 'data-menu-id': id },
+      tag === 'button' ? { type: 'button' } : {}, attrs || {}),
+    menuPhoto(menuById(id)), el('span', { class: 'menu-name', text: familyLabel(v, id) }), kinds);
+  }
+  function tiedGrid(v, attrs) {
+    const grid = el('div', { class: 'menu-grid' });
+    for (const id of v.candidateIds) grid.append(familyCard(v, id, attrs && attrs(id)));
+    return grid;
+  }
+
   function stageChoose(stage, v) {
-    stage.append(el('p', { text: t('choose.lead', { n: v.candidateIds.length }) }));
-    const tied = el('div', { class: 'menu-grid' });
-    for (const id of v.candidateIds) {
-      const m = menuById(id);
-      tied.append(el('div', { class: 'menu-card static' }, menuPhoto(m), el('strong', { text: menuName(m) })));
+    stage.append(el('h2', { text: t('tie.title', { n: v.candidateIds.length }) }),
+      el('p', { class: 'muted', text: t('tie.lead') }), tiedGrid(v));
+    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
+    const mine = v.myBallot && v.myBallot.method;
+    const options = el('div', { class: 'method-options', role: 'group', 'aria-label': t('tie.methodLabel') });
+    for (const m of ['REVOTE', 'RANDOM', 'END']) {
+      options.append(el('button', {
+        type: 'button', class: 'method-option', 'aria-pressed': String(mine === m),
+        onclick: () => { if (mine !== m) submitBallot(v, { method: m }); },
+      }, el('strong', { text: t('tie.method.' + m) }), el('small', { text: t('tie.methodHint.' + m) })));
     }
-    stage.append(tied);
-    if (v.self.host) {
-      if (!v.runoffDone) stage.append(el('p', { class: 'muted small', text: t('choose.majorityHint') }));
-      stage.append(el('p', { class: 'muted small', text: t('choose.gameHint') }));
-      setActions(!v.runoffDone ? button(t('choose.majority'), () => act(() => Api.post(R + '/method', { method: 'MAJORITY' })), 'primary block') : null,
-        button(t('choose.game'), () => act(() => Api.post(R + '/method', { method: 'GAME' })), 'block'),
-        button(t('choose.end'), () => act(() => Api.post(R + '/method', { method: 'END' })), 'block'));
-    } else {
-      stage.append(el('p', { class: 'muted', text: t('choose.wait') }));
-      setActions();
-    }
+    stage.append(options, el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('tie.rule') }));
+    setActions();
   }
 
   function stageMajority(stage, v) {
     if (v.self.submitted && !editing) {
-      stage.append(el('p', { text: t('majority.mine', { name: names([v.myBallot.menuId]) }) }),
+      stage.append(el('h2', { text: t('runoff.title') }),
+        el('p', { text: t('majority.mine', { name: familyLabel(v, v.myBallot.menuId) }) }),
         el('p', { class: 'muted', text: t('submittedWait') }));
+      if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
       setActions(button(t('editBallot'), () => {
         draft.majority = v.myBallot.menuId; editing = true; stageKey = null; render(view);
       }, 'primary block'));
       return;
     }
-    stage.append(el('p', { text: t('majority.lead') }));
-    const list = el('div', { class: 'stack', role: 'radiogroup' });
-    for (const id of v.candidateIds) {
-      const inputId = 'maj-' + id;
-      const radio = el('input', { type: 'radio', name: 'majority', id: inputId, value: id, checked: draft.majority === id });
-      radio.addEventListener('change', () => { draft.majority = id; submit.disabled = false; });
-      list.append(el('div', { class: 'radio-row' }, radio, el('label', { for: inputId, text: names([id]) })));
-    }
-    stage.append(list);
-    const submit = button(t('majority.submit'), () =>
-      submitBallot(v, { menuId: draft.majority }), 'primary block');
+    stage.append(el('h2', { text: t('runoff.title') }), el('p', { class: 'muted', text: t('majority.lead') }));
+    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
+    const cards = new Map();
+    const grid = tiedGrid(v, (id) => ({
+      'aria-pressed': String(draft.majority === id),
+      onclick: () => {
+        draft.majority = id;
+        cards.forEach((c, cid) => c.setAttribute('aria-pressed', String(cid === id)));
+        submit.disabled = false;
+      },
+    }));
+    grid.querySelectorAll('[data-menu-id]').forEach((c) => cards.set(c.dataset.menuId, c));
+    stage.append(grid);
+    const submit = button(t('majority.submit'), () => submitBallot(v, { menuId: draft.majority }), 'primary block');
     submit.disabled = !draft.majority;
     setActions(submit);
   }
@@ -785,7 +809,7 @@
 
   // ------------------------------------------------------------ 3차 게임
 
-  const label = (id) => names([id]);
+  const label = (id) => familyLabel(view, id); // 계열 동점 룰렛이면 계열 이름
   const counterEl = () => el('p', { id: 'game-counter', class: 'muted', 'aria-live': 'polite' });
   const deadlineEl = (iso) => el('p', { class: 'deadline', 'data-deadline': iso });
 
