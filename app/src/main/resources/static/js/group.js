@@ -21,7 +21,6 @@
   const btn = (text, onclick, cls) => el('button', { type: 'button', class: 'btn ' + (cls || ''), text, onclick });
   const status = (m) => { $('status').textContent = m || ''; };
   const name = (m) => (EN && m.nameEn) ? m.nameEn : m.name;
-  const dateText = (iso) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(new Date(iso));
 
   async function load() {
     try { ({ data } = await Api.get(G)); render(); } catch (e) { status(e.message); $('actions').replaceChildren(btn(t('retry'), load, 'block')); }
@@ -99,15 +98,21 @@
     input.focus();
   }
 
+  // 공유 기록: 기본 목록, 캘린더 전환. 실제 참여 회원 이니셜과 게스트 수 (명세 §11.3, U13)
   function historySection() {
-    const list = el('ul', { class: 'list' });
-    for (const h of data.history) {
-      const menuText = h.finalMenu ? ((EN && h.finalMenuEn) ? h.finalMenuEn : h.finalMenu) : t('group.noDecision');
-      const label = dateText(h.closedAt) + ' · ' + menuText;
-      list.append(el('li', null, h.code ? el('a', { href: '/rooms/' + h.code, text: label }) : el('span', { text: label })));
-    }
-    if (!data.history.length) list.append(el('li', { class: 'muted', text: t('group.historyEmpty') }));
-    return el('section', null, el('h2', { text: t('group.history') }), list);
+    const box = el('div', { class: 'history' });
+    HistoryView.mount(box, {
+      records: data.history.map((h) => ({ ...h, type: h.resultType, href: h.code ? '/rooms/' + encodeURIComponent(h.code) : null })),
+      view: 'list', storageKey: 'tmk-view-group',
+      details: (h) => {
+        const people = el('div', { class: 'people' }, ...h.people.slice(0, 5).map((n) =>
+          el('span', { class: 'avatar', title: n, 'aria-label': n, text: n.slice(0, 1) })));
+        if (h.people.length > 5) people.append(el('span', { class: 'muted small', text: '+' + (h.people.length - 5) }));
+        if (h.guests) people.append(el('span', { class: 'muted small', text: t('history.guests', { n: h.guests }) }));
+        return people;
+      },
+    });
+    return el('section', null, el('h2', { text: t('group.history') }), box);
   }
 
   function membersSection() {

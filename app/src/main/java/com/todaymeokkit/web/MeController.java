@@ -14,11 +14,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 public class MeController {
     private final MyRoomsService myRooms;
-    private final com.todaymeokkit.service.CsvExportService csv;
 
-    public MeController(MyRoomsService myRooms, com.todaymeokkit.service.CsvExportService csv) {
+    public MeController(MyRoomsService myRooms) {
         this.myRooms = myRooms;
-        this.csv = csv;
     }
 
     @GetMapping("/me/rooms")
@@ -31,18 +29,6 @@ public class MeController {
         model.addAttribute("history", myRooms.history(user.getId()));
         model.addAttribute("displayName", user.getDisplayName());
         return "me/rooms";
-    }
-
-    @GetMapping("/api/me/rooms/{code}/result.csv")
-    @ResponseBody
-    public org.springframework.http.ResponseEntity<byte[]> download(
-            @AuthenticationPrincipal AccountPrincipal user,
-            @org.springframework.web.bind.annotation.PathVariable("code") String code, java.util.Locale locale) {
-        byte[] body = csv.historyCsv(com.todaymeokkit.domain.Actor.user(user.getId()), code, locale);
-        return org.springframework.http.ResponseEntity.ok()
-                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
-                .header("Content-Disposition", "attachment; filename=menu-result-" + code + ".csv")
-                .cacheControl(org.springframework.http.CacheControl.noStore()).body(body);
     }
 
     @GetMapping("/api/me/rooms")
