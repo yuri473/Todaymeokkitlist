@@ -129,6 +129,20 @@ DB_URL='jdbc:mysql://localhost:3306/menu_battle' DB_USERNAME=menu_app DB_PASSWOR
 - 출력: `catalog-report.json`, `catalog-report.md` (파일별 행 수·SHA-256, 반영 건수, 실패 사유)
 - 반영 후 앱을 `APP_CATALOG_SOURCE=db`로 켜면 DB에서 카탈로그를 읽는다. 실제 운영 DB 반영은 서비스 검색이 카탈로그로 바뀐 뒤에 한다(공공데이터 메뉴가 비활성이 되므로)
 
+### 운영 DB 반영 절차
+
+실제 반영은 승인된 대상 DB에서만 한다. 먼저 같은 덤프로 만든 격리 DB에서 1~5를 그대로 해 본다.
+
+1. **백업**: 앱을 멈추고 `mysqldump --single-transaction --routines menu_battle > backup-YYYYMMDD.sql`
+2. **V5 마이그레이션**: 새 버전 앱을 기본 설정(`none`)으로 한 번 기동하면 Flyway가 V5까지 올린다. 기동·홈 화면을 확인하고 멈춘다
+3. **검사만**: `catalog --catalog data/catalog --output-dir build/catalog` → 종료 코드 0, `catalog-report.md`의 SHA-256이 `data/catalog/README.md`와 같은지 확인
+4. **반영**: 같은 명령에 `--apply`. 첫 반영 기준(제출용 덤프): 신규 113 · 갱신 110 · 비활성 616 · 계열 135 · 별칭 추가 23/기존 8. 종료 코드 3이면 롤백된 것이므로 리포트의 충돌 목록을 보고 고친 뒤 다시 실행
+5. **재실행 확인**: 한 번 더 `--apply` → 모든 항목 unchanged, derived unchanged
+6. **앱 재시작**: `APP_CATALOG_SOURCE=db`로 기동 → 로그 "DB에서 메뉴 223개", 검색·방 만들기·모임 목록 확인
+7. 리포트(`catalog-report.json/md`)를 증빙으로 보관한다. 되돌릴 때는 1의 백업을 복원한다
+
+카탈로그 TSV를 바꿔 다시 반영했을 때도 4~6을 반복한다(`db` 구현은 시작할 때만 읽으므로 재시작 필요).
+
 ## 규칙 바꾸기 (`data/rules`)
 
 | 파일 | 형식 | 용도 |
