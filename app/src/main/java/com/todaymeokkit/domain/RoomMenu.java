@@ -112,6 +112,22 @@ public class RoomMenu {
         return m;
     }
 
+    /** 모임 직전 방의 후보를 그대로 옮긴다: 실제 세부 메뉴명·분류·계열 스냅샷 (명세 §8, 랜덤 변형 없음). */
+    public static RoomMenu recent(Long roomId, RoomMenu source, int position) {
+        RoomMenu m = new RoomMenu();
+        m.roomId = roomId;
+        m.catalogMenuId = source.catalogMenuId;
+        m.nameKey = source.nameKey;
+        m.name = source.name;
+        m.nameEn = source.nameEn;
+        m.category = source.category;
+        m.origin = MenuOrigin.RECENT;
+        m.position = (short) position;
+        m.familyKey = source.familyKey;
+        m.displayCategory = source.displayCategory;
+        return m;
+    }
+
     public static RoomMenu custom(Long roomId, String nameKey, String name, MenuCategory category, int position) {
         RoomMenu m = new RoomMenu();
         m.roomId = roomId;
