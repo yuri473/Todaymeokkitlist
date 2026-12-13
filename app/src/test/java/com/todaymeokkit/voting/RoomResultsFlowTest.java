@@ -108,7 +108,8 @@ class RoomResultsFlowTest extends MySqlIntegrationTest {
         Room r = toVeto(2, "스테이크", "서브웨이");
         ballot(r, 0, veto(r.id("서브웨이"), "CANNOT_EAT"));
         ballot(r, 1, veto(r.id("스테이크"), "CANNOT_EAT"));
-        post(r.p()[0], "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}");
+        ballot(r, 0, "{\"method\":\"END\"}");      // 재추천 여부 전원 투표 (명세 §9.4)
+        ballot(r, 1, "{\"method\":\"END\"}");
         JsonNode res = result(r);
         assertThat(res.get("type").asText()).isEqualTo("UNDECIDED");
         assertThat(res.get("items")).isEmpty();
@@ -121,7 +122,8 @@ class RoomResultsFlowTest extends MySqlIntegrationTest {
         Room r = toVeto(2, "스테이크", "서브웨이");
         ballot(r, 0, veto(r.id("서브웨이"), "CANNOT_EAT"));
         ballot(r, 1, veto(r.id("스테이크"), "CANNOT_EAT"));
-        post(r.p()[0], "/api/rooms/" + r.code() + "/method", "{\"method\":\"RECOMMEND\"}");
+        ballot(r, 0, "{\"method\":\"RETRY\"}");
+        ballot(r, 1, "{\"method\":\"RETRY\"}");
         ballot(r, 0, "{}");
         ballot(r, 1, "{}");
         JsonNode v = view(r.p()[0], r.code());

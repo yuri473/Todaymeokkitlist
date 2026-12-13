@@ -33,7 +33,9 @@ public record RoomView(
         /** 대기실에서 고른 메뉴 목록(모임). 없으면 null. */
         String groupId, boolean runoffDone, List<ReasonQuestion> reasonQuestions, List<String> pastExcludedIds,
         /** 최초 판정의 공동 최고 계열 (방식 투표·결선·룰렛·공동 종료 화면용). 없으면 빈 목록. */
-        List<TiedFamily> tiedFamilies) {
+        List<TiedFamily> tiedFamilies,
+        /** 재추천 그룹 (RECOMMEND 단계와 그 뒤 결과). 없으면 null. */
+        Recommendation recommendation) {
 
     public record Phase(String id, String kind, int attempt) {}
 
@@ -49,11 +51,18 @@ public record RoomView(
     public record MenuItem(String id, String name, String nameEn, String category, String origin,
                            String displayCategory, Integer slot, String family, Integer expandOrder) {}
 
-    public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId, String method) {
+    /** answers: 이유 단계에서 내가 고른 이유 (이전 선택 복원용). */
+    public record MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId, String method,
+                           List<ReasonAnswer> answers) {
         public MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId) {
-            this(menuIds, vetoes, menuId, null);
+            this(menuIds, vetoes, menuId, null, null);
+        }
+        public MyBallot(List<String> menuIds, List<VetoItem> vetoes, String menuId, String method) {
+            this(menuIds, vetoes, menuId, method, null);
         }
     }
+
+    public record ReasonAnswer(String menuId, List<String> reasons, List<String> strict) {}
 
     /**
      * 공동 최고 계열. id는 계열을 가리키는 대표 방 메뉴(결선 표·룰렛 칸의 값), menuIds는 유효 세부 메뉴.
@@ -63,7 +72,24 @@ public record RoomView(
     public record TiedFamily(String id, String name, String nameEn, List<String> menuIds,
                              int support, int dislike, int net) {}
 
-    public record ReasonQuestion(String menuId, String name, String nameEn, boolean positive, List<String> tags) {}
+    /**
+     * 내게 배정된 이유 질문 (명세 §10.2, U09). opinion: PROPOSAL / DISLIKE / EXCLUDE.
+     * options는 표시 순서 그대로다. 태그·점수는 보내지 않는다.
+     */
+    public record ReasonQuestion(String menuId, String name, String nameEn, String opinion, List<ReasonChoice> options) {}
+
+    /** strictLabel: 절대 제외에서 이 이유를 고르면 나타나는 추가 체크 문구. 없으면 null. */
+    public record ReasonChoice(String reasonId, String label, String labelEn, String strictLabel, String strictLabelEn) {}
+
+    /**
+     * 재추천 결과 (U10). 그룹마다 문장형 제목·설명과 카드 최대 3개.
+     * title·explanation은 계산 시점의 한국어 문구, 영어 화면은 kind·tag·근거 이름(tagName/tagNameEn)으로 만든다.
+     * unconfirmed: 강한 회피 특징 중 이 메뉴에서 확인되지 않은 특징의 이름 (카드의 "확인 필요" 표시).
+     */
+    public record Recommendation(List<RecommendGroup> groups) {}
+    public record RecommendGroup(String kind, String tag, String tagName, String tagNameEn, String title,
+                                 String explanation, List<RecommendCard> cards) {}
+    public record RecommendCard(String menuId, List<String> unconfirmed, List<String> unconfirmedEn) {}
 
     public record VetoItem(String menuId, String reason) {}
 

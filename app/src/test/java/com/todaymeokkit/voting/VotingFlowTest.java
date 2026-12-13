@@ -266,13 +266,22 @@ class VotingFlowTest extends MySqlIntegrationTest {
             ballot(r, r.p(2), vetoes(pizza, "PREFERENCE", chicken, "CANNOT_EAT")).andExpect(status().isCreated());
         }
 
+        /**
+         * v1.1 정책 변경(명세 §9.4): 최초 실패 뒤 재추천 여부는 방장 단독 선택(/method)이 아니라
+         * 참가자 전원이 30초 안에 투표한다. 그래서 방장 혼자 END를 보내던 기대값을 전원 END 투표로 바꿨다.
+         */
         @Test
         void absoluteExclusionsOpenFailureAndAllowEnd() throws Exception {
             Room r = toVeto(2, "스테이크", "서브웨이");
             ballot(r, r.p(0), vetoes(menuId(r, "서브웨이"), "CANNOT_EAT")).andExpect(status().isCreated());
             ballot(r, r.p(1), vetoes(menuId(r, "스테이크"), "CANNOT_EAT"))
-                    .andExpect(jsonPath("$.state").value("FAILED"));
+                    .andExpect(jsonPath("$.state").value("FAILED"))
+                    .andExpect(jsonPath("$.phase.kind").value("RETRY"));
             post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}")
+                    .andExpect(status().is4xxClientError());   // 방장 단독 결정 경로는 없다
+            ballot(r, r.p(0), "{\"method\":\"RECOMMEND\"}").andExpect(status().isBadRequest());
+            ballot(r, r.p(0), "{\"method\":\"END\"}").andExpect(status().isCreated());
+            ballot(r, r.p(1), "{\"method\":\"END\"}")
                     .andExpect(jsonPath("$.state").value("CLOSED"))
                     .andExpect(jsonPath("$.closeReason").value("ALL_VETOED"))
                     .andExpect(jsonPath("$.decision").doesNotExist());
@@ -300,8 +309,9 @@ class VotingFlowTest extends MySqlIntegrationTest {
         ballot(failed, failed.p(0), vetoes(menuId(failed, "서브웨이"), "CANNOT_EAT"));
         ballot(failed, failed.p(1), vetoes(menuId(failed, "스테이크"), "CANNOT_EAT"))
                 .andExpect(jsonPath("$.state").value("FAILED"));
-        post(failed.host(), "/api/rooms/" + failed.code() + "/method", "{\"method\":\"RECOMMEND\"}")
-                .andExpect(jsonPath("$.state").value("REASONS"));
+        // 재추천 여부는 전원 투표 (명세 §9.4)
+        ballot(failed, failed.p(0), "{\"method\":\"RETRY\"}").andExpect(status().isCreated());
+        ballot(failed, failed.p(1), "{\"method\":\"RETRY\"}").andExpect(jsonPath("$.state").value("REASONS"));
         ballot(failed, failed.p(0), "{}").andExpect(status().isCreated());
         ballot(failed, failed.p(1), "{}").andExpect(jsonPath("$.state").value("RECOMMEND"));
         ballot(failed, failed.p(0), "{\"recommendationIds\":[]}");
@@ -402,12 +412,12 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
         /**
          * v1.1 정책 변경(명세 §9.3): 공동 최고 계열이면 방장 단독 선택이 아니라 참가자 전원이
-         * 다시 투표하기 / 랜덤 / 이대로 마치기 중 하나를 고른다. 방장의 /method는 최초 실패(FAILED)에서만 쓴다.
+         * 다시 투표하기 / 랜덤 / 이대로 마치기 중 하나를 고른다. 방장 단독 /method 경로는 최초 실패에서도 없어졌다(§9.4).
          */
         @Test
         void everyoneVotesMethodAndRevoteOpensTimedRunoff() throws Exception {
             Room r = toChoose();
-            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}").andExpect(status().isConflict());
+            post(r.host(), "/api/rooms/" + r.code() + "/method", "{\"method\":\"END\"}").andExpect(status().is4xxClientError());
             JsonNode v = view(r, r.p(1));
             assertThat(v.get("phase").get("kind").asText()).isEqualTo("METHOD");
             assertThat(v.get("tiedFamilies").size()).isEqualTo(3);
