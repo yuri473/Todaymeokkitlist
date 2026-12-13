@@ -27,8 +27,8 @@ class TsvCatalogQueryTest extends CatalogQueryContract {
     void fakeImplementationIsRegisteredOnlyWhenExplicitlyEnabled() {
         var runner = new ApplicationContextRunner().withUserConfiguration(CatalogConfig.class);
         runner.run(ctx -> assertThat(ctx).doesNotHaveBean(CatalogQuery.class));                // 기본값: 등록 안 함
-        runner.withPropertyValues("app.catalog.source=db")
-                .run(ctx -> assertThat(ctx).doesNotHaveBean(CatalogQuery.class));              // 운영: TSV 아님
+        runner.withPropertyValues("app.catalog.source=db")                                   // 운영: TSV가 아니라 DB 구현
+                .run(ctx -> assertThat(ctx).hasFailed().getFailure().hasMessageContaining("dbCatalogQuery")); // (여기엔 DB 없음)
         runner.withPropertyValues("app.catalog.source=tsv")
                 .run(ctx -> assertThat(ctx).hasSingleBean(CatalogQuery.class));                // 개발·테스트만
     }

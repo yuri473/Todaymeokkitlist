@@ -85,23 +85,55 @@ public abstract class MySqlIntegrationTest {
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'mfds-nutri-std:%'");
     }
 
+    /** 대표 메뉴 20개의 마이그레이션 직후 값 (canonical_key → name, name_en, category). V2 시드 파일에서 읽는다. */
+    private static final java.util.Map<String, String[]> DEFAULT_MENUS = readDefaultSeed();
+
+    private static java.util.Map<String, String[]> readDefaultSeed() {
+        try (var in = MySqlIntegrationTest.class.getResourceAsStream("/db/migration/V2__seed_default_menus.sql")) {
+            String sql = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            var m = java.util.regex.Pattern.compile("\\('([^']+)',\\s*'([^']+)',\\s*'([^']+)',\\s*'([^']+)',").matcher(sql);
+            java.util.Map<String, String[]> out = new java.util.LinkedHashMap<>();
+            while (m.find()) out.put(m.group(1), new String[]{m.group(2), m.group(3), m.group(4)});
+            if (out.size() != 20) throw new IllegalStateException("V2 시드에서 대표 메뉴 20개를 읽지 못했습니다: " + out.size());
+            return out;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     /**
-     * V4 카탈로그 테이블을 비우고 기본 메뉴를 마이그레이션 직후 상태로 되돌린다 (docs/CONTRACT.md §2).
-     * 카탈로그를 DB에 넣는 테스트는 source_ref 'catalog:*'로 메뉴를 추가한다.
+     * 카탈로그 반영(Builder catalog --apply)을 되돌려 마이그레이션 직후 상태로 만든다 (docs/CONTRACT.md §2).
+     * 반영이 추가한 메뉴(source_ref 'catalog:*')·별칭(catalog_added)은 지우고, 기존 행은 카탈로그 열·이름·활성 상태를 되돌린다.
      */
     protected void cleanCatalogTables() {
         for (String table : new String[]{"room_grid_item", "menu_independent_option", "menu_reason_option", "menu_feature_policy",
                 "menu_feature", "reason", "tag_relation", "feature_tag"}) {
             jdbc.update("DELETE FROM " + table);
         }
-        jdbc.update("DELETE FROM menu_alias WHERE catalog_status IS NOT NULL");
+        jdbc.update("DELETE FROM menu_alias WHERE catalog_added");
+        jdbc.update("UPDATE menu_alias SET catalog_status = NULL, catalog_order = NULL "
+                + "WHERE catalog_status IS NOT NULL OR catalog_order IS NOT NULL");
         jdbc.update("DELETE FROM menu WHERE default_position IS NULL AND source_ref LIKE 'catalog:%'");
         jdbc.update("UPDATE menu SET catalog_key = NULL, family_key = NULL, display_category = NULL, active = TRUE, "
                 + "grid_eligible = FALSE, search_eligible = TRUE, expand_eligible = FALSE, expand_order = NULL, "
                 + "variant_weight = 0, exposure_group = NULL, mapping_status = NULL, original_category = NULL, "
-                + "image_status = NULL, image_note = NULL, feature_status = NULL, catalog_version = NULL "
-                + "WHERE catalog_key IS NOT NULL OR family_key IS NOT NULL");
+                + "image_status = NULL, image_note = NULL, feature_status = NULL, catalog_version = NULL, "
+                + "catalog_order = NULL, legacy_db_id = NULL, catalog_source_ref = NULL "
+                + "WHERE catalog_key IS NOT NULL OR family_key IS NOT NULL OR catalog_order IS NOT NULL OR NOT active");
+        DEFAULT_MENUS.forEach((key, v) -> jdbc.update(
+                "UPDATE menu SET name = ?, name_en = ?, category = ? WHERE canonical_key = ? AND default_position IS NOT NULL",
+                v[0], v[1], v[2], key));
         jdbc.update("DELETE FROM menu_family");
+    }
+
+    /** 저장소의 data/catalog를 Menu Data Builder로 테스트 DB에 반영한다 (운영과 같은 경로). */
+    protected com.todaymeokkit.builder.CatalogApplier.Summary applyCatalog() {
+        try (java.sql.Connection c = jdbc.getDataSource().getConnection()) {
+            return com.todaymeokkit.builder.CatalogApplier.apply(c,
+                    com.todaymeokkit.builder.CatalogSource.read(java.nio.file.Path.of(System.getProperty("catalog.dir"))));
+        } catch (Exception e) {
+            throw new IllegalStateException("카탈로그 반영 실패", e);
+        }
     }
 
     // ------------------------------------------------------------ HTTP helpers

@@ -66,12 +66,17 @@
 
 `menu`에 추가된 컬럼: `catalog_key, family_key, display_category, active, grid_eligible, search_eligible, expand_eligible, expand_order, variant_weight, exposure_group, mapping_status, original_category, image_status, image_note, feature_status, catalog_version`.
 
-반영 규칙 (B가 Builder `catalog` 명령으로 구현):
-1. 기존 메뉴는 `canonical_key`로 찾아 **UPDATE**한다. 신규 메뉴만 INSERT하고 `source_ref`는 `catalog:v0.3.1:<menu_key>`.
-2. 카탈로그에 없는 기존 메뉴(대표 메뉴 일부, Builder 확장 메뉴 등)는 `active=FALSE`로만 바꾼다. **지우지 않는다.** 과거 방·모임이 이 메뉴를 참조하고, 데이터 생성 프로그램의 근거이기 때문이다.
-3. 다시 실행해도 결과가 같아야 한다(멱등). 한 트랜잭션.
-4. 반영 결과를 리포트로 남긴다(`data/output/`과 같은 방식).
-5. 반영 후 DB에서 읽은 데이터가 TSV에서 읽은 데이터와 **완전히 같아야 한다**(§3의 동등성 테스트).
+V5(`V5__catalog_order_and_source.sql`, B)가 DB에서 TSV를 손실 없이 되살리는 데 필요한 열을 더한다. 모두 NULL 허용 또는 기본값이 있어 기존 행·코드에 영향이 없다.
+- `menu.catalog_order`(TSV 행 순서, UNIQUE, **NULL이 아니면 현재 카탈로그 메뉴**), `menu.legacy_db_id`(`existing_db_id`), `menu.catalog_source_ref`(TSV `source_ref`. 기존 `source_ref`는 행의 출처라 덮어쓰지 않는다)
+- `menu_family / feature_tag / tag_relation / reason`의 `display_order`, `menu_alias.catalog_order`, `menu_alias.catalog_added`(카탈로그 반영이 새로 넣은 별칭)
+
+반영 규칙 (Builder `catalog` 명령, `data-builder/README.md`):
+1. 기존 메뉴는 `canonical_key`로 찾아 **UPDATE**한다(이름 `name_ko`, 영문명, 5분류 `suggested_legacy_category`, 카탈로그 열). 신규 메뉴만 INSERT하고 `source_ref`는 `catalog:v0.3.1:<menu_key>`. 값이 같으면 쓰지 않는다.
+2. 카탈로그에 없는 **데이터 메뉴**(`source_ref`가 `default:`·`mfds-nutri-std:`·`catalog:`이거나 이전 카탈로그 메뉴)는 `active=FALSE`로만 바꾼다. **지우지 않는다.** 과거 방·모임이 이 메뉴를 참조하고, 데이터 생성 프로그램의 근거이기 때문이다. 사용자가 만든 메뉴(`group:` 등)는 건드리지 않는다.
+3. 다시 실행해도 결과가 같아야 한다(멱등). 한 트랜잭션. 카탈로그 키·별칭이 이미 다른 메뉴에 연결돼 있으면 전부 롤백하고 종료 코드 3.
+4. 반영 결과를 리포트로 남긴다(`catalog-report.json/md`, 파일별 행 수·SHA-256, 반영 건수).
+5. 반영 후 DB에서 읽은 데이터가 TSV에서 읽은 데이터와 **완전히 같아야 한다**(§3의 동등성 테스트, `JdbcCatalogQueryTest`).
+6. 공공데이터 Builder(`--apply`)는 카탈로그 메뉴(`catalog_key` 있음)를 건너뛰고, 카탈로그 반영 후에는 새 행을 비활성으로 넣는다(리포트의 "음식 카탈로그 관리"). 두 명령은 어떤 순서로 다시 돌려도 서로의 결과를 바꾸지 않는다.
 
 새 컬럼이 생겼어도 기존 JPA 엔티티는 바뀌지 않았다(ddl-auto=validate 통과). 서비스 코드는 새 컬럼을 엔티티로 읽지 말고 §3의 `CatalogQuery`로 읽는다.
 
@@ -142,13 +147,17 @@ class GridService {
 
 | `app.catalog.source` | 등록되는 구현 | 용도 |
 |---|---|---|
-| (기본) `none` | 없음 | 지금 운영·제출 빌드. 아직 `CatalogQuery`를 쓰는 서비스 코드가 없어 기존 기능은 그대로 돈다 |
+| `none` (과도기, 현재 기본값) | 없음. `MenuCatalog`(서비스)가 `menu` 표의 **활성·검색 허용 행**으로 대체 검색·연결 | 카탈로그를 아직 반영하지 않은 기존 DB 호환용. 그리드·추천 등 카탈로그가 필요한 새 기능은 동작을 보장하지 않는다. 기본값을 `db`로 바꿀 때 대체 경로(`MenuRepository.searchActive/findActiveByKey`)와 함께 없앤다 |
 | `tsv` | `SnapshotCatalogQuery(TsvCatalogReader)` | **개발·테스트 전용.** 켜면 시작할 때 경고 로그. `MySqlIntegrationTest`는 이 값으로 돈다. 로컬 개발: `APP_CATALOG_SOURCE=tsv` |
-| `db` | B가 추가 | 운영. 추가하면서 기본값을 `db`로 바꾼다 |
+| `db` | `SnapshotCatalogQuery(JdbcCatalogReader)` | 운영·**최종 제출·시연**. Builder `catalog --apply`가 반영한 DB를 **시작할 때 한 번** 읽는다(다시 반영하면 재시작). 카탈로그가 비어 있으면 안내 메시지와 함께 시작하지 않는다 |
+
+- 기본값 `db` 전환 순서: 검색 전환(#11) 병합 → Builder·DB 구현(#10) 병합 → 격리 DB 검증 → 시연 DB 반영 → 카탈로그가 들어간 제출용 덤프 갱신과 함께 전환. 반영하면 카탈로그 밖 공공데이터 메뉴 616개가 비활성이 되므로 검색이 `menu` 표를 직접 읽는 코드가 남아 있으면 반영하지 않는다(§3.5).
+- 반영 운영 절차(백업 → V5 → `catalog --apply` → 앱 재시작)는 `data-builder/README.md`의 "운영 DB 반영 절차"를 따른다.
+- 사용자 추가 메뉴: 기존 `group:` 메뉴와 기록은 보존한다(반영이 비활성·삭제하지 않음). **앞으로는 사용자 추가 메뉴를 공용 `menu`에 새로 등록하지 않는다**(모임 교체 추천의 `Menu.userAdded`는 A의 모임 모델 개편에서 없앤다).
 
 - 두 구현은 **같은 인터페이스와 같은 DTO**(`CatalogSnapshot` 레코드)를 쓴다. DB 구현은 DB에서 `CatalogSnapshot.Rows`를 만들어 `SnapshotCatalogQuery`로 감싸는 것을 권장한다.
 - **공통 계약 테스트** `CatalogQueryContract`(test 소스, 추상 클래스): TSV 구현은 `TsvCatalogQueryTest`로 통과한다. DB 구현은 Builder로 반영한 테스트 DB를 읽는 하위 클래스를 만들어 통과해야 한다. 첫 검사가 "DB에서 읽은 행 == 정본 TSV 행"이라서, 통과하면 손실 없이 반영했다는 증거가 된다.
-- 테스트 DB에 카탈로그를 넣는 `CatalogDbFixture`(test 소스)가 있다. Builder 구현 때 SQL 형태를 참고할 수 있다.
+- 테스트 DB에 카탈로그를 넣을 때는 운영과 같은 Builder를 쓴다: `MySqlIntegrationTest.applyCatalog()` (app 테스트가 `:data-builder`에 test 의존).
 
 ### 3.5 카탈로그 밖 메뉴와 과거 기록의 경계
 
@@ -262,8 +271,9 @@ duel-core.js   (판정 순수 함수: 종목별 측정, 오차 계산, 승자·�
 TEST_DB_URL='jdbc:mysql://localhost:3306/<테스트 DB>' TEST_DB_USERNAME=menu_app TEST_DB_PASSWORD='<비밀번호>' ./gradlew clean test --rerun
 ```
 - MySQL 통합 테스트는 `MySqlIntegrationTest`를 상속한다. 매 테스트 전에 방 데이터와 V4 카탈로그 테이블을 비운다(`cleanCatalogTables()`).
-- DB에 카탈로그가 필요한 테스트는 `CatalogDbFixture.load(jdbc, catalog.snapshot())`를 부른다.
+- DB에 카탈로그가 필요한 테스트는 `applyCatalog()`를 부르고, 끝나면 `cleanCatalogTables()`로 되돌린다(추가 행 삭제, 대표 메뉴 이름·활성 복원).
 - 이 PR 기준: 전체 120개 통과(기존 108 + 공통 계약·TSV 10 + V4 스키마 2).
+- `feature/data-catalog` 기준: 전체 135개 통과(+ DB 계약 6, 반영 멱등·비활성·충돌 롤백·빈 카탈로그 4, Builder 입력 검사 4, 반영 후 공공데이터 재실행 1).
 - 추천 이식(A)은 `reference/integration_lab_v0.5/results/*_input.json` 시나리오를 Java 테스트로 옮겨 Python과 같은 결과인지 비교한다.
 
 ## 12. 아직 정하지 않은 것

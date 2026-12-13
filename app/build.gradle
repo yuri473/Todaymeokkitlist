@@ -17,6 +17,8 @@ dependencies {
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+    // 카탈로그 DB 테스트는 운영과 같은 Menu Data Builder(catalog 명령)로 테스트 DB를 채운다
+    testImplementation project(':data-builder')
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -26,6 +28,10 @@ tasks.named('processResources') {
         include '*.tsv'
         into 'catalog'
     }
+}
+
+tasks.named('test') {
+    systemProperty 'catalog.dir', rootProject.file('data/catalog').absolutePath
 }
 
 // 실행 가능한 bootJar만 만든다

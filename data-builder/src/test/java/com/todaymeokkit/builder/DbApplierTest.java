@@ -114,4 +114,23 @@ class DbApplierTest {
         assertEquals(0, count("SELECT COUNT(*) FROM menu WHERE canonical_key = '짜장밥'")); // 앞서 넣은 행도 롤백
         assertEquals(0, count("SELECT COUNT(*) FROM menu WHERE source_ref LIKE 'mfds-nutri-std:%'"));
     }
+
+    @Test
+    void afterCatalogIsAppliedNewRowsStayInactive() throws Exception {
+        Path rules = Fixtures.rules(tmp.resolve("rules"));
+        // 카탈로그가 반영된 DB 흉내: 카탈로그 순서가 있는 행이 하나라도 있으면 반영된 것으로 본다
+        try (Statement s = c.createStatement()) {
+            s.executeUpdate("UPDATE menu SET catalog_order = 1 WHERE canonical_key = '떡볶이'");
+        }
+        try {
+            assertEquals(0, build(rules, "D5,짜장밥,음식\n"));
+            assertEquals(1, count("SELECT COUNT(*) FROM menu WHERE canonical_key = '짜장밥' AND NOT active"));
+        } finally {
+            try (Statement s = c.createStatement()) {
+                s.executeUpdate("UPDATE menu SET catalog_order = NULL WHERE canonical_key = '떡볶이'");
+            }
+        }
+        assertEquals(0, build(rules, "D7,부대찌개,음식\n")); // 반영 전 DB에서는 기존처럼 활성
+        assertEquals(1, count("SELECT COUNT(*) FROM menu WHERE canonical_key = '부대찌개' AND active"));
+    }
 }

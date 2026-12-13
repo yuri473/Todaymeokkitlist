@@ -6,7 +6,7 @@ v1.1 서비스가 쓰는 음식·계열·특징·이유 데이터. **사람이 �
   - `03_DATA/FOOD_CATALOG_v0.3.1/` → 앞 4개 파일
   - `03_DATA/integration_lab_v0.5/data/` → 뒤 7개 파일 (`menu_catalog_source.tsv`는 `menu_catalog.tsv`와 같은 파일이라 넣지 않음)
 - 앱은 Gradle `processResources`로 classpath `catalog/`에 복사해서 읽는다 (`TsvCatalogReader.fromClasspath("catalog")`).
-- Menu Data Builder는 이 폴더를 읽어 DB에 반영한다 (`TsvCatalogReader.fromDirectory`와 같은 규칙).
+- Menu Data Builder의 `catalog` 명령이 이 폴더를 검사하고 DB에 반영한다 (`data-builder/README.md`). 앱의 `TsvCatalogReader`와 같은 규칙이며, DB에서 읽은 결과가 이 TSV와 같은지는 `JdbcCatalogQueryTest`가 확인한다.
 
 | 파일 | 행 | 내용 |
 |---|---|---|
