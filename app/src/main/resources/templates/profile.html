@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{profile.title})}"></head>
+<body class="with-tabs">
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-narrow">
+  <h1 th:text="#{profile.title}">프로필</h1>
+
+  <!-- 게스트: 로그인·가입 -->
+  <section class="card profile-card" th:if="${displayName == null}">
+    <span class="avatar lg" aria-hidden="true">?</span>
+    <div class="grow">
+      <h2 th:text="#{profile.guest}">게스트로 이용 중</h2>
+      <p class="muted small" th:text="#{profile.guest.lead}">로그인하면 내 기록과 모임을 쓸 수 있어요.</p>
+    </div>
+  </section>
+  <div class="stack-actions" th:if="${displayName == null}">
+    <a class="btn primary block" th:href="@{/login}" th:text="#{auth.login}">로그인</a>
+    <a class="btn block" th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a>
+  </div>
+
+  <!-- 회원: 계정 정보와 로그아웃 -->
+  <section class="card profile-card" th:if="${displayName != null}">
+    <span class="avatar lg me" aria-hidden="true" th:text="${#strings.substring(displayName, 0, 1)}">민</span>
+    <div class="grow">
+      <h2 th:text="${displayName}">민지</h2>
+      <p class="muted small" th:text="${username}">minji</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="h-small" th:text="#{profile.settings}">설정</h2>
+    <ul class="list menu-list">
+      <li><a class="row-link" th:href="@{/profile(lang=#{nav.language.target})}">
+        <span th:text="#{profile.language}">언어</span><span class="muted" th:text="#{nav.language}">English</span></a></li>
+      <li th:if="${displayName != null}"><a class="row-link" th:href="@{/me/lists}">
+        <span th:text="#{group.lists.title}">내 메뉴 목록</span><span class="chev" aria-hidden="true">›</span></a></li>
+    </ul>
+  </section>
+
+  <form th:if="${displayName != null}" method="post" th:action="@{/logout}">
+    <button type="submit" class="btn block" th:text="#{nav.logout}">로그아웃</button>
+  </form>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('profile')}"></nav>
+</body>
+</html>
