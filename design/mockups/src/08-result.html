@@ -1,0 +1,34 @@
+<!-- title:결과 — 처음 투표로 냉면 계열 결정, 모임 미연결 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="홈으로"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">민지님의 방</span><span class="people-count"><svg class="icon"><use href="icons.svg#person"/></svg>4</span></header>
+  <main class="page result">
+    <p class="kicker">오늘의 메뉴</p>
+    <span class="photo hero-photo" data-e="🍜" data-t="4"></span>
+    <h1 class="dish">냉면</h1>
+    <ul class="variants" aria-label="고른 냉면 종류">
+      <li><b>물냉면</b> 2명</li><li><b>비빔냉면</b> 1명</li>
+    </ul>
+    <div class="tally" aria-label="냉면에 대한 의견">
+      <div><b>3</b><span>먹고 싶어요</span></div>
+      <div><b>1</b><span>의견 없음</span></div>
+      <div><b>0</b><span>별로예요</span></div>
+    </div>
+    <div class="dock">
+      <p class="small muted center">내 기록에는 자동으로 남아요.</p>
+      <button class="btn primary wide">모임에 저장하기</button>
+      <button class="btn quiet">홈으로</button>
+    </div>
+  </main>
+</div>
+<style>
+  .result { gap: var(--s4); align-items: stretch; text-align: center; }
+  .kicker { font-weight: 700; font-size: var(--t-sm); color: var(--ink-2); }
+  .hero-photo { width: 78%; margin: 0 auto; }
+  .dish { font: 400 var(--t-3xl)/1.1 var(--display); }
+  .variants { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: var(--s2); flex-wrap: wrap; }
+  .variants li { background: var(--rice); border-radius: var(--r-pill); padding: 4px 12px; font-size: var(--t-sm); color: var(--ink-2); }
+  .variants b { color: var(--ink); }
+  .center { text-align: center; }
+  .dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); gap: var(--s2); }
+</style>

@@ -1,0 +1,69 @@
+<!-- title:홈 — 회원, 진행 중인 방과 최근 모임이 있을 때 -->
+<div class="app with-tabs">
+  <header class="appbar">
+    <a class="logo" href="#" aria-label="오늘 뭐 빼?">오늘 뭐<span class="stamp-word">빼</span>?</a>
+    <span style="flex:1"></span>
+    <button class="iconbtn" aria-label="English"><svg class="icon"><use href="icons.svg#globe"/></svg></button>
+  </header>
+  <main class="page">
+    <section class="home-hero">
+      <div class="tray" aria-hidden="true">
+        <span class="photo" data-e="🍲" data-t="2"></span>
+        <span class="photo" data-e="🍜" data-t="5"></span>
+        <span class="photo" data-e="🍣" data-t="4"><span class="stamp"><b>빼</b></span></span>
+        <span class="photo" data-e="🍛" data-t="1"></span>
+      </div>
+      <h1 class="h1">뭐 먹을지 모르겠으면<br>싫은 것부터 빼 봐요</h1>
+      <p class="lead">친구들이 고른 메뉴에서 못 먹는 건 빼고, 남은 걸로 같이 정해요.</p>
+    </section>
+
+    <section class="block">
+      <a class="btn primary wide" href="#">방 만들기</a>
+      <form class="join-row" onsubmit="return false">
+        <label class="field code"><input placeholder="초대 코드 또는 링크" aria-label="초대 코드 또는 링크"></label>
+        <button class="btn secondary">입장</button>
+      </form>
+    </section>
+
+    <section class="block">
+      <h2 class="h2">이어서 하기</h2>
+      <a class="panel resume" href="#">
+        <span class="thumb"><span class="photo" data-e="🥢" data-t="3"></span></span>
+        <span class="grow">
+          <b>컴공 점심팟의 메뉴 고르기</b>
+          <span class="small muted">별로인 메뉴 고르는 중</span>
+          <span class="meter" aria-label="4명 중 3명 제출"><i style="width:75%"></i></span>
+        </span>
+        <svg class="chev icon"><use href="icons.svg#right"/></svg>
+      </a>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2 class="h2">최근 이용한 모임</h2><a class="small muted" href="#">전체 보기</a></div>
+      <div class="panel group-row">
+        <a class="grow" href="#">
+          <b>저녁팟</b>
+          <span class="small muted">회원 5명, 12월 11일에 돈가스</span>
+        </a>
+        <button class="btn primary small" aria-label="저녁팟으로 바로 방 만들기">메뉴 정하기</button>
+      </div>
+    </section>
+  </main>
+  {{tabs:home}}
+</div>
+<style>
+  .home-hero { display: grid; gap: var(--s3); padding-top: var(--s2); }
+  .tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); background: var(--tray-2); padding: var(--s2); border-radius: 22px; margin-bottom: var(--s2); }
+  .tray .photo { border-radius: 14px; }
+  .tray .photo[data-e]::before { font-size: 2rem; }
+  .tray .stamp b { font-size: 1.1rem; border-width: 3px; width: 70%; }
+  .join-row { display: flex; gap: var(--s2); }
+  .join-row .field { flex: 1; }
+  .resume { display: flex; align-items: center; gap: var(--s3); text-decoration: none; }
+  .resume .thumb { width: 52px; flex: none; }
+  .resume .thumb .photo { border-radius: 12px; }
+  .resume .photo[data-e]::before { font-size: 1.5rem; }
+  .resume .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
+  .group-row { display: flex; align-items: center; gap: var(--s3); }
+  .group-row a { display: grid; text-decoration: none; }
+</style>

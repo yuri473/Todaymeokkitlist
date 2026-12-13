@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ds.css">
+<title>별로인 메뉴 — 3개 고름, 내 메뉴는 고를 수 없음</title></head>
+<body>
+<!-- title:별로인 메뉴 — 3개 고름, 내 메뉴는 고를 수 없음 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="나가기"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">저녁팟</span><span class="people-count"><svg class="icon"><use href="icons.svg#person"/></svg>4</span></header>
+  <div class="steps" aria-hidden="true"><span class="done"></span><span class="now"></span><span></span></div>
+  <div class="step-label"><b>빼고 싶은 메뉴</b><span>1/2</span></div>
+  <main class="page">
+    <section class="block">
+      <h1 class="h1">별로인 메뉴가 있나요?</h1>
+      <p class="lead">오늘 먹고 싶지 않은 메뉴를 모두 골라 주세요.</p>
+    </section>
+    <div class="grid3"><button class="food own" aria-disabled="true"><span class="photo" data-e="🍲" data-t="2"><span class="tag-own">내 메뉴</span></span><span class="name">김치찌개</span></button><button class="food own" aria-disabled="true"><span class="photo" data-e="🍜" data-t="4"><span class="tag-own">내 메뉴</span></span><span class="name">물냉면</span></button><button class="food meh" aria-pressed="true"><span class="photo" data-e="🌶️" data-t="2"><span class="meh-band">별로</span></span><span class="name">마라탕</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍱" data-t="1"></span><span class="name">치즈돈가스</span></button><button class="food meh" aria-pressed="true"><span class="photo" data-e="🍣" data-t="4"><span class="meh-band">별로</span></span><span class="name">초밥</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍜" data-t="5"></span><span class="name">짜장면</span></button><button class="food meh" aria-pressed="true"><span class="photo" data-e="🍢" data-t="2"><span class="meh-band">별로</span></span><span class="name">떡볶이</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍚" data-t="1"></span><span class="name">규동</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍝" data-t="5"></span><span class="name">파스타</span></button></div>
+    <div class="dock">
+      <div class="dock-row"><button class="btn primary wide">다음 <span class="count">3개</span></button></div>
+    </div>
+  </main>
+</div>
+<style>.dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); }</style>
+</body></html>

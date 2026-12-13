@@ -1,0 +1,47 @@
+<!-- title:모임 상세 — 일반 회원, 공유 기록 목록 -->
+<div class="app with-tabs">
+  <header class="appbar"><button class="iconbtn" aria-label="모임 목록"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title"></span><button class="iconbtn" aria-label="모임 관리"><svg class="icon"><use href="icons.svg#gear"/></svg></button></header>
+  <main class="page">
+    <section class="block group-head">
+      <h1 class="h1">저녁팟</h1>
+      <div class="members">
+        <span class="faces"><span class="avatar me">민</span><span class="avatar">준</span><span class="avatar">지</span><span class="avatar">서</span><span class="avatar">하</span></span>
+        <span class="small muted">회원 5명, 메뉴 결정 8번</span>
+      </div>
+      <div class="dock-row">
+        <button class="btn primary wide">메뉴 정하기</button>
+        <button class="btn secondary"><svg class="icon"><use href="icons.svg#plus"/></svg>초대</button>
+      </div>
+    </section>
+
+    <section class="panel menus">
+      <div class="grow"><b>모임 메뉴 20개</b><br><span class="small muted">방에서 '모임 메뉴' 탭으로 보여요</span></div>
+      <svg class="chev icon"><use href="icons.svg#right"/></svg>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2 class="h2">지난 결정</h2>
+        <div class="tools">
+          <button class="iconbtn" aria-label="CSV 받기"><svg class="icon"><use href="icons.svg#download"/></svg></button>
+          <div class="seg" role="group" aria-label="보기 방식"><button aria-pressed="true">목록</button><button aria-pressed="false">캘린더</button></div>
+        </div>
+      </div>
+      <ul class="list panel records"><li><a class="row" href="#"><span class="thumb"><span class="photo" data-e="🍱" data-t="1"></span></span><span class="grow"><b>돈가스</b><span class="date small muted">12월 11일 금요일</span><span class="who"><span class="faces"><span class="avatar sm">민</span><span class="avatar sm">준</span><span class="avatar sm">서</span></span><span class="small muted">게스트 2명</span></span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li><li><a class="row" href="#"><span class="thumb pair2"><span class="photo" data-e="🍚" data-t="1"></span><span class="photo" data-e="🍱" data-t="1"></span></span><span class="grow"><b>규동, 돈가스</b><span class="date small muted">12월 8일 화요일</span><span class="who"><span class="faces"><span class="avatar sm">민</span><span class="avatar sm">지</span></span></span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li><li><a class="row" href="#"><span class="thumb"><span class="photo plate-thumb"><svg class="icon"><use href="icons.svg#plate"/></svg></span></span><span class="grow"><b class="muted">못 정했어요</b><span class="date small muted">12월 3일 목요일</span><span class="who"><span class="faces"><span class="avatar sm">준</span><span class="avatar sm">서</span><span class="avatar sm">하</span></span><span class="small muted">게스트 1명</span></span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li><li><a class="row" href="#"><span class="thumb"><span class="photo" data-e="🍣" data-t="4"></span></span><span class="grow"><b>초밥</b><span class="date small muted">11월 27일 금요일</span><span class="who"><span class="faces"><span class="avatar sm">민</span><span class="avatar sm">준</span><span class="avatar sm">지</span><span class="avatar sm">서</span><span class="avatar sm">하</span></span></span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li></ul>
+    </section>
+  </main>
+  {{tabs:group}}
+</div>
+<style>
+  .group-head { gap: var(--s3); }
+  .members { display: flex; align-items: center; gap: var(--s3); }
+  .menus { display: flex; align-items: center; gap: var(--s3); }
+  .tools { display: flex; align-items: center; gap: 2px; }
+  .records { padding: 0 var(--s4); }
+  .records .grow { display: grid; gap: 2px; }
+  .who { display: flex; align-items: center; gap: var(--s2); margin-top: 2px; }
+  .plate-thumb { display: grid; place-items: center; color: var(--ink-3); }
+  .plate-thumb svg { width: 55%; height: 55%; }
+  .group-head .btn.secondary { flex: 0 0 auto; }
+</style>

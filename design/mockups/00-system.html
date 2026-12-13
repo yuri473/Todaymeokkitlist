@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ds.css">
+<title>공통 디자인 시스템</title></head>
+<body>
+<!-- title:공통 디자인 시스템 -->
+<div class="app">
+  <header class="appbar"><a class="logo" href="#">오늘 뭐<span class="stamp-word">빼</span>?</a><span class="title"></span><span class="small muted">디자인 시스템</span></header>
+  <main class="page">
+    <section class="block"><h2 class="h2">색</h2><ul class="swatches"><li><span class="sw" style="background:#1f2a24"></span><b>김</b><span class="small muted">#1f2a24<br>글자, 주 버튼</span></li><li><span class="sw" style="background:#e8eceb"></span><b>스텐 식판</b><span class="small muted">#e8eceb<br>앱 바탕</span></li><li><span class="sw" style="background:#ffffff"></span><b>밥</b><span class="small muted">#ffffff<br>카드, 시트</span></li><li><span class="sw" style="background:#ffd23f"></span><b>단무지</b><span class="small muted">#ffd23f<br>고름, 진행, 홈 탭</span></li><li><span class="sw" style="background:#e0352b"></span><b>고추</b><span class="small muted">#e0352b<br>꼭 빼기, 오류</span></li><li><span class="sw" style="background:#2f9e5a"></span><b>쪽파</b><span class="small muted">#2f9e5a<br>모두 선택, 접속 중</span></li></ul>
+      <p class="small muted">의미는 색만으로 전하지 않는다. 고름은 스티커(✓), 별로는 흑백과 '별로' 띠, 꼭 빼기는 '빼' 도장으로 모양과 글자를 함께 쓴다.</p></section>
+
+    <section class="block"><h2 class="h2">글자</h2>
+      <p class="display" style="font-size:var(--t-3xl)">오늘의 메뉴</p>
+      <p class="h1">오늘 뭐 먹을까요?</p>
+      <p class="h2">지난번 선택했던 메뉴</p>
+      <p>본문 15px. 친구들이 고른 메뉴에서 못 먹는 건 빼고 정해요.</p>
+      <p class="small muted">보조 13px. 4명 중 3명 제출</p>
+      <p class="small muted">제목·음식 이름: Bagel Fat One / 나머지: IBM Plex Sans KR</p></section>
+
+    <section class="block"><h2 class="h2">음식 카드 상태</h2><div class="grid3 states"><figure class="cell"><span class="food "><span class="photo" data-e="🍜" data-t="4"></span><span class="name">냉면</span></span><figcaption>기본</figcaption></figure><figure class="cell"><span class="food picked"><span class="photo" data-e="🍜" data-t="4"><span class="sticker"><svg class="icon"><use href="icons.svg#check"/></svg></span></span><span class="name">냉면</span></span><figcaption>고름</figcaption></figure><figure class="cell"><span class="food family"><span class="photo"><span class="clip"><span class="photo" data-e="🍜" data-t="4"></span></span></span><span class="name">냉면</span><span class="kinds"><svg class="icon" style="width:14px;height:14px"><use href="icons.svg#stack"/></svg>종류 3</span></span><figcaption>계열(펼치기)</figcaption></figure><figure class="cell"><span class="food own"><span class="photo" data-e="🍜" data-t="4"><span class="tag-own">내 메뉴</span></span><span class="name">냉면</span></span><figcaption>내 메뉴</figcaption></figure><figure class="cell"><span class="food meh"><span class="photo" data-e="🍜" data-t="4"><span class="meh-band">별로</span></span><span class="name">냉면</span></span><figcaption>별로</figcaption></figure><figure class="cell"><span class="food vetoed"><span class="photo" data-e="🍜" data-t="4"><span class="stamp"><b>빼</b></span></span><span class="name">냉면</span></span><figcaption>꼭 빼기</figcaption></figure><figure class="cell"><span class="food"><span class="photo missing" data-initial="냉"></span><span class="name">냉면</span></span><figcaption>사진 없음 (현재 실제)</figcaption></figure><figure class="cell"><span class="food"><span class="photo skeleton"></span><span class="skeleton skeleton-line"></span></span><figcaption>불러오는 중</figcaption></figure><figure class="cell"><span class="food "><span class="photo" data-e="🍜" data-t="4"></span><span class="name">냉면</span></span><figcaption>임시 사진(시안용)</figcaption></figure></div></section>
+
+    <section class="block"><h2 class="h2">버튼</h2>
+      <button class="btn primary wide">고르기 완료 <span class="count">2/3</span></button>
+      <div class="dock-row"><button class="btn secondary">이전</button><button class="btn quiet">홈으로</button><button class="btn danger small">나가기</button></div>
+      <div class="dock-row"><button class="btn primary wide" disabled>메뉴 고르기 시작</button></div>
+      <div class="dock-row"><button class="btn primary wide loading" aria-busy="true">제출하는 중</button></div>
+      <div class="chips"><button class="chip on">한식 <span class="n">2</span></button><button class="chip">중식</button><span class="pick-chip">물냉면<button aria-label="빼기"><svg class="icon" style="width:16px;height:16px"><use href="icons.svg#x"/></svg></button></span><span class="pick-chip slot">1개 더</span></div></section>
+
+    <section class="block"><h2 class="h2">입력과 오류</h2>
+      <label class="field"><svg class="icon"><use href="icons.svg#search"/></svg><input placeholder="메뉴 이름으로 찾기"></label>
+      <div><label class="field code"><input value="7KQ2" aria-invalid="true"></label><p class="field-error">초대 코드는 16자리예요. 링크를 그대로 붙여 넣어도 돼요.</p></div>
+      <div class="banner"><span class="grow"><b>연결이 끊겼어요</b>내 선택은 그대로 있어요. 다시 연결되면 이어서 보여 줘요.</span><button class="btn secondary small">다시 시도</button></div>
+      <span class="toast"><svg class="icon"><use href="icons.svg#check"/></svg>초대 링크를 복사했어요</span></section>
+
+    <section class="block"><h2 class="h2">제출 후 기다림</h2>
+      <div class="panel wait"><b>고르기 완료</b><span class="small muted">김치찌개, 물냉면</span>
+        <div class="meter"><i style="width:60%"></i></div><span class="small"><b>5명 중 3명</b> 제출했어요</span>
+        <div class="dock-row"><button class="btn secondary wide">내 선택 고치기</button></div>
+        <button class="btn quiet">지금 인원으로 진행하기 (방장)</button></div></section>
+
+    <section class="block"><h2 class="h2">빈 상태</h2>
+      <div class="panel empty"><svg class="icon" style="width:40px;height:40px"><use href="icons.svg#plate"/></svg><b>아직 정한 메뉴가 없어요</b><span class="small">친구들과 방을 만들어 첫 메뉴를 정해 보세요.</span><button class="btn primary small">방 만들기</button></div></section>
+  </main>
+</div>
+<style>
+  .swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+  .swatches li { display: grid; gap: 4px; }
+  .sw { height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .states .cell { margin: 0; display: grid; gap: 4px; }
+  .states figcaption { font-size: var(--t-xs); color: var(--ink-3); }
+  .wait { display: grid; gap: var(--s2); }
+</style>
+</body></html>

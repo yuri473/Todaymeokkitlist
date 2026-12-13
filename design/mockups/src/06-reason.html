@@ -1,0 +1,48 @@
+<!-- title:이유 고르기 — 질문 3개 중 2번째, 추가 체크 열림 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="나가기"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">저녁팟</span><span class="people-count"><svg class="icon"><use href="icons.svg#person"/></svg>4</span></header>
+  <div class="segments" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2" aria-label="질문 3개 중 2번째">
+    <span class="done"></span><span class="now"></span><span></span>
+  </div>
+  <main class="page">
+    <section class="question">
+      <span class="kind">꼭 뺀 메뉴</span>
+      <span class="photo" data-e="🌶️" data-t="2"></span>
+      <h1 class="h1">마라탕</h1>
+      <p class="small muted">해당하는 이유를 모두 골라 주세요.</p>
+    </section>
+    <fieldset class="checks">
+      <legend class="sr">마라탕을 뺀 이유</legend>
+      <label class="check"><input type="checkbox" checked><span class="box"></span>너무 매워요</label>
+      <label class="check sub"><input type="checkbox"><span class="box"></span>매운 메뉴는 피하고 싶어요</label>
+      <label class="check"><input type="checkbox"><span class="box"></span>향이 강한 음식은 별로예요</label>
+      <label class="check"><input type="checkbox"><span class="box"></span>최근에 먹었어요</label>
+    </fieldset>
+    <div class="dock">
+      <div class="dock-row"><button class="btn secondary">이전</button><button class="btn primary wide">다음 <span class="count">1</span></button></div>
+    </div>
+  </main>
+</div>
+<style>
+  .segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 0 var(--s5) var(--s2); }
+  .segments span { height: 4px; border-radius: 2px; background: var(--tray-2); }
+  .segments .done { background: var(--ink); } .segments .now { background: var(--pick); }
+  .question { display: grid; justify-items: center; text-align: center; gap: var(--s2); }
+  .question .kind { font-size: var(--t-xs); font-weight: 700; color: var(--veto); border: 1.5px solid currentColor; border-radius: var(--r-pill); padding: 1px 10px; }
+  .question .photo { width: 60%; margin: var(--s2) 0; }
+  .question .photo[data-e]::before { font-size: 5rem; }
+  .checks { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .check { display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: 0 var(--s4); background: var(--rice); border-radius: var(--r-box);
+    font-weight: 600; cursor: pointer; }
+  .check input { position: absolute; opacity: 0; }
+  .check .box { width: 24px; height: 24px; flex: none; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--line); display: grid; place-items: center; }
+  .check input:checked + .box { background: var(--ink); box-shadow: none; }
+  .check input:checked + .box::after { content: ""; width: 12px; height: 7px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg); }
+  .check:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+  .check input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .check.sub { margin-left: var(--s6); min-height: 48px; font-weight: 500; font-size: var(--t-sm); background: var(--tray-2); }
+  .dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); }
+  .dock-row .btn.secondary { flex: 0 0 96px; }
+</style>

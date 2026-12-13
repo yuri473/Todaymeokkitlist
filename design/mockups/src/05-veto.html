@@ -1,0 +1,19 @@
+<!-- title:꼭 빼기 — 별로 3개 중 1개 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="나가기"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">저녁팟</span><span class="people-count"><svg class="icon"><use href="icons.svg#person"/></svg>4</span></header>
+  <div class="steps" aria-hidden="true"><span class="done"></span><span class="now"></span><span></span></div>
+  <div class="step-label"><b>빼고 싶은 메뉴</b><span>2/2</span></div>
+  <main class="page">
+    <section class="block">
+      <h1 class="h1">그중 꼭 빼고 싶은 메뉴는?</h1>
+      <p class="lead">한 명이라도 꼭 빼면 그 메뉴는 후보에서 사라져요. 이 메뉴로 정해지면 같이 먹기 어려울 때만 골라 주세요.</p>
+    </section>
+    <div class="grid3"><button class="food vetoed" aria-pressed="true"><span class="photo" data-e="🌶️" data-t="2"><span class="stamp"><b>빼</b></span></span><span class="name">마라탕</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍣" data-t="4"></span><span class="name">초밥</span></button><button class="food " aria-pressed="false"><span class="photo" data-e="🍢" data-t="2"></span><span class="name">떡볶이</span></button></div>
+    <p class="note"><svg class="icon"><use href="icons.svg#info"/></svg>누가 무엇을 뺐는지는 다른 사람에게 보이지 않아요.</p>
+    <div class="dock">
+      <div class="dock-row"><button class="btn secondary">이전</button><button class="btn primary wide">제출하기</button></div>
+    </div>
+  </main>
+</div>
+<style>.dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); } .dock-row .btn.secondary { flex: 0 0 96px; }</style>

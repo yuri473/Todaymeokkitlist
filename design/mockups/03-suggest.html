@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ds.css">
+<title>메뉴 제안 — 모임 방, 2개 고름</title></head>
+<body>
+<!-- title:메뉴 제안 — 모임 방, 2개 고름 -->
+<div class="app">
+  <header class="appbar">
+    <button class="iconbtn" aria-label="나가기"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">저녁팟</span>
+    <span class="people-count" aria-label="참여 4명"><svg class="icon"><use href="icons.svg#person"/></svg>4</span>
+  </header>
+  <div class="steps" aria-hidden="true"><span class="now"></span><span></span><span></span></div>
+  <div class="step-label"><b>메뉴 고르기</b><span>4명 중 1명 제출</span></div>
+  <main class="page">
+    <section class="block">
+      <h1 class="h1">오늘 뭐 먹을까요?</h1>
+      <p class="lead">먹고 싶은 메뉴를 3개까지 골라 주세요.</p>
+      <label class="field"><svg class="icon"><use href="icons.svg#search"/></svg><input type="search" placeholder="메뉴 이름으로 찾기" aria-label="메뉴 이름으로 찾기"></label>
+    </section>
+
+    <section class="block recent">
+      <h2 class="h2">지난번 선택했던 메뉴</h2>
+      <div class="grid3">
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍱" data-t="1"></span><span class="name">치즈돈가스</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🌶️" data-t="2"></span><span class="name">마라탕</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍚" data-t="3"></span><span class="name">육회비빔밥</span></button>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="chips" role="tablist" aria-label="메뉴 분류">
+        <button class="chip on" role="tab" aria-selected="true">한식 <span class="n">2</span></button>
+        <button class="chip" role="tab">중식</button><button class="chip" role="tab">일식</button><button class="chip" role="tab">양식</button>
+        <button class="chip" role="tab">분식</button><button class="chip" role="tab">치킨·버거</button><button class="chip" role="tab">기타</button>
+      </div>
+      <div class="grid3">
+        <button class="food picked" aria-pressed="true"><span class="photo" data-e="🍲" data-t="2"><span class="sticker" aria-hidden="true"><svg class="icon"><use href="icons.svg#check"/></svg></span></span><span class="name">김치찌개</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍜" data-t="1"></span><span class="name">돼지국밥</span></button>
+        <button class="food family picked" aria-pressed="true"><span class="photo"><span class="clip"><span class="photo" data-e="🍜" data-t="4"></span></span><span class="sticker" aria-hidden="true"><svg class="icon"><use href="icons.svg#check"/></svg></span></span><span class="name">냉면</span><span class="sub">물냉면 고름</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍛" data-t="2"></span><span class="name">제육볶음</span></button>
+        <button class="food family" aria-pressed="false"><span class="photo"><span class="clip"><span class="photo" data-e="🍚" data-t="3"></span></span></span><span class="name">비빔밥</span><span class="kinds"><svg class="icon" style="width:14px;height:14px"><use href="icons.svg#stack"/></svg>종류 4</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍜" data-t="5"></span><span class="name">칼국수</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🥓" data-t="2"></span><span class="name">삼겹살</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍖" data-t="1"></span><span class="name">떡갈비</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍲" data-t="6"></span><span class="name">순두부찌개</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🥬" data-t="3"></span><span class="name">보쌈</span></button>
+        <button class="food" aria-pressed="false"><span class="photo" data-e="🍖" data-t="5"></span><span class="name">갈비탕</span></button>
+        <button class="food family" aria-pressed="false"><span class="photo"><span class="clip"><span class="photo" data-e="🍗" data-t="1"></span></span></span><span class="name">닭볶음탕</span><span class="kinds"><svg class="icon" style="width:14px;height:14px"><use href="icons.svg#stack"/></svg>종류 2</span></button>
+      </div>
+    </section>
+
+    <div class="dock">
+      <div class="picks" aria-label="내가 고른 메뉴">
+        <span class="pick-chip"><a href="#">김치찌개</a><button aria-label="김치찌개 빼기"><svg class="icon" style="width:16px;height:16px"><use href="icons.svg#x"/></svg></button></span>
+        <span class="pick-chip"><a href="#">물냉면</a><button aria-label="물냉면 빼기"><svg class="icon" style="width:16px;height:16px"><use href="icons.svg#x"/></svg></button></span>
+        <span class="pick-chip slot">1개 더</span>
+      </div>
+      <button class="btn primary wide">고르기 완료 <span class="count">2/3</span></button>
+    </div>
+  </main>
+</div>
+<style>
+  .recent { background: var(--rice); border-radius: 22px; padding: var(--s4); margin: 0 calc(-1 * var(--s2)); }
+  .recent .photo[data-e]::before { background: radial-gradient(circle at 50% 55%, #fff 0 38%, transparent 39%), var(--plate); }
+  .pick-chip a { text-decoration: none; }
+  .dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); }
+</style>
+</body></html>

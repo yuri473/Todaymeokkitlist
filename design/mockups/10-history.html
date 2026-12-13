@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ds.css">
+<title>내 기록 — 캘린더, 오늘 날짜 선택</title></head>
+<body>
+<!-- title:내 기록 — 캘린더, 오늘 날짜 선택 -->
+<div class="app with-tabs">
+  <header class="appbar"><span class="title big">내 기록</span>
+    <div class="seg" role="group" aria-label="보기 방식"><button aria-pressed="true">캘린더</button><button aria-pressed="false">목록</button></div></header>
+  <main class="page">
+    <section class="block">
+      <div class="month">
+        <button class="iconbtn" aria-label="이전 달"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+        <h1 class="h2">2026년 12월</h1>
+        <button class="iconbtn" aria-label="다음 달"><svg class="icon"><use href="icons.svg#right"/></svg></button>
+      </div>
+      <div class="cal"><span class="wd sun">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><button class="day out" aria-label="12월 29일" disabled><span class="num">29</span></button><button class="day out" aria-label="12월 30일" disabled><span class="num">30</span></button><button class="day" aria-label="12월 1일"><span class="num">1</span></button><button class="day has" aria-label="12월 2일, 기록 1건"><span class="num">2</span><span class="tiles n1"><span class="photo" data-e="🍱" data-t="1"></span></span></button><button class="day" aria-label="12월 3일"><span class="num">3</span></button><button class="day" aria-label="12월 4일"><span class="num">4</span></button><button class="day has" aria-label="12월 5일, 기록 1건"><span class="num">5</span><span class="tiles n1"><span class="photo" data-e="🍣" data-t="4"></span></span></button><button class="day" aria-label="12월 6일"><span class="num">6</span></button><button class="day" aria-label="12월 7일"><span class="num">7</span></button><button class="day has" aria-label="12월 8일, 기록 1건"><span class="num">8</span><span class="tiles n2"><span class="photo" data-e="🍜" data-t="4"></span><span class="photo" data-e="🍜" data-t="5"></span></span><span class="link" aria-hidden="true"><svg class="icon"><use href="icons.svg#chain"/></svg></span></button><button class="day" aria-label="12월 9일"><span class="num">9</span></button><button class="day has" aria-label="12월 10일, 기록 5건"><span class="num">10</span><span class="tiles n4"><span class="photo" data-e="🌶️" data-t="2"></span><span class="photo" data-e="🍚" data-t="1"></span><span class="photo" data-e="🍲" data-t="2"></span><span class="photo" data-e="🍢" data-t="2"><span class="more">+3</span></span></span><span class="cnt" aria-hidden="true">5</span><span class="link" aria-hidden="true"><svg class="icon"><use href="icons.svg#chain"/></svg></span></button><button class="day has" aria-label="12월 11일, 기록 1건"><span class="num">11</span><span class="tiles n1"><span class="photo" data-e="🍱" data-t="1"></span></span></button><button class="day has" aria-label="12월 12일, 기록 1건"><span class="num">12</span><span class="tiles n1"><span class="photo plate"><svg class="icon"><use href="icons.svg#plate"/></svg></span></span></button><button class="day has today sel" aria-label="12월 13일, 기록 2건"><span class="num">13</span><span class="tiles n3"><span class="photo" data-e="🍚" data-t="1"></span><span class="photo" data-e="🍱" data-t="1"></span><span class="photo" data-e="🍝" data-t="5"></span></span><span class="cnt" aria-hidden="true">2</span><span class="link" aria-hidden="true"><svg class="icon"><use href="icons.svg#chain"/></svg></span></button><button class="day" aria-label="12월 14일"><span class="num">14</span></button><button class="day" aria-label="12월 15일"><span class="num">15</span></button><button class="day" aria-label="12월 16일"><span class="num">16</span></button><button class="day" aria-label="12월 17일"><span class="num">17</span></button><button class="day" aria-label="12월 18일"><span class="num">18</span></button><button class="day" aria-label="12월 19일"><span class="num">19</span></button><button class="day" aria-label="12월 20일"><span class="num">20</span></button><button class="day" aria-label="12월 21일"><span class="num">21</span></button><button class="day" aria-label="12월 22일"><span class="num">22</span></button><button class="day" aria-label="12월 23일"><span class="num">23</span></button><button class="day" aria-label="12월 24일"><span class="num">24</span></button><button class="day" aria-label="12월 25일"><span class="num">25</span></button><button class="day" aria-label="12월 26일"><span class="num">26</span></button><button class="day" aria-label="12월 27일"><span class="num">27</span></button><button class="day" aria-label="12월 28일"><span class="num">28</span></button><button class="day" aria-label="12월 29일"><span class="num">29</span></button><button class="day" aria-label="12월 30일"><span class="num">30</span></button><button class="day" aria-label="12월 31일"><span class="num">31</span></button><button class="day out" aria-label="12월 1일" disabled><span class="num">1</span></button><button class="day out" aria-label="12월 2일" disabled><span class="num">2</span></button><button class="day out" aria-label="12월 3일" disabled><span class="num">3</span></button><button class="day out" aria-label="12월 4일" disabled><span class="num">4</span></button><button class="day out" aria-label="12월 5일" disabled><span class="num">5</span></button><button class="day out" aria-label="12월 6일" disabled><span class="num">6</span></button><button class="day out" aria-label="12월 7일" disabled><span class="num">7</span></button><button class="day out" aria-label="12월 8일" disabled><span class="num">8</span></button><button class="day out" aria-label="12월 9일" disabled><span class="num">9</span></button></div>
+      <p class="legend small muted"><span class="cnt-demo">2</span>그날 정한 횟수 <span class="link-demo"><svg class="icon"><use href="icons.svg#chain"/></svg></span>한 번에 두 메뉴</p>
+    </section>
+    <section class="block">
+      <h2 class="h2">12월 13일 일요일</h2>
+      <ul class="list panel records">
+        <li><a class="row" href="#"><span class="thumb pair2"><span class="photo" data-e="🍚" data-t="1"></span><span class="photo" data-e="🍱" data-t="1"></span></span><span class="grow"><b>규동, 돈가스</b><br><span class="small muted">추천에서 두 메뉴</span> <span class="badge">저녁팟</span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li>
+        <li><a class="row" href="#"><span class="thumb"><span class="photo" data-e="🍝" data-t="5"></span></span><span class="grow"><b>파스타</b><br><span class="small muted">민지님의 방</span></span><svg class="chev icon"><use href="icons.svg#right"/></svg></a></li>
+      </ul>
+    </section>
+  </main>
+  <nav class="tabbar" aria-label="주요 메뉴">
+  <a href="#" ><svg class="icon"><use href="icons.svg#group"/></svg>모임</a>
+  <a href="#" aria-current="page"><svg class="icon"><use href="icons.svg#history"/></svg>내 기록</a>
+  <a href="#" class="home" ><span class="icon-wrap"><svg class="icon"><use href="icons.svg#home"/></svg></span>홈</a>
+  <a href="#" ><svg class="icon"><use href="icons.svg#game"/></svg>게임</a>
+  <a href="#" ><svg class="icon"><use href="icons.svg#user"/></svg>프로필</a>
+</nav>
+
+</div>
+<style>
+  .appbar .title.big { font: 400 var(--t-xl)/1 var(--display); }
+  .month { display: flex; align-items: center; justify-content: space-between; }
+  .records { padding: 0 var(--s4); }
+  .legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cnt-demo { min-width: 16px; height: 16px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; padding: 0 4px; }
+  .link-demo { height: 14px; padding: 0 4px; border-radius: 7px; background: var(--pick); display: inline-grid; place-items: center; margin-left: 8px; }
+  .link-demo svg { width: 12px; height: 12px; }
+  .day[disabled] { cursor: default; }
+</style>
+</body></html>

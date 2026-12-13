@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="ds.css">
+<title>결과 — 추천에서 두 메뉴 부분 수용, 모임에 이미 저장됨</title></head>
+<body>
+<!-- title:결과 — 추천에서 두 메뉴 부분 수용, 모임에 이미 저장됨 -->
+<div class="app">
+  <header class="appbar"><button class="iconbtn" aria-label="홈으로"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <span class="title">저녁팟</span><span class="people-count"><svg class="icon"><use href="icons.svg#person"/></svg>5</span></header>
+  <main class="page result">
+    <div class="result-body">
+    <h1 class="h1">이 두 메뉴는 어때요?</h1>
+    <p class="lead">친구들이 가장 많이 고른 두 메뉴예요.</p>
+    <div class="pair">
+      <figure class="choice">
+        <span class="photo" data-e="🍚" data-t="1"></span>
+        <figcaption><b>규동</b><span class="small muted">5명 중 4명</span><span class="meter" aria-hidden="true"><i style="width:80%"></i></span></figcaption>
+      </figure>
+      <figure class="choice">
+        <span class="photo" data-e="🍱" data-t="5"></span>
+        <figcaption><b>돈가스</b><span class="small muted">5명 중 3명</span><span class="meter" aria-hidden="true"><i style="width:60%"></i></span></figcaption>
+      </figure>
+    </div>
+    </div>
+    <div class="dock">
+      <p class="saved"><svg class="icon"><use href="icons.svg#check"/></svg>저녁팟 기록에 저장했어요</p>
+      <div class="dock-row"><a class="btn secondary" href="#">모임 보기</a><a class="btn primary" href="#">홈으로</a></div>
+    </div>
+  </main>
+</div>
+<style>
+  .result { text-align: center; }
+  .result-body { margin: auto 0; display: grid; gap: var(--s3); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s4); }
+  .choice { margin: 0; background: var(--rice); border-radius: 22px; padding: var(--s2) var(--s2) var(--s4); display: grid; gap: var(--s3); }
+  .choice .photo[data-e]::before { font-size: 4.2rem; }
+  .choice figcaption { display: grid; gap: 4px; padding: 0 var(--s2); }
+  .choice b { font: 400 var(--t-xl)/1.2 var(--display); }
+  .choice .meter { margin-top: 4px; }
+  .saved { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--ok); }
+  .saved .icon { width: 18px; height: 18px; stroke-width: 2.6; }
+  .dock { margin: auto calc(-1 * var(--s5)) calc(-1 * var(--s6)); }
+</style>
+
+</body></html>
