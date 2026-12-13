@@ -105,15 +105,15 @@ public class DemoSeeder implements ApplicationRunner {
         voting.submit(b, code, v.phaseId(), new BallotInput(null, List.of(), null));
         v = voting.submit(c, code, v.phaseId(), new BallotInput(null, List.of(), null)).room();
         if ("CLOSED".equals(v.state())) return;
-        if ("FAILED".equals(v.state())) {
-            voting.chooseMethod(a, code, "END");
+        if ("FAILED".equals(v.state())) {         // 재추천 여부도 전원 투표 (명세 §9.4)
+            for (Actor p : new Actor[] {a, b, c}) v = voting.submit(p, code, v.phaseId(), new BallotInput(null, null, null, null, null, "END")).room();
             return;
         }
         // 공동 최고 계열: 세 명 모두 방식 투표 (명세 §9.3). 결선 표가 없으면 공동 종료.
         Actor[] people = {a, b, c};
         String method = majority.isEmpty() ? "END" : "REVOTE";
         for (Actor p : people) {
-            v = voting.submit(p, code, v.phaseId(), new BallotInput(null, null, null, null, null, null, method)).room();
+            v = voting.submit(p, code, v.phaseId(), new BallotInput(null, null, null, null, null, method)).room();
         }
         if (!"MAJORITY".equals(v.state())) return;
         Map<String, String> after = names(v);

@@ -70,7 +70,7 @@
     if (isLobbyHost && document.activeElement !== $('title-input')) $('title-input').value = v.title;
     if (isLobbyHost) { renderCsvList(v); loadGroups(v); }
 
-    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
+    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state);
     $('progress').hidden = !hasPhase;
     if (hasPhase) $('progress').textContent = t('progress', { done: v.submittedCount, total: v.participantCount });
 
@@ -171,7 +171,7 @@
   function renderMembers(v) {
     const counts = {};
     v.members.forEach((m) => { counts[m.nickname] = (counts[m.nickname] || 0) + 1; });
-    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state);
+    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state);
     const ul = $('members');
     ul.replaceChildren();
     for (const m of v.members) {
@@ -202,7 +202,7 @@
   function renderActions(v) {
     const bar = $('actions');
     bar.replaceChildren(...primaryActions);
-    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'REASONS', 'RECOMMEND'].includes(v.state)
+    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state)
       && v.submittedCount >= 1 && v.submittedCount < v.participantCount;
     if (canClose) {
       bar.append(button(t('closeEarly'), () => {
@@ -733,78 +733,189 @@
     setActions(submit);
   }
 
-  // 실패 후 1회만 추천한다. 질문 선택은 현재 방에서만 사용한다.
+  // ------------------------------------------------------------ 최초 실패 → 재추천 투표 → 이유 → 추천 (명세 §9.4, §10)
+
+  /** 실패 화면: 실제 탈락 후보와 제안·일반 불호·절대 제외 인원, 재추천 여부 전원 투표 (30초). 이름·이유는 비공개. */
   function stageFailed(stage, v) {
-    stage.append(el('h2', { text: t('retry.title') }), el('p', { text: t('retry.lead') }));
-    if (v.self.host) {
-      setActions(button(t('retry.start'), () => act(() => Api.post(R + '/method', { method: 'RECOMMEND' })), 'primary block'),
-        button(t('choose.end'), () => act(() => Api.post(R + '/method', { method: 'END' })), 'block'));
-    } else {
-      stage.append(el('p', { class: 'muted', text: t('choose.wait') }));
-      setActions();
+    stage.append(el('h2', { text: t('fail.title') }));
+    const list = el('div', { class: 'menu-grid fail-list' });
+    stage.append(list);
+    Api.get(R + '/result').then(({ data: r }) => {
+      const proposed = {};
+      ((r.suggest && r.suggest.candidates) || []).forEach((c) => { proposed[c.id] = c.count; });
+      const excluded = {};
+      ((r.veto && r.veto.excluded) || []).forEach((x) => { excluded[x.id] = x.reasons; });
+      for (const id of v.candidateIds) {
+        const m = menuById(id);
+        if (!m) continue;
+        const reasons = excluded[id] || {};
+        const count = (k) => (reasons[k] ? reasons[k].count : 0);
+        list.append(el('div', { class: 'menu-card static' }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
+          el('small', { class: 'muted', text: t('fail.counts', { p: proposed[id] || 0, d: count('PREFERENCE'), x: count('CANNOT_EAT') }) })));
+      }
+    }).catch(() => {});
+    stage.append(el('p', { class: 'lead', text: t('fail.ask') }));
+    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
+    const mine = v.myBallot && v.myBallot.method;
+    const options = el('div', { class: 'method-options two', role: 'group', 'aria-label': t('fail.ask') });
+    for (const m of ['RETRY', 'END']) {
+      options.append(el('button', {
+        type: 'button', class: 'method-option', 'aria-pressed': String(mine === m),
+        onclick: () => { if (mine !== m) submitBallot(v, { method: m }); },
+      }, el('strong', { text: t('fail.method.' + m) })));
     }
+    stage.append(options, el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('fail.rule') }));
+    setActions();
   }
 
+  /**
+   * 이유 화면 (U09): 배정된 질문만 한 화면에 하나씩. 분절 진행 표시, 의견 종류, 사진, 큰 음식명, 회색 안내,
+   * 사각 체크박스. 절대 제외의 CHECK 이유는 부모를 고르면 추가 체크가 나타난다(기본 미선택). 선택 후 재정렬 없음.
+   */
   function stageReasons(stage, v) {
-    stage.append(el('h2', { text: t('reason.title') }), el('p', { class: 'muted', text: t('reason.lead') }));
-    if (v.self.submitted) {
-      stage.append(el('p', { text: t('submittedWait') }));
+    const qs = v.reasonQuestions || [];
+    if (v.self.submitted && !editing) {
+      stage.append(el('h2', { text: t('reason.doneTitle') }), el('p', { class: 'muted', text: t('submittedWait') }));
+      setActions(qs.length ? button(t('editBallot'), () => { editing = true; stageKey = null; render(view); }, 'primary block') : null);
+      return;
+    }
+    if (!qs.length) {
+      stage.append(el('p', { class: 'muted', text: t('reason.none') }));
       setActions();
       return;
     }
-    const positiveTags = [];
-    const negativeTags = [];
-    for (const q of v.reasonQuestions) {
-      const selected = q.positive ? positiveTags : negativeTags;
-      const card = el('section', { class: 'card reason-card' },
-        el('h3', { text: t(q.positive ? 'reason.positive' : 'reason.negative', { name: menuName(q) }) }));
-      const chips = el('div', { class: 'chips' });
-      for (const tag of q.tags) {
-        const chip = el('button', { type: 'button', class: 'chip', text: t('feature.' + tag), 'aria-pressed': 'false',
-          onclick: () => {
-            const i = selected.indexOf(tag);
-            if (i >= 0) selected.splice(i, 1);
-            else selected.push(tag);
-            chip.setAttribute('aria-pressed', String(selected.includes(tag)));
-          } });
-        chips.append(chip);
+    if (!draft.reasons) {
+      draft.reasons = {};
+      draft.strict = {};
+      draft.reasonStep = 0;
+      for (const a of ((v.myBallot && v.myBallot.answers) || [])) {
+        draft.reasons[a.menuId] = [...a.reasons];
+        draft.strict[a.menuId] = [...a.strict];
       }
-      card.append(chips);
-      stage.append(card);
     }
-    setActions(button(t('reason.submit'), () => submitBallot(v, { positiveTags, negativeTags }), 'primary block'),
-      button(t('reason.skip'), () => submitBallot(v, { positiveTags: [], negativeTags: [] }), 'block'));
+    const step = Math.min(draft.reasonStep, qs.length - 1);
+    const q = qs[step];
+    const picked = draft.reasons[q.menuId] || (draft.reasons[q.menuId] = []);
+    const strict = draft.strict[q.menuId] || (draft.strict[q.menuId] = []);
+
+    const bar = el('div', { class: 'segments', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(qs.length),
+      'aria-valuenow': String(step + 1), 'aria-label': t('reason.progress', { n: step + 1, total: qs.length }) });
+    qs.forEach((_, i) => bar.append(el('span', { class: i <= step ? 'on' : '' })));
+    const m = menuById(q.menuId) || q;
+    stage.append(bar, el('p', { class: 'opinion-kind' }, el('span', { class: 'opinion-tag ' + q.opinion.toLowerCase(), text: t('reason.kind.' + q.opinion) })),
+      menuPhoto(m), el('h2', { class: 'reason-menu', text: menuName(q) }),
+      el('p', { class: 'muted small', text: t('reason.lead') }));
+
+    const list = el('div', { class: 'reason-list', role: 'group', 'aria-label': menuName(q) });
+    const next = button('', () => {
+      if (step < qs.length - 1) { draft.reasonStep = step + 1; rerenderStage(); return; }
+      const answers = qs.map((x) => ({ menuId: x.menuId, reasons: draft.reasons[x.menuId] || [], strict: draft.strict[x.menuId] || [] }))
+        .filter((a) => a.reasons.length);
+      draft.reasons = null;
+      submitBallot(v, { answers });
+    }, 'primary block');
+    const updateNext = () => {
+      const last = step === qs.length - 1;
+      next.textContent = picked.length ? t(last ? 'reason.submitN' : 'reason.nextN', { n: picked.length }) : t(last ? 'reason.skipSubmit' : 'reason.skip');
+    };
+    for (const o of q.options) {
+      const label = (EN && o.labelEn) ? o.labelEn : o.label;
+      const box = el('input', { type: 'checkbox', checked: picked.includes(o.reasonId) });
+      const row = el('label', { class: 'check-row' }, box, el('span', { text: label }));
+      const item = el('div', { class: 'reason-item' }, row);
+      let sub = null;
+      if (o.strictLabel) {
+        const subBox = el('input', { type: 'checkbox', checked: strict.includes(o.reasonId) });
+        sub = el('label', { class: 'check-row sub' }, subBox, el('span', { text: (EN && o.strictLabelEn) ? o.strictLabelEn : o.strictLabel }));
+        sub.hidden = !picked.includes(o.reasonId);
+        subBox.addEventListener('change', () => {
+          const i = strict.indexOf(o.reasonId);
+          if (subBox.checked && i < 0) strict.push(o.reasonId);
+          if (!subBox.checked && i >= 0) strict.splice(i, 1);
+        });
+        item.append(sub);
+      }
+      box.addEventListener('change', () => {
+        const i = picked.indexOf(o.reasonId);
+        if (box.checked && i < 0) picked.push(o.reasonId);
+        if (!box.checked && i >= 0) {
+          picked.splice(i, 1);
+          const j = strict.indexOf(o.reasonId);   // 부모를 풀면 그 추가 체크도 풀린다
+          if (j >= 0) strict.splice(j, 1);
+          if (sub) sub.querySelector('input').checked = false;
+        }
+        if (sub) sub.hidden = !box.checked;
+        updateNext();
+      });
+      list.append(item);
+    }
+    stage.append(list);
+    updateNext();
+    const prev = step > 0 ? button(t('reason.prev'), () => { draft.reasonStep = step - 1; rerenderStage(); }, 'block') : null;
+    setActions(next, prev);
   }
 
+  /** 그룹 제목: 한국어는 계산 시점 문구, 영어는 같은 근거로 만든 문장. */
+  function groupTitle(g) {
+    if (!EN) return g.title;
+    const special = t('rec.title.' + g.kind + '.' + g.tag);
+    return special !== 'rec.title.' + g.kind + '.' + g.tag ? special : t('rec.title.' + g.kind, { tag: g.tagNameEn || g.tag });
+  }
+  function groupExplanation(g) {
+    if (!EN) return g.explanation;
+    const special = t('rec.explain.' + g.kind + '.' + g.tag);
+    return special !== 'rec.explain.' + g.kind + '.' + g.tag ? special : t('rec.explain.' + g.kind);
+  }
+
+  /** 추천 수용 (U10): 이유 문장 + 설명 + 카드 최대 3개씩. 처음엔 아무것도 고르지 않는다. 개수 제한 없음. */
   function stageRecommend(stage, v) {
-    stage.append(el('h2', { text: t('recommend.title') }), el('p', { text: t('recommend.lead') }),
-      el('p', { class: 'notice-box', text: t('recommend.caution') }));
+    const rec = v.recommendation || { groups: [] };
     if (v.self.submitted && !editing) {
-      stage.append(el('p', { text: t('submittedWait') }));
+      const mine = (v.myBallot && v.myBallot.menuIds) || [];
+      stage.append(el('h2', { text: t('recommend.title') }),
+        el('p', { text: mine.length ? t('recommend.mine', { list: names(mine) }) : t('recommend.mineNone') }),
+        el('p', { class: 'muted', text: t('submittedWait') }));
       setActions(button(t('editBallot'), () => {
-        draft.suggest = [...v.myBallot.menuIds]; editing = true; stageKey = null; render(view);
+        draft.suggest = [...mine]; editing = true; stageKey = null; render(view);
       }, 'primary block'));
       return;
     }
-    const grid = el('div', { class: 'menu-grid' });
+    const all = rec.groups.flatMap((g) => g.cards.map((c) => c.menuId));
+    const cards = new Map();
     const submit = button('', () => submitBallot(v, { recommendationIds: draft.suggest }), 'primary block');
+    const allBox = el('input', { type: 'checkbox' });
     const update = () => {
-      submit.textContent = draft.suggest.length ? t('recommend.submit', { n: draft.suggest.length }) : t('recommend.none');
+      cards.forEach((c, id) => c.setAttribute('aria-pressed', String(draft.suggest.includes(id))));
+      allBox.checked = all.length > 0 && all.every((id) => draft.suggest.includes(id));
+      submit.textContent = t('recommend.submit', { n: draft.suggest.length });
+      submit.disabled = !draft.suggest.length;
     };
-    for (const id of v.candidateIds) {
-      const m = menuById(id);
-      const card = el('button', { type: 'button', class: 'menu-card', 'aria-pressed': String(draft.suggest.includes(id)),
-        onclick: () => {
-          const i = draft.suggest.indexOf(id);
-          if (i >= 0) draft.suggest.splice(i, 1); else draft.suggest.push(id);
-          card.setAttribute('aria-pressed', String(draft.suggest.includes(id)));
-          update();
-        } }, menuPhoto(m), el('strong', { text: menuName(m) }));
-      grid.append(card);
+    allBox.addEventListener('change', () => { draft.suggest = allBox.checked ? [...all] : []; update(); });
+    stage.append(el('h2', { text: t('recommend.title') }), el('p', { text: t('recommend.lead') }),
+      el('div', { class: 'rec-head' }, el('p', { class: 'muted', text: t('recommend.pick') }),
+        el('label', { class: 'check-row' }, allBox, el('span', { text: t('recommend.all') }))));
+    for (const g of rec.groups) {
+      const grid = el('div', { class: 'menu-grid three' });
+      for (const c of g.cards) {
+        const m = menuById(c.menuId);
+        if (!m) continue;
+        const unconfirmed = (EN ? c.unconfirmedEn : c.unconfirmed) || [];
+        const card = el('button', { type: 'button', class: 'menu-card', 'aria-pressed': 'false', 'data-menu-id': c.menuId,
+          onclick: () => {
+            const i = draft.suggest.indexOf(c.menuId);
+            if (i >= 0) draft.suggest.splice(i, 1); else draft.suggest.push(c.menuId);
+            update();
+          } }, menuPhoto(m), el('strong', { text: menuName(m) }),
+        unconfirmed.length ? el('small', { class: 'confirm-note', text: t('recommend.confirm', { list: unconfirmed.join(', ') }) }) : null);
+        cards.set(c.menuId, card);
+        grid.append(card);
+      }
+      stage.append(el('section', { class: 'rec-group' }, el('h3', { text: groupTitle(g) }),
+        el('p', { class: 'muted small', text: groupExplanation(g) }), grid));
     }
-    stage.append(grid);
+    stage.append(el('p', { class: 'notice-box small', text: t('recommend.caution') }));
     update();
-    setActions(submit);
+    setActions(submit, button(t('recommend.none'), () => { draft.suggest = []; submitBallot(v, { recommendationIds: [] }); }, 'block'));
   }
 
   // ------------------------------------------------------------ 3차 게임

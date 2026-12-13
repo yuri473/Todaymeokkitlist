@@ -28,6 +28,8 @@ public class VotingService {
     public static final int TIE_VOTE_SECONDS = 30;
     /** 결정 방식. 유효 득표 동률이면 이 순서가 앞선다: 다시 투표 > 랜덤 > 종료 (명세 §9.3). */
     public static final List<String> METHODS = List.of("REVOTE", "RANDOM", "END");
+    /** 최초 실패 후 재추천 여부 (명세 §9.4). */
+    public static final List<String> RETRY_CHOICES = List.of("RETRY", "END");
 
     private final RoomAccess access;
     private final RoomViewAssembler views;
@@ -92,7 +94,8 @@ public class VotingService {
             case SUGGEST -> payloads.write(normalizeSuggest(room, input));
             case VETO -> payloads.write(normalizeVeto(room, me, phase, input));
             case MAJORITY -> payloads.write(normalizeMajority(phase, input));
-            case METHOD -> payloads.write(normalizeMethod(input));
+            case METHOD -> payloads.write(normalizeMethod(input, METHODS));
+            case RETRY -> payloads.write(normalizeMethod(input, RETRY_CHOICES));
             case REASONS -> payloads.write(recommendations.validate(room, me, input));
             case RECOMMEND -> payloads.write(normalizeRecommendation(phase, input));
         };
@@ -186,44 +189,21 @@ public class VotingService {
     }
 
     /**
-     * 최초 실패 후 방장 선택: 다시 추천(RECOMMEND) 또는 종료(END).
-     * 최초 계열 동점은 방장이 아니라 참가자 전원의 방식 투표로 정한다 (명세 §9.3, METHOD 단계).
-     */
-    @Transactional
-    public RoomView chooseMethod(Actor actor, String code, String method) {
-        BattleRoom room = access.lock(code);
-        Participant me = access.requireHost(room, actor);
-        RoomAccess.requireState(room, RoomState.FAILED);
-        Instant now = now();
-        if ("RECOMMEND".equals(method)) {
-            RoomPhase veto = closedPhase(room, PhaseKind.VETO).orElseThrow();
-            phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.REASONS, 1, veto.getCandidates(), now));
-            room.changeState(RoomState.REASONS);
-        } else if ("END".equals(method)) {
-            room.close(CloseReason.ALL_VETOED, now);
-        } else {
-            throw RoomAccess.invalid("method", "다시 추천하거나 종료해 주세요.");
-        }
-        room.touchActivity(now);
-        guestService.touch(actor.guestId());
-        return views.build(room, me, now);
-    }
-
-    /**
-     * 방식 투표·결선의 30초 기한 (명세 §9.3). 표가 하나도 없어도 마감한다.
+     * 방식 투표·결선·재추천 투표의 30초 기한 (명세 §9.3, §9.4). 표가 하나도 없어도 마감한다.
      * 호출자(RoomTimerService)가 방을 잠근 상태여야 한다.
      */
     public void onDue(BattleRoom room, Instant now) {
         if (room.getPhaseDueAt() == null || room.getPhaseDueAt().isAfter(now)) return;
         Optional<RoomPhase> open = phases.findFirstByRoomIdAndClosedAtIsNullOrderByIdDesc(room.getId())
-                .filter(ph -> ph.getKind() == PhaseKind.METHOD || ph.getKind() == PhaseKind.MAJORITY);
+                .filter(ph -> ph.getKind() == PhaseKind.METHOD || ph.getKind() == PhaseKind.MAJORITY
+                        || ph.getKind() == PhaseKind.RETRY);
         if (open.isPresent()) closePhase(room, open.get(), now);
         else room.setPhaseDueAt(null);
     }
 
     /** 기한이 있는 투표 상태. 이 상태의 기한은 VotingService.onDue가, 나머지는 GameService가 처리한다. */
     public static boolean isTimedVote(RoomState state) {
-        return state == RoomState.CHOOSE || state == RoomState.MAJORITY;
+        return state == RoomState.CHOOSE || state == RoomState.MAJORITY || state == RoomState.FAILED;
     }
 
     // ================================================================ 조회
@@ -404,7 +384,8 @@ public class VotingService {
                 phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, scores, reasons,
                         tally.validMenuIds(), families, top, null)), now);
                 if (tally.top().isEmpty()) {
-                    room.changeState(RoomState.FAILED);
+                    // 실패: 재추천 여부를 전원이 30초 안에 정한다 (명세 §9.4)
+                    openTieVote(room, PhaseKind.RETRY, RoomState.FAILED, candidates, now);
                 } else if (tally.top().size() == 1) {
                     FamilyTally.FamilyScore winner = tally.top().get(0);
                     decide(room, winner.representative(),
@@ -438,13 +419,36 @@ public class VotingService {
                     gameService.openUniformRoulette(room, candidates, GameState.ORIGIN_TIE, now);
                 }
             }
-            case REASONS -> {
-                List<Long> recommended = recommendations.generate(room, candidates, effective);
-                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), Map.of(), recommended)), now);
-                if (recommended.isEmpty()) {
-                    room.close(CloseReason.RECOMMENDATION_FAILED, now);
+            case RETRY -> {
+                // 유효 득표 동률이면 재추천 우선, 0표면 미결정 종료 (명세 §9.4, flow.retry_vote)
+                Map<String, Integer> votes = new LinkedHashMap<>();
+                RETRY_CHOICES.forEach(m -> votes.put(m, 0));
+                for (Ballot b : effective.values()) {
+                    votes.merge(payloads.read(b.getPayload(), Payloads.Method.class).method(), 1, Integer::sum);
+                }
+                boolean retry = votes.get("RETRY") > 0 && votes.get("RETRY") >= votes.get("END");
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), Map.of(),
+                        candidates, null, List.of(retry ? "RETRY" : "END"), votes)), now);
+                room.setPhaseDueAt(null);
+                if (!retry) {
+                    room.close(CloseReason.ALL_VETOED, now);
                 } else {
-                    phases.save(new RoomPhase(room.getId(), PhaseKind.RECOMMEND, 1, payloads.write(recommended), now));
+                    RoomPhase reasons = phases.saveAndFlush(new RoomPhase(room.getId(), PhaseKind.REASONS, 1,
+                            payloads.write(candidates), now));
+                    room.changeState(RoomState.REASONS);
+                    // 질문받은 사람이 없으면 기다릴 것이 없다: 바로 계산한다
+                    if (recommendations.askedSeats(room).isEmpty()) closePhase(room, reasons, now);
+                }
+            }
+            case REASONS -> {
+                RecommendationService.Generated generated = recommendations.generate(room, effective);
+                phase.close(payloads.write(new Payloads.Outcome(effective.size(), members, Map.of(), Map.of(),
+                        generated.ids(), null, null, null, generated.recommendation())), now);
+                if (generated.ids().isEmpty()) {
+                    room.close(RecommendationService.STATUS_ERROR.equals(generated.recommendation().status())
+                            ? CloseReason.RECOMMENDATION_ERROR : CloseReason.RECOMMENDATION_FAILED, now);
+                } else {
+                    phases.save(new RoomPhase(room.getId(), PhaseKind.RECOMMEND, 1, payloads.write(generated.ids()), now));
                     room.changeState(RoomState.RECOMMEND);
                 }
             }
@@ -624,8 +628,8 @@ public class VotingService {
         return new Payloads.Suggest(List.copyOf(selected));
     }
 
-    private Payloads.Method normalizeMethod(BallotInput input) {
-        if (input.method() == null || !METHODS.contains(input.method())) {
+    private Payloads.Method normalizeMethod(BallotInput input, List<String> allowed) {
+        if (input.method() == null || !allowed.contains(input.method())) {
             throw RoomAccess.invalid("method", "결정 방식을 골라 주세요.");
         }
         return new Payloads.Method(input.method());
@@ -661,6 +665,10 @@ public class VotingService {
     }
 
     private boolean allSubmitted(BattleRoom room, RoomPhase phase) {
+        if (phase.getKind() == PhaseKind.REASONS) {
+            // 질문을 받은 사람만 기다린다 (질문 0개인 사람은 낼 것이 없다)
+            return effectiveBallots(room, phase).keySet().containsAll(recommendations.askedSeats(room));
+        }
         int members = participants.findActiveByRoomId(room.getId()).size();
         return members > 0 && effectiveBallots(room, phase).size() >= members;
     }
@@ -670,8 +678,8 @@ public class VotingService {
             case SUGGEST, RECOMMEND -> payloads.read(a, Payloads.Suggest.class).equals(payloads.read(b, Payloads.Suggest.class));
             case VETO -> payloads.read(a, Payloads.Veto.class).equals(payloads.read(b, Payloads.Veto.class));
             case MAJORITY -> payloads.read(a, Payloads.Majority.class).equals(payloads.read(b, Payloads.Majority.class));
-            case REASONS -> payloads.read(a, Payloads.Reasons.class).equals(payloads.read(b, Payloads.Reasons.class));
-            case METHOD -> payloads.read(a, Payloads.Method.class).equals(payloads.read(b, Payloads.Method.class));
+            case REASONS -> payloads.read(a, Payloads.ReasonAnswers.class).equals(payloads.read(b, Payloads.ReasonAnswers.class));
+            case METHOD, RETRY -> payloads.read(a, Payloads.Method.class).equals(payloads.read(b, Payloads.Method.class));
         };
     }
 

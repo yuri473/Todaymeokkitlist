@@ -237,3 +237,25 @@ a { color: #9e381c; }
 .result-item { min-width: 0; }
 .result-item .final-menu { margin: 6px 0 0; overflow-wrap: anywhere; }
 .result-items.multi .final-menu { font-size: 1.25rem; line-height: 1.3; }
+
+/* 재추천: 이유 질문 (U09)·추천 그룹 (U10) */
+.segments { display: flex; gap: 4px; margin: 4px 0 14px; }
+.segments span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.segments span.on { background: var(--accent); }
+.opinion-kind { margin: 0 0 6px; }
+.opinion-kind .opinion-tag { font-size: .8rem; font-weight: 650; color: #5a5249; }
+.opinion-kind .opinion-tag.dislike { color: #7a4700; }
+.opinion-kind .opinion-tag.exclude { color: #8c1d18; }
+#stage > .menu-photo { max-width: 320px; }
+.reason-menu { font-size: 1.6rem; margin: 6px 0 2px; overflow-wrap: anywhere; }
+.reason-list { display: grid; gap: 6px; margin: 10px 0; }
+.check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+.check-row input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.check-row.sub { margin: 4px 0 0 28px; background: var(--soft); }
+.rec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rec-head .check-row { min-height: 36px; padding: 4px 10px; }
+.rec-group { margin: 18px 0 8px; }
+.rec-group h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.menu-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.menu-card .confirm-note { display: block; margin-top: 4px; color: #7a4700; font-size: .75rem; }
+.method-options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -80,7 +80,7 @@ public class RoomViewAssembler {
                         .filter(ph -> ph.getOutcome() != null).isPresent(),
                 room.getState() == RoomState.REASONS ? recommendations.questions(room, me) : List.of(),
                 room.getState() == RoomState.SUGGEST ? pastExcluded(room, me) : List.of(),
-                tiedFamilies(room));
+                tiedFamilies(room), recommendation(room));
     }
 
     /**
@@ -191,7 +191,7 @@ public class RoomViewAssembler {
 
     private List<String> candidateIds(BattleRoom room, Optional<RoomPhase> open) {
         List<Long> ids = switch (room.getState()) {
-            case VETO, CHOOSE, MAJORITY, REASONS, RECOMMEND ->
+            case VETO, CHOOSE, MAJORITY, FAILED, REASONS, RECOMMEND ->
                     open.map(ph -> payloads.readIds(ph.getCandidates())).orElse(List.of());
             case SUPPORT, LADDER_PICK, SKILL_READY, SKILL_PLAY, GAME_REVEAL -> games.findById(room.getId())
                     .map(g -> payloads.readIds(g.getCandidates())).orElse(List.of());
@@ -216,13 +216,23 @@ public class RoomViewAssembler {
                     .menuIds().stream().map(String::valueOf).toList(), null, null);
             case VETO -> new RoomView.MyBallot(null, payloads.read(mine.getPayload(), Payloads.Veto.class)
                     .vetoes().stream().map(v -> new RoomView.VetoItem(v.menuId().toString(), v.reason())).toList(), null);
-            case REASONS -> null;
+            case REASONS -> new RoomView.MyBallot(null, null, null, null,
+                    payloads.read(mine.getPayload(), Payloads.ReasonAnswers.class).answers().stream()
+                            .map(a -> new RoomView.ReasonAnswer(a.menuId().toString(), a.reasons(), a.strict())).toList());
             case RECOMMEND -> new RoomView.MyBallot(payloads.read(mine.getPayload(), Payloads.Suggest.class).menuIds().stream().map(String::valueOf).toList(), null, null);
             case MAJORITY -> new RoomView.MyBallot(null, null,
                     payloads.read(mine.getPayload(), Payloads.Majority.class).menuId().toString());
-            case METHOD -> new RoomView.MyBallot(null, null, null,
+            case METHOD, RETRY -> new RoomView.MyBallot(null, null, null,
                     payloads.read(mine.getPayload(), Payloads.Method.class).method());
         };
+    }
+
+    /** 재추천 그룹 (계산 시점 저장값). REASONS 단계가 닫힌 뒤에만 있다. */
+    private RoomView.Recommendation recommendation(BattleRoom room) {
+        return phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), PhaseKind.REASONS)
+                .filter(ph -> ph.getOutcome() != null)
+                .map(ph -> RecommendationService.view(payloads.read(ph.getOutcome(), Payloads.Outcome.class).recommendation()))
+                .orElse(null);
     }
 
     private RoomView.Decision decision(BattleRoom room) {
