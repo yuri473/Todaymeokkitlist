@@ -55,6 +55,13 @@
     <form id="add-form" class="stack" novalidate>
       <input type="search" id="add-name" maxlength="40" required th:aria-label="#{duel.menuName}" aria-describedby="add-error">
       <p class="field-error" id="add-error" role="alert" hidden></p>
+      <!-- 사진 고르기(선택). 검색 키가 없거나 실패해도 추가 버튼은 항상 쓸 수 있다 -->
+      <div id="photo-box" hidden>
+        <p class="small muted" id="photo-label" th:text="#{duel.photo.pick}">사진 고르기 (선택 사항)</p>
+        <div class="photo-picker" id="photo-picker" role="radiogroup" aria-labelledby="photo-label"></div>
+        <p class="photo-source" id="photo-source"></p>
+        <p class="small muted" id="photo-empty" role="status" hidden th:text="#{duel.photo.none}">사진을 찾지 못했어요. 사진 없이 추가할 수 있어요.</p>
+      </div>
       <button class="btn primary block" type="submit" th:text="#{duel.addAndCheer}">추가하고 응원하기</button>
       <button class="btn secondary block" type="button" id="add-cancel" th:text="#{duel.cancel}">닫기</button>
     </form>

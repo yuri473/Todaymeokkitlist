@@ -52,9 +52,18 @@
 
   function initial(name) { return Array.from(name || '?')[0]; }
 
-  function photo(span, name) {
+  // 음식 그림을 깔고, 고른 사진이 있으면 그 위에 올린다. 사진을 못 받으면 그림만 남긴다.
+  function photo(span, name, photoId) {
     span.className = 'menu-photo';
     if (window.FoodArt) FoodArt.decorate(span, name);
+    if (photoId) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = '/api/duels/photos/' + encodeURIComponent(photoId);
+      img.addEventListener('error', () => { img.remove(); span.classList.remove('has-img'); });
+      span.classList.add('has-img');
+      span.append(img);
+    }
   }
 
   async function call(method, path, body) {
@@ -127,7 +136,7 @@
       b.className = 'menu-card';
       b.setAttribute('aria-pressed', String(c.id === s.me.cheer));
       const ph = document.createElement('span');
-      photo(ph, c.name);
+      photo(ph, c.name, c.photo);
       ph.setAttribute('aria-hidden', 'true');
       const name = document.createElement('span');
       name.className = 'menu-name';
@@ -193,8 +202,80 @@
   function openSheet(open) {
     $('add-sheet').hidden = !open;
     $('add-scrim').hidden = !open;
-    if (open) { $('add-name').value = ''; $('add-error').hidden = true; $('add-name').focus(); } else $('add-open').focus();
+    if (open) { $('add-name').value = ''; $('add-error').hidden = true; resetPhotos(); $('add-name').focus(); } else $('add-open').focus();
   }
+
+  // ---- 사진 고르기 (B3)
+  let photoSeq = 0;
+  let photoTimer = null;
+  function resetPhotos() {
+    photoSeq++;
+    clearTimeout(photoTimer);
+    $('photo-box').hidden = true;
+    $('photo-picker').replaceChildren();
+    $('photo-source').textContent = '';
+    $('photo-empty').hidden = true;
+  }
+  function photoOption(value, sourceText, fill) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'photo';
+    input.value = value;
+    input.dataset.source = sourceText || '';
+    const box = document.createElement('span');
+    box.className = 'menu-photo';
+    fill(box, label);
+    label.append(input, box);
+    return label;
+  }
+  function showSource() {
+    const picked = document.querySelector('#photo-picker input:checked');
+    const src = picked && picked.dataset.source;
+    $('photo-source').textContent = src ? t('duel.photo.source', { site: src }) : '';
+  }
+  async function searchPhotos(q) {
+    const seq = ++photoSeq;
+    const picker = $('photo-picker');
+    picker.setAttribute('aria-busy', 'true');
+    picker.replaceChildren();
+    for (let i = 0; i < 3; i++) picker.append(photoOption('', '', (box, label) => { label.hidden = false; box.setAttribute('aria-hidden', 'true'); }));
+    picker.querySelectorAll('input').forEach((i) => { i.disabled = true; });
+    $('photo-empty').hidden = true;
+    $('photo-box').hidden = false;
+    let found = [];
+    let enabled = true;
+    try {
+      const { data } = await Api.get(base + '/photos?q=' + encodeURIComponent(q));
+      enabled = data.enabled;
+      found = data.photos || [];
+    } catch (e) { found = []; }
+    if (seq !== photoSeq) return; // 더 새 검색이 있으면 버린다
+    picker.removeAttribute('aria-busy');
+    picker.replaceChildren();
+    if (!enabled) { $('photo-box').hidden = true; return; } // 사진 검색을 켜지 않은 서버
+    if (!found.length) { $('photo-empty').hidden = false; $('photo-source').textContent = ''; return; }
+    for (const f of found) {
+      picker.append(photoOption(f.id, f.source, (box, label) => {
+        box.classList.add('has-img');
+        const img = document.createElement('img');
+        img.alt = t('duel.photo.alt', { site: f.source || '' });
+        img.src = '/api/duels/photos/' + encodeURIComponent(f.id);
+        img.addEventListener('error', () => { label.remove(); showSource(); });
+        box.append(img);
+      }));
+    }
+    picker.append(photoOption('', '', (box, label) => { label.className = 'skip'; box.textContent = t('duel.photo.skip'); }));
+    picker.querySelector('input').checked = true;
+    showSource();
+  }
+  $('photo-picker').addEventListener('change', showSource);
+  $('add-name').addEventListener('input', () => {
+    clearTimeout(photoTimer);
+    const q = $('add-name').value.trim();
+    if (!q) { resetPhotos(); return; }
+    photoTimer = setTimeout(() => searchPhotos(q), 450);
+  });
   $('add-open').addEventListener('click', () => openSheet(true));
   $('add-cancel').addEventListener('click', () => openSheet(false));
   $('add-scrim').addEventListener('click', () => openSheet(false));
@@ -202,7 +283,8 @@
   $('add-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await call('post', '/cheer', { name: $('add-name').value });
+      const picked = document.querySelector('#photo-picker input:checked');
+      await call('post', '/cheer', { name: $('add-name').value, photoId: picked && picked.value ? picked.value : null });
       openSheet(false);
     } catch (ex) {
       $('add-error').textContent = ex.message;
@@ -250,9 +332,8 @@
   });
 
   // ------------------------------------------------------------ 무대 (B5·B6·B9·B10a)
-  function myCheerName(s) {
-    const c = s.candidates.find((x) => x.id === s.me.cheer);
-    return c ? c.name : '';
+  function myCheer(s) {
+    return s.candidates.find((x) => x.id === s.me.cheer) || { name: '' };
   }
 
   function stageText(kicker, name, rule, note) {
@@ -313,8 +394,8 @@
       return;
     }
     $('my-cheer').hidden = false;
-    $('my-cheer-name').textContent = myCheerName(s);
-    photo($('my-cheer-photo'), myCheerName(s));
+    $('my-cheer-name').textContent = myCheer(s).name;
+    photo($('my-cheer-photo'), myCheer(s).name, myCheer(s).photo);
 
     if (s.phase === 'REVEAL') {
       const kicker = r.kind === 'RETRY' ? t('duel.retry.kicker') : r.kind === 'REMATCH'
@@ -407,7 +488,7 @@
       box.append(plate, p('final-menu', t('duel.result.undecided')), p('muted small', t('duel.result.undecidedLead')));
     } else {
       const ph = document.createElement('span');
-      photo(ph, res.menu);
+      photo(ph, res.menu, res.photo);
       ph.setAttribute('aria-hidden', 'true');
       const lead = res.type === 'SAME_MENU' ? t('duel.result.sameLead') : winnerLead(s);
       box.append(p('muted', res.type === 'SAME_MENU' ? t('duel.result.same') : t('duel.result.win')), ph,

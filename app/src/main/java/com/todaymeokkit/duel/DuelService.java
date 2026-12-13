@@ -1,5 +1,7 @@
 package com.todaymeokkit.duel;
 
+import com.todaymeokkit.duel.photo.DuelPhotos;
+
 import com.todaymeokkit.api.ApiException;
 import com.todaymeokkit.duel.DuelRoom.Player;
 import jakarta.servlet.http.Cookie;
@@ -26,10 +28,12 @@ public class DuelService {
     private static final SecureRandom TOKENS = new SecureRandom();
 
     private final DuelStore store;
+    private final DuelPhotos photos;
     private final Clock clock;
 
-    public DuelService(DuelStore store, Clock clock) {
+    public DuelService(DuelStore store, DuelPhotos photos, Clock clock) {
         this.store = store;
+        this.photos = photos;
         this.clock = clock;
     }
 
@@ -70,11 +74,26 @@ public class DuelService {
         return room.view(null, now());
     }
 
-    public Map<String, Object> cheer(String code, String candidateId, String name, HttpServletRequest req) {
+    /** photoId는 사진 검색에서 받은 번호. 만료됐거나 모르는 번호면 사진 없이 추가한다(진행을 막지 않음). */
+    public Map<String, Object> cheer(String code, String candidateId, String name, String photoId, HttpServletRequest req) {
         DuelRoom room = room(code);
         Player p = require(room, req);
-        room.cheer(p, candidateId, name, now());
+        DuelPhotos.Photo photo = photoId == null ? null : photos.find(photoId).orElse(null);
+        room.cheer(p, candidateId, name, photo, now());
         return room.view(p, now());
+    }
+
+    /** 배틀 참가자만, 방마다 1분에 20번까지 검색한다. 키가 없거나 실패하면 빈 목록. */
+    public Map<String, Object> searchPhotos(String code, String rawQuery, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        require(room, req);
+        String query = com.todaymeokkit.domain.TextRules.clean(rawQuery, 1, 40);
+        if (query == null) throw DuelRoom.invalid("q", "메뉴 이름은 1–40자로 입력해 주세요.");
+        if (!photos.enabled()) return Map.of("enabled", false, "photos", List.of());
+        if (!room.photoQuota(now())) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "잠시 후 다시 검색해 주세요.");
+        }
+        return Map.of("enabled", true, "photos", photos.search(query));
     }
 
     public Map<String, Object> start(String code, boolean confirm, HttpServletRequest req) {

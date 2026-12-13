@@ -60,6 +60,11 @@ public class DuelStore {
 
     int size() { return rooms.size(); }
 
+    /** 살아 있는 방들이 후보 사진으로 쓰는 번호. */
+    public java.util.List<String> photoIds() {
+        return rooms.values().stream().flatMap(r -> r.photoIds().stream()).toList();
+    }
+
     /** 테스트용: 모든 방을 지운다. */
     public void clear() { rooms.clear(); }
 }
