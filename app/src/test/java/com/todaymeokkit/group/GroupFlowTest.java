@@ -233,6 +233,42 @@ class GroupFlowTest extends MySqlIntegrationTest {
         assertThat(json(getAs(member, "/api/me/rooms")).get("active").get(0).get("code").asText()).isEqualTo(memberRoom);
     }
 
+    /**
+     * 개인 숨김 (명세 §11.4): 내 목록·개인 CSV에서만 빠지고 모임 공유 기록과 다른 참가자의 기록은 그대로다. 되돌릴 수 있다.
+     * 모임 기록에는 실제 참여 회원과 게스트 수만 보인다 (§11.3). 내 기록의 모임은 탈퇴하면 이름만 남는다.
+     */
+    @Test
+    void personalHideAffectsOnlyMyHistoryAndGroupShowsActualPeople() throws Exception {
+        Browser owner = new Browser(), member = new Browser();
+        signupAndLogin(owner, "owner7", "민지");
+        signupAndLogin(member, "member7", "준호");
+        String g = createGroup(owner, "점심팟");
+        post(member, "/api/group-invites/accept", "{\"token\":\"" + invite(owner, g) + "\"}");
+        String code = finishRoom(owner, g, "마라샹궈");
+
+        JsonNode h = json(getAs(owner, "/api/groups/" + g)).get("history").get(0);
+        assertThat(h.get("people").toString()).isEqualTo("[\"민지\"]");   // 가입했지만 참여하지 않은 준호는 없다
+        assertThat(h.get("guests").asInt()).isEqualTo(1);
+        JsonNode mine = json(getAs(owner, "/api/me/rooms")).get("past").get(0);
+        assertThat(mine.get("group").get("name").asText()).isEqualTo("점심팟");
+        assertThat(mine.get("group").get("member").asBoolean()).isTrue();
+
+        put(owner, "/api/me/rooms/" + code + "/hidden", "{}").andExpect(status().isNoContent());
+        assertThat(json(getAs(owner, "/api/me/rooms")).get("past")).isEmpty();
+        getAs(owner, "/api/me/rooms/" + code + "/result.csv").andExpect(status().isNotFound());
+        assertThat(json(getAs(owner, "/api/groups/" + g)).get("history")).hasSize(1);   // 공유 원본 유지
+        assertThat(json(getAs(member, "/api/groups/" + g)).get("history")).hasSize(1);
+        put(member, "/api/me/rooms/" + code + "/hidden", "{}").andExpect(status().isNotFound());   // 비참여자
+
+        delete(owner, "/api/me/rooms/" + code + "/hidden").andExpect(status().isNoContent());
+        assertThat(json(getAs(owner, "/api/me/rooms")).get("past")).hasSize(1);
+        getAs(owner, "/api/me/rooms/" + code + "/result.csv").andExpect(status().isOk());
+
+        // 진행 중인 방은 숨길 수 없다
+        String open = json(post(owner, "/api/rooms", "{\"groupId\":\"" + g + "\"}")).get("code").asText();
+        put(owner, "/api/me/rooms/" + open + "/hidden", "{}").andExpect(status().isConflict());
+    }
+
     @Test
     void recommendationsFromRecentFiveAndApply() throws Exception {
         Browser owner = new Browser();

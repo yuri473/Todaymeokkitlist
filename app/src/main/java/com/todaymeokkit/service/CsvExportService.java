@@ -72,10 +72,11 @@ public class CsvExportService {
     @Transactional(readOnly = true)
     public byte[] historyCsv(Actor actor, String code, Locale locale) {
         BattleRoom room = access.find(code);
-        access.requireSeat(room, actor);
+        Participant seat = access.requireSeat(room, actor);
         RoomAccess.requireState(room, RoomState.CLOSED);
         if (actor.userId() == null) throw new com.todaymeokkit.api.ApiException(
                 org.springframework.http.HttpStatus.UNAUTHORIZED, "LOGIN_REQUIRED", "로그인이 필요해요.");
+        if (seat.isHidden()) throw RoomAccess.notFound();   // 개인 숨김은 개인 CSV에도 반영 (명세 §11.4)
         boolean english = "en".equals(locale.getLanguage());
         StringBuilder out = new StringBuilder("﻿");
         out.append(english ? "menu,stage,selected_count,status" : "메뉴,단계,의견인원,상태").append("\r\n");

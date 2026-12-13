@@ -33,6 +33,10 @@ public class Participant {
     @Column(name = "last_seen_at", nullable = false)
     private Instant lastSeenAt;
 
+    /** 내 기록에서 숨긴 시각 (본인 목록·캘린더·개인 CSV에만 적용). */
+    @Column(name = "hidden_at")
+    private Instant hiddenAt;
+
     protected Participant() {}
 
     public static Participant forActor(Long roomId, Actor actor, String nickname, Instant now) {
@@ -69,6 +73,10 @@ public class Participant {
     public void seen(Instant now) {
         if (now.isAfter(lastSeenAt)) lastSeenAt = now;
     }
+
+    public void hide(Instant now) { if (hiddenAt == null) hiddenAt = now; }
+    public void unhide() { hiddenAt = null; }
+    public boolean isHidden() { return hiddenAt != null; }
 
     public Long getId() { return id; }
     public Long getRoomId() { return roomId; }

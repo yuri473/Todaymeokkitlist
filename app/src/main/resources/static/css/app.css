@@ -277,3 +277,49 @@ a { color: #9e381c; }
 /* 모임 방: 지난번 선택했던 메뉴 (명세 §8) */
 .recent-strip { margin: 10px 0 4px; }
 .recent-strip h3 { margin: 0 0 4px; font-size: .95rem; color: #5a5249; }
+
+/* ---- 기록 목록·사진 캘린더 (명세 §11.4, U13) ---- */
+.view-toggle { display: flex; gap: 6px; margin: 4px 0 12px; }
+.history-search { width: 100%; margin-bottom: 10px; }
+.record-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.record { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
+.record-main { min-width: 0; overflow-wrap: anywhere; }
+.record-main a { color: inherit; text-decoration: none; }
+.record-main .tag { margin-left: 6px; }
+.record-main .tag.group { display: inline-block; margin: 4px 0 0; background: var(--soft); color: var(--accent); text-decoration: none; }
+.record-actions { display: flex; flex-direction: column; gap: 4px; }
+.record-actions .btn.small { min-height: 32px; padding: 4px 10px; font-size: .8rem; }
+.record-thumbs { display: grid; grid-auto-flow: column; gap: 2px; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; }
+.record-thumbs.joint { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tile { display: flex; align-items: center; justify-content: center; background: var(--soft); color: var(--accent);
+  font-weight: 700; position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile.neutral { background: #eef0f2; color: #6e7781; font-weight: 400; }
+.tile .more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(31, 35, 40, .55); color: #fff; font-size: .75rem; font-weight: 700; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.month-nav h3 { margin: 0; font-size: 1rem; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.calendar .weekday { text-align: center; font-size: .72rem; color: #6e7781; padding-bottom: 2px; }
+.day { position: relative; aspect-ratio: 1 / 1.2; border: 1px solid transparent; border-radius: 10px; background: var(--surface);
+  padding: 0; cursor: pointer; min-width: 0; overflow: hidden; font: inherit; color: inherit; }
+.day.out { opacity: .35; }
+.day.today .day-number { color: var(--accent); font-weight: 800; }
+.day.selected { border-color: var(--ink); }
+.day-number { position: absolute; top: 2px; left: 4px; font-size: .7rem; z-index: 1; line-height: 1.2; }
+.day.has .day-number { background: rgba(255, 255, 255, .85); border-radius: 6px; padding: 0 3px; }
+.day .tiles { position: absolute; inset: 0; display: grid; gap: 1px; }
+.day .tiles.n2 { grid-template-columns: 1fr 1fr; }
+.day .tiles.n3, .day .tiles.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.day .tiles.n3 .tile:first-child { grid-row: span 2; }
+.day .tile { font-size: .8rem; }
+.day .count { position: absolute; top: 2px; right: 3px; z-index: 1; min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--ink); color: #fff; font-size: .65rem; line-height: 16px; text-align: center; padding: 0 3px; }
+.day .joint-mark { position: absolute; bottom: 2px; right: 3px; z-index: 1; font-size: .7rem; line-height: 1;
+  background: var(--accent); color: #fff; border-radius: 6px; padding: 1px 3px; }
+.day-detail { margin-top: 14px; }
+.day-detail h3 { font-size: 1rem; margin: 0 0 8px; }
+.people { display: flex; align-items: center; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--soft); color: var(--accent); font-size: .7rem;
+  font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
