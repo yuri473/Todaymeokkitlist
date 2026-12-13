@@ -117,6 +117,36 @@ class RoomResultsFlowTest extends MySqlIntegrationTest {
         assertThat(history(r).get("finalMenu").isNull()).isTrue();
     }
 
+    /** 전원 수용 3개 이상이면 한국어 이름순 앞 2개만 공동 수용으로 남는다 (명세 §10.6). 전체 집계는 따로 보존. */
+    @Test
+    void threeUnanimousPicksKeepFirstTwoByName() throws Exception {
+        Room r = toVeto(2, "스테이크", "서브웨이");
+        ballot(r, 0, veto(r.id("서브웨이"), "CANNOT_EAT"));
+        ballot(r, 1, veto(r.id("스테이크"), "CANNOT_EAT"));
+        ballot(r, 0, "{\"method\":\"RETRY\"}");
+        ballot(r, 1, "{\"method\":\"RETRY\"}");
+        if ("REASONS".equals(view(r.p()[0], r.code()).get("state").asText())) {
+            ballot(r, 0, "{}");
+            ballot(r, 1, "{}");
+        }
+        JsonNode v = view(r.p()[0], r.code());
+        assertThat(v.get("state").asText()).isEqualTo("RECOMMEND");
+        List<String> three = new ArrayList<>();
+        for (int i = 0; i < 3; i++) three.add(v.get("candidateIds").get(i).asText());
+        Map<String, String> names = new HashMap<>();
+        v.get("menus").forEach(m -> names.put(m.get("id").asText(), m.get("name").asText()));
+        String body = "{\"recommendationIds\":[\"" + String.join("\",\"", three) + "\"]}";
+        ballot(r, 0, body);
+        ballot(r, 1, body);
+        JsonNode res = result(r);
+        assertThat(res.get("type").asText()).isEqualTo("JOINT_ACCEPTED");
+        List<String> expected = three.stream().map(names::get).sorted().limit(2).toList();
+        assertThat(res.get("items")).extracting(i -> i.get("name").asText()).containsExactlyElementsOf(expected);
+        assertThat(res.get("items")).extracting(i -> i.get("accepted").asInt()).containsOnly(2);
+        JsonNode full = json(getAs(r.p()[0], "/api/rooms/" + r.code() + "/result")).get("recommendation");
+        assertThat(full.get("counts")).hasSizeGreaterThanOrEqualTo(3);   // 전체 후보 집계는 그대로
+    }
+
     @Test
     void partialAcceptanceShowsRealCountOutOfFixedN() throws Exception {
         Room r = toVeto(2, "스테이크", "서브웨이");

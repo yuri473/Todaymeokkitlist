@@ -1092,7 +1092,37 @@
     const box = el('div');
     // 통합 결과 (RoomResults): 단독·공동 종료·전원/공동/부분 수용·미결정 (명세 §11)
     const res = r.result;
-    if (res && res.items.length) {
+    const accepted = res && ['ALL_ACCEPTED', 'JOINT_ACCEPTED', 'PARTIAL_ACCEPTED'].includes(res.type);
+    const itemName = (it) => (EN && it.nameEn) ? it.nameEn : it.name;
+    // 재추천 수용 인원 / 고정 N과 얇은 비율 막대 (U11 A안 정보 구조). 무응답은 수용이 아니다.
+    const share = (it) => {
+      const fill = el('span');
+      fill.style.width = Math.round(100 * it.accepted / Math.max(1, res.members)) + '%'; // CSP: style 속성 대신 CSSOM
+      return el('div', { class: 'share' },
+        el('p', { class: 'small', text: t('result.share', { n: it.accepted, total: res.members }) }),
+        el('span', { class: 'share-bar', role: 'img', 'aria-label': t('result.share', { n: it.accepted, total: res.members }) }, fill));
+    };
+    if (res && res.type === 'ALL_ACCEPTED') {
+      const it = res.items[0];
+      box.append(el('div', { class: 'result-item solo' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
+        el('p', { class: 'final-menu', text: itemName(it) }),
+        el('p', { class: 'all-picked' }, el('span', { class: 'check-badge', 'aria-hidden': 'true', text: '✓' }),
+          document.createTextNode(t('result.allPicked', { n: res.members })))));
+    } else if (accepted) {
+      const two = res.items.length === 2;
+      const unanimous = ((r.recommendation && r.recommendation.counts) || []).filter((c) => c.count === res.members).length;
+      box.append(el('h2', { class: 'result-title', text: t(two ? 'result.twoTitle' : 'result.type.PARTIAL_ACCEPTED') }));
+      if (two) {
+        box.append(el('p', { class: 'muted', text: res.type === 'JOINT_ACCEPTED'
+          ? t(unanimous > 2 ? 'result.jointOfMany' : 'result.joint') : t('result.partial') }));
+      }
+      const list = el('div', { class: 'result-items' + (two ? ' multi' : '') });
+      for (const it of res.items) {
+        list.append(el('div', { class: 'result-item accepted' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
+          el('p', { class: 'final-menu', text: itemName(it) }), share(it)));
+      }
+      box.append(list);
+    } else if (res && res.items.length) {
       box.append(el('p', { class: 'muted', text: t('result.type.' + res.type) }));
       const list = el('div', { class: 'result-items' + (res.items.length > 1 ? ' multi' : '') });
       for (const it of res.items) {
@@ -1105,7 +1135,10 @@
       box.append(list);
       if (res.method) box.append(el('p', { class: 'muted small', text: t('result.method.' + res.method) }));
     } else {
-      box.append(el('p', { class: 'final-reason', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
+      // 미결정: 중립 식기 표시, 가짜 음식 없음 (U11)
+      box.append(el('div', { class: 'undecided' }, el('span', { class: 'undecided-icon', 'aria-hidden': 'true', text: '🍽' }),
+        el('h2', { text: t('result.undecided') })),
+      el('p', { class: 'final-reason muted', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
     }
     if (r.closeReason === 'RECOMMENDATION_FAILED' || r.closeReason === 'ALL_VETOED') {
       box.append(el('p', { class: 'notice-box', text: t('recommend.alternative') }));
