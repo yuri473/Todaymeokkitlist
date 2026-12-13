@@ -147,12 +147,13 @@ class GridService {
 
 | `app.catalog.source` | 등록되는 구현 | 용도 |
 |---|---|---|
-| `none` (과도기, 현재 기본값) | 없음. `MenuCatalog`(서비스)가 `menu` 표의 **활성·검색 허용 행**으로 대체 검색·연결 | 카탈로그를 아직 반영하지 않은 기존 DB 호환용. 그리드·추천 등 카탈로그가 필요한 새 기능은 동작을 보장하지 않는다. 기본값을 `db`로 바꿀 때 대체 경로(`MenuRepository.searchActive/findActiveByKey`)와 함께 없앤다 |
+| `none` (과도기 호환용) | 없음. `MenuCatalog`(서비스)가 `menu` 표의 **활성·검색 허용 행**으로 대체 검색·연결 | 카탈로그를 아직 반영하지 않은 기존 DB 호환용. 그리드·추천 등 카탈로그가 필요한 새 기능은 동작을 보장하지 않는다. 기본값을 `db`로 바꿀 때 대체 경로(`MenuRepository.searchActive/findActiveByKey`)와 함께 없앤다 |
 | `tsv` | `SnapshotCatalogQuery(TsvCatalogReader)` | **개발·테스트 전용.** 켜면 시작할 때 경고 로그. `MySqlIntegrationTest`는 이 값으로 돈다. 로컬 개발: `APP_CATALOG_SOURCE=tsv` |
-| `db` | `SnapshotCatalogQuery(JdbcCatalogReader)` | 운영·**최종 제출·시연**. Builder `catalog --apply`가 반영한 DB를 **시작할 때 한 번** 읽는다(다시 반영하면 재시작). 카탈로그가 비어 있으면 안내 메시지와 함께 시작하지 않는다 |
+| `db` (**현재 기본값**) | `SnapshotCatalogQuery(JdbcCatalogReader)` | 운영·**최종 제출·시연**. Builder `catalog --apply`가 반영한 DB를 **시작할 때 한 번** 읽는다(다시 반영하면 재시작). 카탈로그가 비어 있으면 안내 메시지와 함께 시작하지 않는다 |
 
 - 기본값 `db` 전환 순서: 검색 전환(#11) 병합 → Builder·DB 구현(#10) 병합 → 격리 DB 검증 → 시연 DB 반영 → 카탈로그가 들어간 제출용 덤프 갱신과 함께 전환. 반영하면 카탈로그 밖 공공데이터 메뉴 616개가 비활성이 되므로 검색이 `menu` 표를 직접 읽는 코드가 남아 있으면 반영하지 않는다(§3.5).
 - 반영 운영 절차(백업 → V5 → `catalog --apply` → 앱 재시작)는 `data-builder/README.md`의 "운영 DB 반영 절차"를 따른다.
+- 진행: #11 → #10 병합 후 격리 DB 검증, 카탈로그가 들어간 제출용 덤프 갱신(`db/rebuild-dump.sh`)과 함께 기본값을 `db`로 바꿨다(데이터 마무리 PR). 남은 일: `none` 대체 경로 삭제(A, `MenuCatalog`), 마이그레이션이 추가될 때마다 덤프 재생성.
 - 사용자 추가 메뉴: 기존 `group:` 메뉴와 기록은 보존한다(반영이 비활성·삭제하지 않음). **앞으로는 사용자 추가 메뉴를 공용 `menu`에 새로 등록하지 않는다**(모임 교체 추천의 `Menu.userAdded`는 A의 모임 모델 개편에서 없앤다).
 
 - 두 구현은 **같은 인터페이스와 같은 DTO**(`CatalogSnapshot` 레코드)를 쓴다. DB 구현은 DB에서 `CatalogSnapshot.Rows`를 만들어 `SnapshotCatalogQuery`로 감싸는 것을 권장한다.

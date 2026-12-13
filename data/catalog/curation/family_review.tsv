@@ -1,0 +1,136 @@
+category	family_id	family_name	fixed	exposure_group	initial	expand	search_only	review
+한식	pork-belly	삼겹살	1	grilled-meat	삼겹살(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	galbi	갈비	0	grilled-meat	돼지갈비(5) / 소갈비(3)		갈비	기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	jeyuk	제육볶음	0	meat-stir-fry	제육볶음(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	bulgogi	불고기	0	meat-stir-fry	불고기(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	dakgalbi	닭갈비	0	meat-stir-fry	닭갈비(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	bossam	보쌈	0	bossam-jokbal	보쌈(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	jokbal	족발	0	bossam-jokbal	족발(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	gopchang	곱창	0	gopchang	곱창구이(1) / 곱창볶음(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	duck	오리구이	0	duck	오리구이(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	gukbap	국밥	1	gukbap	돼지국밥(4) / 순대국밥(3)		국밥 / 콩나물국밥	기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	kimchi-stew	김치찌개	1	stew	김치찌개(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	doenjang	된장찌개	0	stew	된장찌개(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	sundubu	순두부찌개	0	stew	순두부찌개(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	gamjatang	감자탕	0	gamjatang	감자탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	budae	부대찌개	0	stew	부대찌개(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	samgyetang	삼계탕	0	samgyetang	삼계탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	yukgaejang	육개장	0	yukgaejang	육개장(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	galbitang	갈비탕	0	galbitang	갈비탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	seolleongtang	설렁탕·곰탕	0	seolleongtang	설렁탕(1) / 곰탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	bibimbap	비빔밥	0	bibimbap	육회비빔밥(1)		비빔밥 / 돌솥비빔밥	기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	ssambap	쌈밥	0	ssambap	쌈밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	baekban	백반	0	baekban	백반(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	pot-rice	솥밥	0	pot-rice	솥밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	naengmyeon	냉면	0	naengmyeon	물냉면(1) / 비빔냉면(1)		냉면 / 회냉면	기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	kalguksu	칼국수	0	korean-noodles	칼국수(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	guksu	잔치국수	0	korean-noodles	잔치국수(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	bibimguksu	비빔국수	0	korean-noodles	비빔국수(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	makguksu	막국수	0	korean-noodles	막국수(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	sujebi	수제비	0	korean-noodles	수제비(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	jjimdak	찜닭	0	jjimdak	찜닭(5) / 로제찜닭(3)	찜닭 / 로제찜닭		주요 변형 선택창
+한식	nakgopsae	낙곱새	0	nakgopsae	낙곱새(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	gejang	게장	0	gejang	간장게장(5) / 양념게장(3)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	dakbokkeumtang	닭볶음탕	0	dakbokkeumtang	닭볶음탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	seafood-jjim	해물찜	0	seafood-jjim	해물찜(1) / 아귀찜(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	galbijjim	갈비찜	0	galbijjim	갈비찜(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	korean-fried-rice	김치볶음밥	0	korean-fried-rice	김치볶음밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+한식	korean-rice-bowl	오징어덮밥	0	korean-rice-bowl	오징어덮밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	jajangmyeon	짜장면	1	jajangmyeon	짜장면(5) / 간짜장(3)		쟁반짜장	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	jjamppong	짬뽕	0	jjamppong	짬뽕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	tantan	탄탄면	0	tantan	탄탄면(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	chinese-fried-noodle	볶음면	0	chinese-fried-noodle	중식볶음면(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	chinese-fried-rice	중식볶음밥	0	chinese-fried-rice	중식볶음밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	japchaebap	잡채밥	0	japchaebap	잡채밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	jajangbap	짜장밥	0	jajangbap	짜장밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	tangsuyuk	탕수육	1	tangsuyuk	탕수육(5) / 꿔바로우(3)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	kkanpunggi	깐풍기	0	kkanpunggi	깐풍기(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	shrimp-chinese	중식 새우요리	0	shrimp-chinese	깐쇼새우(1)		크림새우 / 깐풍새우	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	menbosha	멘보샤	0	menbosha			멘보샤	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	malatang	마라탕	1	mala	마라탕(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	hotpot	훠궈	0	hotpot	훠궈(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	wonton	완탕	0	wonton			완탕	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	malaxiangguo	마라샹궈	0	mala	마라샹궈(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	mapo	마파두부	0	mapo	마파두부(1) / 마파두부덮밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	gochujapchae	고추잡채	0	gochujapchae			고추잡채	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	lamb-skewer	양꼬치	0	lamb-skewer	양꼬치(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	dim-sum	딤섬	0	dim-sum	딤섬(1)		샤오롱바오	기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	dongpo	동파육	0	dongpo	동파육(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+중식	yusansul	유산슬	0	yusansul			유산슬	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	sushi	초밥	1	sushi	초밥(5) / 연어초밥(3) / 모둠초밥(3)		유부초밥	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	sashimi	사시미	0	sashimi	사시미(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	seafood-bowl	해산물덮밥	0	seafood-bowl	연어덮밥(1) / 카이센동(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	gyudon	규동	0	gyudon	규동(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	oyakodon	오야코동	0	oyakodon	오야코동(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	katsudon	가츠동	0	katsudon	가츠동(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	japanese-curry	일본식 카레	0	japanese-curry	일본식 카레(1) / 돈가스카레(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	unadon	장어덮밥	0	unadon	장어덮밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	ramen	라멘	1	ramen-style	라멘(4) / 돈코츠라멘(3)		미소라멘 / 쇼유라멘	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	udon	우동	0	udon	우동(1) / 카레우동(1)		어묵우동	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	soba	메밀소바	0	soba	메밀소바(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	yakisoba	야키소바	0	yakisoba	야키소바(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	mazesoba	마제소바	0	ramen-style	마제소바(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	tsukemen	츠케멘	0	ramen-style	츠케멘(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	tonkatsu	돈가스	1	tonkatsu	돈가스(4) / 치즈돈가스(2)		등심돈가스 / 안심돈가스	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	tendon	텐동	0	tendon	텐동(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	karaage	가라아게	0	karaage			가라아게	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	yakitori	야키토리	0	yakitori			야키토리	기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	nabe	나베	0	nabe	나베(1) / 밀푀유나베(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	okonomiyaki	오코노미야키	0	okonomiyaki	오코노미야키(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+일식	takoyaki	타코야키	0	takoyaki			타코야키	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	pasta	파스타	1	pasta-style	토마토파스타(5) / 크림파스타(3) / 까르보나라(3) / 로제파스타(3)	토마토파스타 / 크림파스타 / 로제파스타 / 까르보나라	파스타 / 알리오올리오 / 스파게티 / 봉골레파스타	주요 변형 선택창
+양식	lasagna	라자냐	0	pasta-style	라자냐(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	gnocchi	뇨키	0	pasta-style	뇨키(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	pizza	피자	1	pizza	고구마피자(3) / 페퍼로니피자(3) / 불고기피자(5)	불고기피자 / 고구마피자 / 페퍼로니피자	피자 / 마르게리타피자 / 고르곤졸라피자 / 하와이안피자	주요 변형 선택창
+양식	steak	스테이크	1	steak	스테이크(1)		소등심스테이크 / 소안심스테이크	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	ribs	폭립	0	ribs	폭립(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	hamburg-steak	함박스테이크	0	hamburg-steak	함박스테이크(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	roast-chicken	로스트치킨	0	roast-chicken	로스트치킨(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	pork-chop	폭찹	0	pork-chop			폭찹	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	risotto	리조또	0	risotto	리조또(1)		버섯리조또	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	paella	빠에야	0	paella	빠에야(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	pilaf	필라프	0	pilaf	필라프(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	salad	샐러드	0	salad	샐러드(1) / 닭가슴살 샐러드(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	soup	수프	0	soup			수프	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	brunch	브런치	0	brunch	브런치(1) / 프렌치토스트(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	quiche	키쉬	0	quiche			키쉬	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	gratin	그라탱	0	gratin			그라탱	기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	omelette-rice	오므라이스	0	omelette-rice	오므라이스(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+양식	gambas	감바스	0	gambas	감바스(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	tteokbokki	떡볶이	1	tteokbokki	로제떡볶이(3) / 엽떡(5)	엽떡 / 로제떡볶이	떡볶이 / 즉석떡볶이 / 라볶이 / 국물떡볶이	주요 변형 선택창
+분식	gimbap	김밥	1	gimbap	김밥(4) / 참치김밥(3) / 치즈김밥(2)		충무김밥	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	cupbap	컵밥	0	rice-snack	컵밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	riceball	주먹밥	0	rice-snack			주먹밥	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	ramyeon	라면	1	ramyeon	라면(4) / 치즈라면(2)		떡라면	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	jjolmyeon	쫄면	0	jjolmyeon	쫄면(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	sundae	순대	0	sundae	순대(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	fishcake	어묵	0	fishcake			어묵	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	bunsik-fried	분식튀김	0	bunsik-fried			분식튀김	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	mandu	만두	0	mandu	만두(1) / 군만두(1) / 김치만두(1)		고기만두 / 물만두	기존 세부 ID 및 계열 유지; 검색 접근 보존
+분식	tteok-skewer	떡꼬치	0	tteok-skewer			떡꼬치	기존 세부 ID 및 계열 유지; 검색 접근 보존
+치킨·버거	chicken	치킨	1	fried-chicken	후라이드치킨(5) / 양념치킨(5) / 간장치킨(3)	후라이드치킨 / 양념치킨 / 간장치킨	치킨 / 오븐구이치킨 / 순살치킨	주요 변형 선택창
+치킨·버거	dakgangjeong	닭강정	0	fried-chicken	닭강정(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+치킨·버거	burger	햄버거	1	burger	햄버거(5) / 치즈버거(5) / 치킨버거(3)	햄버거 / 치즈버거 / 치킨버거	새우버거 / 수제버거	주요 변형 선택창
+치킨·버거	sandwich	샌드위치	1	sandwich-style	서브웨이(1)		샌드위치 / 햄샌드위치 / 베이글샌드위치 / 파니니	기존 세부 ID 및 계열 유지; 검색 접근 보존
+치킨·버거	wrap	치킨랩	0	sandwich-style	치킨랩(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+치킨·버거	hotdog	핫도그	0	hotdog	핫도그(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+치킨·버거	toast	토스트	0	sandwich-style	토스트(1) / 햄치즈토스트(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	pho	쌀국수	1	pho	쌀국수(5) / 소고기쌀국수(3)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	bun-cha	분짜	0	bun-cha	분짜(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	pad-thai	팟타이	0	pad-thai	팟타이(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	banh-mi	반미	0	banh-mi	반미(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	nasi-goreng	나시고렝	0	nasi-goreng	나시고렝(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	spring-roll	월남쌈	0	spring-roll	월남쌈(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	tom-yum	똠얌꿍	0	tom-yum	똠얌꿍(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	thai-curry	태국식 카레	0	thai-curry	태국식 카레(1) / 그린커리(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	taco	타코	0	mexican-style	타코(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	burrito	부리토	0	mexican-style	부리토(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	quesadilla	퀘사디아	0	mexican-style	퀘사디아(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	fajita	파히타	0	mexican-style			파히타	기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	indian-curry	인도식 카레	0	indian-curry	인도식 카레(1) / 버터치킨커리(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	tandoori	탄두리치킨	0	tandoori	탄두리치킨(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	kebab	케밥	0	kebab	케밥(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	falafel	팔라펠	0	falafel			팔라펠	기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	shabu	샤브샤브	1	shabu	샤브샤브(5) / 소고기샤브샤브(3)		버섯샤브샤브	기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	poke	포케	1	bowl-style	포케(5) / 연어포케(3)			기존 세부 ID 및 계열 유지; 검색 접근 보존
+기타	buddha-bowl	비건볼	0	bowl-style	비건볼(1)			기존 세부 ID 및 계열 유지; 검색 접근 보존
