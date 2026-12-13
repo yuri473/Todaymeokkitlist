@@ -52,26 +52,44 @@
       grid.append(card);
     }
     const section = el('section', null, el('h2', { text: t('group.menus') }), grid);
-    if (data.owner) {
-      const file = el('input', { type: 'file', accept: '.csv,text/csv', 'aria-label': t('csv.choose') });
-      const errors = el('ul', { class: 'list errors' });
-      const upload = btn(t('group.csv'), async () => {
-        if (!file.files.length) { status(t('csv.choose')); return; }
-        if (!confirm(t('group.csvConfirm'))) return;
-        const form = new FormData(); form.append('file', file.files[0]);
-        try {
-          const response = await Api.post(G + '/menu-imports', form);
-          data = response.data; render(); status(t('saved'));
-        } catch (e) {
-          status(e.message || t('error'));
-          errors.replaceChildren();
-          for (const row of e.rows || []) errors.append(el('li', { class: 'error', text: t('csv.row', row) }));
-        }
-      }, 'block');
-      section.append(el('div', { class: 'card stack' }, el('p', { text: t('group.csvHint') }),
-        el('a', { href: '/samples/group-menus.csv', download: '', text: t('group.csvSample') }), file, upload, errors));
-    }
+    if (data.owner) section.append(csvBox());
     return section;
+  }
+
+  // 시안 C4: 고르기 칸 · 실패하면 '아무것도 바꾸지 않았다' 띠와 줄별 오류 · 성공 띠.
+  // 성공하면 화면 전체를 다시 그리므로 결과는 csvNote에 두었다가 새 상자에 다시 보여 준다.
+  let csvNote = null;
+  function csvBox() {
+    const file = el('input', { type: 'file', id: 'group-csv-file', accept: '.csv,text/csv' });
+    const result = el('div', { 'aria-live': 'polite' });
+    const show = (note) => {
+      csvNote = note;
+      if (!note) { result.replaceChildren(); return; }
+      result.replaceChildren(el('p', { class: 'banner ' + note.kind, text: note.text }));
+      if (note.rows && note.rows.length) result.append(el('ul', { class: 'row-errors' }, ...note.rows.map((r) => el('li', null,
+        el('span', { class: 'line', text: t('csv.line', r) }), el('span', { text: r.message })))));
+    };
+    const upload = btn(t('group.csv'), async () => {
+      show(null);
+      if (!file.files.length) { show({ kind: 'error', text: t('csv.choose') }); return; }
+      if (!confirm(t('group.csvConfirm'))) return;
+      const form = new FormData(); form.append('file', file.files[0]);
+      try {
+        const response = await Api.post(G + '/menu-imports', form);
+        csvNote = { kind: 'ok', text: t('group.csvDone') };
+        data = response.data; render(); status(t('saved'));
+      } catch (e) {
+        show(e.rows && e.rows.length ? { kind: 'error', text: t('group.csvRejected', { n: e.rows.length }), rows: e.rows }
+          : { kind: 'error', text: e.message || t('error') });
+      }
+    }, 'block');
+    show(csvNote);
+    return el('div', { class: 'card stack' },
+      el('div', { class: 'upload-box' },
+        el('label', { for: 'group-csv-file' }, el('b', { text: t('csv.file') })), file,
+        el('p', { class: 'small', text: t('group.csvHint') }),
+        el('a', { class: 'small', href: '/samples/group-menus.csv', download: '', text: t('group.csvSample') })),
+      upload, result);
   }
 
   /** 한 칸 바꾸기: 카탈로그 검색 → 선택하면 20개 전체를 PUT */
