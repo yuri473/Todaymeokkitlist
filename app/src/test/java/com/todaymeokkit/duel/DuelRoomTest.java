@@ -67,24 +67,24 @@ class DuelRoomTest {
 
     @Test
     void cheersAreOnePerPersonAndZeroCheerCandidatesAreHidden() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, " 떡 볶이 ", now); // 같은 이름(공백 무시)은 같은 후보
-        room.cheer(c, null, "피자", now);
-        room.cheer(c, null, "치킨", now);   // 응원을 옮기면 피자는 0명 → 숨김
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, " 떡 볶이 ", null, now); // 같은 이름(공백 무시)은 같은 후보
+        room.cheer(c, null, "피자", null, now);
+        room.cheer(c, null, "치킨", null, now);   // 응원을 옮기면 피자는 0명 → 숨김
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> cs = (List<Map<String, Object>>) view(a).get("candidates");
         assertThat(cs).extracting(m -> m.get("name"), m -> m.get("cheers"))
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("떡볶이", 2), org.assertj.core.groups.Tuple.tuple("치킨", 1));
         String hiddenPizza = "c5"; // p1~p3 다음 번호
-        assertThatThrownBy(() -> room.cheer(a, hiddenPizza, null, now))
+        assertThatThrownBy(() -> room.cheer(a, hiddenPizza, null, null, now))
                 .isInstanceOf(ApiException.class).hasFieldOrPropertyWithValue("code", "CANDIDATE_GONE");
     }
 
     @Test
     void startNeedsTwoCheersAndConfirmsEarlyClose() {
-        room.cheer(a, null, "떡볶이", now);
+        room.cheer(a, null, "떡볶이", null, now);
         assertThatThrownBy(() -> room.start(a, false, now)).hasFieldOrPropertyWithValue("code", "DUEL_NOT_ENOUGH");
-        room.cheer(b, null, "피자", now);
+        room.cheer(b, null, "피자", null, now);
         assertThatThrownBy(() -> room.start(b, false, now)).hasFieldOrPropertyWithValue("code", "DUEL_HOST_ONLY");
         assertThatThrownBy(() -> room.start(a, false, now)).hasFieldOrPropertyWithValue("code", "DUEL_CONFIRM_EARLY")
                 .hasFieldOrPropertyWithValue("fields", Map.of("waiting", "1"));
@@ -94,15 +94,15 @@ class DuelRoomTest {
         assertThat(round()).containsEntry("game", "FIVE_SECONDS").containsEntry("playerCount", 2);
         // 미준비자는 이번 판에 참여하지 않고, 시작 후에는 응원을 바꿀 수 없다
         assertThat(((Map<?, ?>) room.view(c, now).get("round")).get("mine")).isNull();
-        assertThatThrownBy(() -> room.cheer(c, null, "피자", now)).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> room.cheer(c, null, "피자", null, now)).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> room.join("늦은사람", "tok-d", now)).hasFieldOrPropertyWithValue("code", "DUEL_STARTED");
     }
 
     @Test
     void sameMenuForEveryoneSkipsTheGame() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "떡볶이", now);
-        room.cheer(c, null, "떡볶이", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "떡볶이", null, now);
+        room.cheer(c, null, "떡볶이", null, now);
         room.start(a, true, now);
         assertThat(phase()).isEqualTo("RESULT");
         assertThat(result()).containsEntry("type", "SAME_MENU").containsEntry("menu", "떡볶이");
@@ -111,9 +111,9 @@ class DuelRoomTest {
 
     @Test
     void bestIndividualRecordWinsEvenAgainstMoreCheers() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "떡볶이", now);
-        room.cheer(c, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "떡볶이", null, now);
+        room.cheer(c, null, "피자", null, now);
         script(FIVE);
         room.start(a, true, now);
         readyAll(a, b, c);
@@ -131,8 +131,8 @@ class DuelRoomTest {
 
     @Test
     void oneChanceOnlyAndSubmitIsIdempotent() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
         script(FIVE);
         room.start(a, true, now);
         assertThatThrownBy(() -> room.begin(a, now)).hasFieldOrPropertyWithValue("code", "DUEL_NOT_PLAYING");
@@ -147,8 +147,8 @@ class DuelRoomTest {
 
     @Test
     void recordLongerThanRealElapsedTimeIsRejected() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
         script(FIVE);
         room.start(a, true, now);
         readyAll(a, b);
@@ -164,8 +164,8 @@ class DuelRoomTest {
 
     @Test
     void reactionSignalAndLayoutAreRevealedOnlyAtBegin() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
         script(NUMBERS);
         room.start(a, true, now);
         assertThat(view(a).toString()).doesNotContain("signal").doesNotContain("layout");
@@ -177,9 +177,9 @@ class DuelRoomTest {
 
     @Test
     void tieOnDifferentMenusLeadsToRematchOnUnplayedGameThenUndecidedAfterTwo() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
-        room.cheer(c, null, "치킨", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
+        room.cheer(c, null, "치킨", null, now);
         script(FIVE);
         room.start(a, true, now);
         readyAll(a, b, c);
@@ -209,8 +209,8 @@ class DuelRoomTest {
 
     @Test
     void allNoRecordRetriesSameGameOnceThenUndecided() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
         script(REACTION);
         room.start(a, true, now);
         readyAll(a, b);
@@ -226,8 +226,8 @@ class DuelRoomTest {
 
     @Test
     void singleValidRecordWinsAndDisconnectedPlayerTimesOut() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "피자", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "피자", null, now);
         script(TIMING);
         room.start(a, true, now);
         tick(30_000); // 준비 시간이 지나면 자동으로 3·2·1
@@ -241,17 +241,37 @@ class DuelRoomTest {
 
     @Test
     void againReturnsToLobbyWithCheersCleared() {
-        room.cheer(a, null, "떡볶이", now);
-        room.cheer(b, null, "떡볶이", now);
+        room.cheer(a, null, "떡볶이", null, now);
+        room.cheer(b, null, "떡볶이", null, now);
         room.start(a, true, now);
         room.again(b, now);
         assertThat(phase()).isEqualTo("LOBBY");
         assertThat((List<?>) view(a).get("candidates")).isEmpty();
-        room.cheer(a, null, "피자", now);
-        room.cheer(b, null, "치킨", now);
+        room.cheer(a, null, "피자", null, now);
+        room.cheer(b, null, "치킨", null, now);
         script(NUMBERS);
         room.start(a, true, now);
         assertThat(round()).containsEntry("game", "NUMBERS");
+    }
+
+    @Test
+    void firstAdderPicksThePhotoAndSameNameKeepsIt() {
+        room.cheer(a, null, "떡볶이", new com.todaymeokkit.duel.photo.DuelPhotos.Photo("photo-1", "blog.example"), now);
+        room.cheer(b, null, "떡볶이", new com.todaymeokkit.duel.photo.DuelPhotos.Photo("photo-2", "other.example"), now);
+        room.cheer(c, null, "피자", null, now);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> cs = (List<Map<String, Object>>) view(a).get("candidates");
+        assertThat(cs.get(0)).containsEntry("photo", "photo-1").containsEntry("source", "blog.example").containsEntry("cheers", 2);
+        assertThat(cs.get(1)).containsEntry("photo", null);
+        assertThat(room.photoIds()).containsExactly("photo-1");
+    }
+
+    @Test
+    void photoSearchIsLimitedPerRoom() {
+        for (int i = 0; i < DuelRoom.PHOTO_SEARCH_PER_MINUTE; i++) assertThat(room.photoQuota(now)).isTrue();
+        assertThat(room.photoQuota(now)).isFalse();
+        tick(60_000);
+        assertThat(room.photoQuota(now)).isTrue();
     }
 
     @Test

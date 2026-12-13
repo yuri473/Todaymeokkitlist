@@ -19,13 +19,15 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/duels")
 public class DuelApiController {
     private final DuelService duels;
+    private final com.todaymeokkit.duel.photo.DuelPhotos photos;
 
-    public DuelApiController(DuelService duels) {
+    public DuelApiController(DuelService duels, com.todaymeokkit.duel.photo.DuelPhotos photos) {
         this.duels = duels;
+        this.photos = photos;
     }
 
     public record NicknameRequest(String nickname) {}
-    public record CheerRequest(String candidateId, String name) {}
+    public record CheerRequest(String candidateId, String name, String photoId) {}
     public record StartRequest(Boolean confirm) {}
     public record TapDto(Double t, Integer n) {}
     public record SubmitRequest(List<TapDto> taps) {}
@@ -54,7 +56,7 @@ public class DuelApiController {
 
     @PostMapping("/{code}/cheer")
     public Map<String, Object> cheer(@PathVariable("code") String code, @RequestBody CheerRequest body, HttpServletRequest req) {
-        return duels.cheer(valid(code), body.candidateId(), body.name(), req);
+        return duels.cheer(valid(code), body.candidateId(), body.name(), body.photoId(), req);
     }
 
     @PostMapping("/{code}/start")
@@ -95,6 +97,26 @@ public class DuelApiController {
     @PostMapping("/{code}/again")
     public Map<String, Object> again(@PathVariable("code") String code, HttpServletRequest req) {
         return duels.again(valid(code), req);
+    }
+
+    /** 메뉴 사진 후보 검색(B3). 결과는 사진 번호와 출처 사이트 이름뿐이다. */
+    @GetMapping("/{code}/photos")
+    public Map<String, Object> photos(@PathVariable("code") String code,
+                                      @org.springframework.web.bind.annotation.RequestParam(name = "q", defaultValue = "") String q,
+                                      HttpServletRequest req) {
+        return duels.searchPhotos(valid(code), q, req);
+    }
+
+    /** 고른 사진을 서버가 받아 전달한다(같은 출처라 CSP img-src 'self' 유지, 저장하지 않음). */
+    @GetMapping("/photos/{id}")
+    public org.springframework.http.ResponseEntity<byte[]> photo(@PathVariable("id") String id) {
+        if (!id.matches("[A-Za-z0-9_-]{22}")) return org.springframework.http.ResponseEntity.notFound().build();
+        return photos.image(id)
+                .map(img -> org.springframework.http.ResponseEntity.ok()
+                        .contentType(org.springframework.http.MediaType.parseMediaType(img.contentType()))
+                        .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(1)).cachePrivate())
+                        .body(img.bytes()))
+                .orElseGet(() -> org.springframework.http.ResponseEntity.notFound().build());
     }
 
     private static String nickname(NicknameRequest body) {

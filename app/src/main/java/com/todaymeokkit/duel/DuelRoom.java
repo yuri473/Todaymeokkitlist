@@ -1,5 +1,7 @@
 package com.todaymeokkit.duel;
 
+import com.todaymeokkit.duel.photo.DuelPhotos;
+
 import com.todaymeokkit.api.ApiException;
 import com.todaymeokkit.domain.MenuKeys;
 import com.todaymeokkit.domain.TextRules;
@@ -26,6 +28,7 @@ public final class DuelRoom {
     public static final int MAX_CANDIDATES = 30;
     public static final int MIN_READY = 2;
     public static final int MAX_REMATCHES = 2;
+    static final int PHOTO_SEARCH_PER_MINUTE = 20;
     static final Duration REVEAL_TIMEOUT = Duration.ofSeconds(30);
     static final Duration COUNTDOWN = Duration.ofSeconds(3);
     /** 카운트다운이 끝난 뒤 이 시간 안에 시작하지 않으면 그 판은 무기록. */
@@ -57,7 +60,8 @@ public final class DuelRoom {
         }
     }
 
-    record Candidate(String id, String key, String name) {}
+    /** photo: 사진 검색에서 고른 번호(없으면 null), source: 사진 출처 사이트. */
+    record Candidate(String id, String key, String name, String photo, String source) {}
 
     static final class Attempt {
         Instant begunAt;
@@ -168,7 +172,7 @@ public final class DuelRoom {
     // ---------------------------------------------------------------- 대기실
 
     /** 기존 후보를 누르거나(candidateId) 새 이름을 입력해(name) 응원한다. 같은 이름은 같은 후보다. */
-    synchronized void cheer(Player p, String candidateId, String rawName, Instant now) {
+    synchronized void cheer(Player p, String candidateId, String rawName, DuelPhotos.Photo photo, Instant now) {
         advance(now);
         requireLobby();
         Candidate target;
@@ -182,7 +186,7 @@ public final class DuelRoom {
             target = candidates.values().stream().filter(c -> c.key().equals(key)).findFirst().orElse(null);
             if (target == null) {
                 if (candidates.size() >= MAX_CANDIDATES) throw error(HttpStatus.CONFLICT, "CANDIDATE_LIMIT", "메뉴 후보를 더 추가할 수 없어요.");
-                target = new Candidate("c" + nextId++, key, name);
+                target = new Candidate("c" + nextId++, key, name, photo == null ? null : photo.id(), photo == null ? null : photo.source());
                 candidates.put(target.id(), target);
             }
         }
@@ -400,7 +404,14 @@ public final class DuelRoom {
             List<String> who = cheerOf.entrySet().stream().filter(e -> e.getValue().equals(c.id()))
                     .map(e -> players.containsKey(e.getKey()) ? players.get(e.getKey()).nickname : "?").toList();
             if (who.isEmpty()) continue;
-            cs.add(Map.of("id", c.id(), "name", c.name(), "cheers", who.size(), "cheerers", who));
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", c.id());
+            m.put("name", c.name());
+            m.put("photo", c.photo());
+            m.put("source", c.source());
+            m.put("cheers", who.size());
+            m.put("cheerers", who);
+            cs.add(m);
         }
         v.put("candidates", cs);
         v.put("round", round == null ? null : roundView(round, me, now));
@@ -473,7 +484,23 @@ public final class DuelRoom {
         m.put("type", result.name());
         Candidate c = winner == null ? null : candidates.get(winner);
         m.put("menu", c == null ? null : c.name());
+        m.put("photo", c == null ? null : c.photo());
         return m;
+    }
+
+    private final java.util.ArrayDeque<Instant> photoSearches = new java.util.ArrayDeque<>();
+
+    /** 사진 검색 횟수 제한: 방마다 1분에 PHOTO_SEARCH_PER_MINUTE번. */
+    synchronized boolean photoQuota(Instant now) {
+        while (!photoSearches.isEmpty() && !photoSearches.peekFirst().isAfter(now.minus(Duration.ofMinutes(1)))) photoSearches.pollFirst();
+        if (photoSearches.size() >= PHOTO_SEARCH_PER_MINUTE) return false;
+        photoSearches.addLast(now);
+        return true;
+    }
+
+    /** 지금 후보에 쓰이는 사진 번호(사진 유효 기간 연장용). */
+    synchronized List<String> photoIds() {
+        return candidates.values().stream().map(Candidate::photo).filter(Objects::nonNull).toList();
     }
 
     // ---------------------------------------------------------------- 도우미

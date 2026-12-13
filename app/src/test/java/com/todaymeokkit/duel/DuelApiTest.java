@@ -73,6 +73,9 @@ class DuelApiTest extends MySqlIntegrationTest {
         call(guest, "/api/duels/" + code + "/players", "{\"nickname\":\"다른이름\"}") // 재접속: 같은 사람
                 .andExpect(jsonPath("$.me.nickname").value("준호"));
 
+        // 사진 검색 키가 없는 기본 설정: 검색은 꺼져 있고 사진 없이 진행
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "떡볶이").cookie(host.duel))
+                .andExpect(jsonPath("$.enabled").value(false)).andExpect(jsonPath("$.photos.length()").value(0));
         call(host, "/api/duels/" + code + "/cheer", "{\"name\":\"떡볶이\"}").andExpect(status().isOk());
         call(guest, "/api/duels/" + code + "/cheer", "{\"name\":\"<b>피자</b>\"}")
                 .andExpect(jsonPath("$.candidates[1].name").value("<b>피자</b>")); // 그대로 저장, 화면은 textContent
