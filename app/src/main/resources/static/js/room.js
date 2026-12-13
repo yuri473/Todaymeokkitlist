@@ -30,7 +30,7 @@
 
   // 단계별 로컬 선택 상태 (phaseId 기준)
   let editing = false;
-  let draft = { phaseId: null, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
+  let draft = { phaseId: null, suggest: [], custom: [], vetoes: {}, majority: null, category: 'KOREAN', vetoFilter: 'ALL' };
 
   // ------------------------------------------------------------ 작은 도우미
 
@@ -76,7 +76,7 @@
 
     if (draft.phaseId !== v.phaseId) {
       editing = false;
-      draft = { phaseId: v.phaseId, suggest: [], custom: [], vetoes: {}, majority: null, category: 'ALL', vetoFilter: 'ALL' };
+      draft = { phaseId: v.phaseId, suggest: [], custom: [], vetoes: {}, majority: null, category: 'KOREAN', vetoFilter: 'ALL' };
     }
     const g = v.game || {};
     const key = [v.state, v.phaseId, v.self.submitted, v.self.host, v.menus.length,
@@ -249,6 +249,37 @@
     catch (e) { return new Set(); }
   }
 
+  // 기본 그리드 대분류 7개 (명세 §6.2, 전체 탭 없음). 그 밖의 탭은 실제 목록이 있을 때만 (명세 §7.1).
+  const GRID_TABS = ['KOREAN', 'CHINESE', 'JAPANESE', 'WESTERN', 'BUNSIK', 'CHICKEN_BURGER', 'OTHER'];
+  const EXTRA_TABS = { ADDED: ['CATALOG', 'CUSTOM'], CSV: ['CSV'], GROUP: ['GROUP'] };
+
+  /** 탭 하나에 보일 메뉴: 대분류 탭은 카드(칸 순서), 나머지 탭은 해당 출처의 메뉴(방 순서). */
+  function tabMenus(v, tab) {
+    if (GRID_TABS.includes(tab)) {
+      return v.menus.filter((m) => m.displayCategory === tab && m.slot != null).sort((a, b) => a.slot - b.slot);
+    }
+    return v.menus.filter((m) => EXTRA_TABS[tab].includes(m.origin));
+  }
+
+  /** 펼치기 후보 (펼치기 순서). 후보가 둘 이상인 계열만 펼친다 (명세 §6.5). */
+  function expandOptions(v, m) {
+    if (!m.family || m.expandOrder == null) return [];
+    const options = v.menus.filter((x) => x.family === m.family && x.expandOrder != null)
+      .sort((a, b) => a.expandOrder - b.expandOrder);
+    return options.length > 1 ? options : [];
+  }
+
+  /** 메뉴가 보이는 위치: 그리드 카드(펼치기 후보면 그 계열 카드)의 탭, 아니면 출처 탭. */
+  function homeOf(v, m) {
+    if (m.slot != null) return { tab: m.displayCategory, card: m };
+    if (m.expandOrder != null) {
+      const card = v.menus.find((x) => x.family === m.family && x.slot != null);
+      if (card) return { tab: card.displayCategory, card };
+    }
+    const tab = Object.keys(EXTRA_TABS).find((k) => EXTRA_TABS[k].includes(m.origin));
+    return { tab: tab || 'ADDED', card: m };
+  }
+
   function stageSuggest(stage, v) {
     if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.menuIds) || [];
@@ -259,108 +290,195 @@
       }, 'primary block'));
       return;
     }
+    if (!GRID_TABS.includes(draft.category) && !EXTRA_TABS[draft.category]) draft.category = GRID_TABS[0];
     stage.append(el('p', { text: t('suggest.lead') }));
 
-    // 분류 필터
-    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': t('cat.ALL') });
-    for (const c of ['ALL', 'KOREAN', 'CHINESE', 'JAPANESE', 'WESTERN', 'OTHER']) {
-      chips.append(el('button', {
-        type: 'button', class: 'chip', 'aria-pressed': String(draft.category === c), text: t('cat.' + c),
-        onclick: () => { draft.category = c; stageKey = null; render(view); },
-      }));
-    }
-    stage.append(chips);
-
-    const counter = el('p', { class: 'muted', 'aria-live': 'polite' });
-    const grid = el('div', { class: 'menu-grid' });
-    const summary = el('div', { class: 'selected-summary', 'aria-live': 'polite' });
     const total = () => draft.suggest.length + draft.custom.length;
-    const refreshCounter = () => {
-      counter.textContent = t('suggest.selected', { n: total() });
-      submit.textContent = total() ? t('suggest.submit', { n: total() }) : t('suggest.none');
-      summary.replaceChildren(el('strong', { text: counter.textContent }));
-      for (const id of draft.suggest) {
-        const m = menuById(id);
-        if (!m) continue;
-        summary.append(button(menuName(m) + ' ×', () => {
-          draft.suggest = draft.suggest.filter(selectedId => selectedId !== id);
-          stageKey = null;
-          render(view);
-        }, 'small'));
-      }
-      for (const choice of draft.custom) {
-        summary.append(button(choice.customName + ' ×', () => {
-          draft.custom = draft.custom.filter(item => item !== choice);
-          stageKey = null;
-          render(view);
-        }, 'small'));
-      }
-    };
     const dismissed = dismissedPast();
-    for (const m of v.menus) {
-      if (draft.category !== 'ALL' && m.category !== draft.category) continue;
-      const past = v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id);
-      const card = el('button', {
-        type: 'button', class: past ? 'menu-card past-excluded' : 'menu-card', 'data-menu-id': m.id, 'aria-pressed': String(draft.suggest.includes(m.id)),
-        onclick: () => {
-          if (card.classList.contains('past-excluded')) {
-            dismissed.add(m.id);
-            try { sessionStorage.setItem('past-dismissed-' + code, JSON.stringify([...dismissed])); } catch (e) { /* current page still works */ }
-            card.classList.remove('past-excluded');
-            card.querySelector('.past-label')?.remove();
-            return;
-          }
-          const i = draft.suggest.indexOf(m.id);
-          if (i >= 0) draft.suggest.splice(i, 1);
-          else if (total() >= 3) { setStatus(t('suggest.max')); return; }
-          else draft.suggest.push(m.id);
-          card.setAttribute('aria-pressed', String(draft.suggest.includes(m.id)));
-          refreshCounter();
-        },
-      }, menuPhoto(m), el('span', { text: menuName(m) }), el('small', { class: 'muted', text: t('cat.' + m.category) }),
-        past ? el('small', { class: 'past-label', text: t('pastExcluded') }) : null);
-      grid.append(card);
-    }
-    stage.append(grid);
-
-    // 직접 추가한 (아직 방에 없는) 메뉴
-    const customList = el('ul', { class: 'list' });
-    const renderCustom = () => {
-      customList.replaceChildren(...draft.custom.map((c, i) => el('li', { class: 'row' },
-        el('span', { text: c.customName + ' · ' + t('cat.' + c.category) }),
-        button('✕', () => { draft.custom.splice(i, 1); renderCustom(); refreshCounter(); }, 'small'))));
-    };
-    renderCustom();
-    stage.append(customList, addMenuBox((choice) => {
-      if (choice.menuId) {
-        if (v.pastExcludedIds.includes(choice.menuId) && !dismissed.has(choice.menuId)) {
-          dismissed.add(choice.menuId);
-          try { sessionStorage.setItem('past-dismissed-' + code, JSON.stringify([...dismissed])); } catch (e) { /* page state remains */ }
-          const card = [...grid.children].find(c => c.dataset.menuId === choice.menuId);
-          if (card) { card.classList.remove('past-excluded'); card.querySelector('.past-label')?.remove(); }
-          return;
-        }
-        if (!draft.suggest.includes(choice.menuId)) {
-          if (total() >= 3) { setStatus(t('suggest.max')); return; }
-          draft.suggest.push(choice.menuId);
-          const card = [...grid.children].find((c) => c.dataset.menuId === choice.menuId);
-          if (card) card.setAttribute('aria-pressed', 'true');
-        }
-      } else {
-        if (total() >= 3) { setStatus(t('suggest.max')); return; }
-        if (!draft.custom.some((c) => c.customName === choice.customName)) draft.custom.push(choice);
-        renderCustom();
-      }
-      refreshCounter();
-    }));
-
-    stage.append(summary, el('p', { class: 'muted small', text: t('lockedHint') }), counter);
+    const tabs = el('div', { class: 'chips tabs', role: 'tablist', 'aria-label': t('suggest.tabs') });
+    const grid = el('div', { class: 'menu-grid', role: 'tabpanel' });
+    const panel = el('section', { class: 'expand-panel', hidden: true, 'aria-live': 'polite', 'aria-label': t('expand.title') });
+    const summary = el('div', { class: 'selected-summary', 'aria-live': 'polite' });
     const submit = button('', () => {
       const menus = draft.suggest.map((id) => ({ menuId: id })).concat(draft.custom);
       submitBallot(v, { menus });
     }, 'primary block');
-    refreshCounter();
-    setActions(submit);
+    let openFamily = null;
+
+    const visibleTabs = () => {
+      const extra = Object.keys(EXTRA_TABS).filter((k) => tabMenus(v, k).length
+        || (k === 'ADDED' && draft.custom.length));
+      // 내가 추가한 메뉴는 맨 앞, 방장·모임 메뉴는 뒤 (UX U05)
+      return extra.filter((k) => k === 'ADDED').concat(GRID_TABS, extra.filter((k) => k !== 'ADDED'));
+    };
+
+    function dismissPast(id) {
+      dismissed.add(id);
+      try { sessionStorage.setItem('past-dismissed-' + code, JSON.stringify([...dismissed])); } catch (e) { /* this page still works */ }
+    }
+
+    /** 펼치기 계열에서 이미 고른 후보 (계열마다 하나). */
+    const pickedInFamily = (family) => draft.suggest.find((id) => {
+      const x = menuById(id);
+      return x && x.family === family && x.expandOrder != null;
+    });
+
+    /**
+     * 메뉴 하나 고르기. 같은 펼치기 계열의 다른 후보를 이미 골랐으면 그 자리를 바꾼다(칸 수 그대로).
+     * 다른 메뉴는 자동으로 빼지 않는다: 3개가 차 있으면 안내만 (명세 §6.5, §7).
+     */
+    function pick(m) {
+      if (draft.suggest.includes(m.id)) return true;
+      const sibling = m.expandOrder != null ? pickedInFamily(m.family) : null;
+      if (sibling) draft.suggest[draft.suggest.indexOf(sibling)] = m.id;
+      else if (total() >= 3) { setStatus(t('suggest.max')); return false; }
+      else draft.suggest.push(m.id);
+      setStatus('');
+      return true;
+    }
+
+    function unpick(id) {
+      draft.suggest = draft.suggest.filter((x) => x !== id);
+      refresh();
+    }
+
+    function card(m, onclick, extraClass) {
+      const options = expandOptions(v, m);
+      const picked = options.length ? pickedInFamily(m.family) : (draft.suggest.includes(m.id) ? m.id : null);
+      const past = v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id);
+      const pickedOther = picked && picked !== m.id ? menuById(picked) : null;
+      return el('button', {
+        type: 'button', class: 'menu-card' + (past ? ' past-excluded' : '') + (extraClass ? ' ' + extraClass : ''),
+        'data-menu-id': m.id, 'aria-pressed': String(!!picked),
+        'aria-expanded': options.length ? String(openFamily === m.family) : null, onclick,
+      }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
+        pickedOther ? el('small', { class: 'picked-as', text: t('expand.pickedAs', { name: menuName(pickedOther) }) }) : null,
+        options.length ? el('small', { class: 'expand-cue', text: t('expand.cue', { n: options.length }) }) : null,
+        past ? el('small', { class: 'past-label', text: t('pastExcluded') }) : null);
+    }
+
+    function onCard(m) {
+      if (v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id)) {
+        dismissPast(m.id); refresh(); return;
+      }
+      if (expandOptions(v, m).length) {
+        // 아직 안 고른 계열: 카드의 실제 메뉴를 고르면서 펼친다(빈 칸 필요). 고른 계열: 선택 그대로 다시 연다.
+        if (!pickedInFamily(m.family) && !pick(m)) return;
+        openFamily = m.family;
+      } else if (draft.suggest.includes(m.id)) {
+        draft.suggest = draft.suggest.filter((x) => x !== m.id);
+      } else {
+        pick(m);
+      }
+      refresh();
+    }
+
+    /** 펼치기 창은 그 카드가 있는 줄 바로 아래에 끼워 넣는다 (3열 기준, 좁은 화면에서도 카드와 가깝게). */
+    function renderPanel() {
+      const cardMenu = openFamily && v.menus.find((x) => x.family === openFamily && x.slot != null);
+      if (!cardMenu || draft.category !== cardMenu.displayCategory) { panel.hidden = true; panel.remove(); return; }
+      const cards = [...grid.children];
+      const index = cards.findIndex((c) => c.dataset.menuId === cardMenu.id);
+      const rowEnd = Math.min(cards.length, Math.floor(index / 3) * 3 + 3) - 1;
+      cards[rowEnd].after(panel);
+      const options = expandOptions(v, cardMenu);
+      const list = el('div', { class: 'menu-grid options' });
+      for (const o of options) {
+        list.append(el('button', {
+          type: 'button', class: 'menu-card option', 'data-menu-id': o.id, 'aria-pressed': String(draft.suggest.includes(o.id)),
+          onclick: () => { if (pick(o)) refresh(); },
+        }, menuPhoto(o), el('span', { class: 'menu-name', text: menuName(o) })));
+      }
+      panel.replaceChildren(
+        el('h3', { text: t('expand.title') }),
+        el('p', { class: 'muted small', text: t('expand.hint') }), list,
+        button(t('expand.close'), () => { openFamily = null; refresh(); }, 'small'));
+      panel.hidden = false;
+    }
+
+    function renderTabs() {
+      tabs.replaceChildren(...visibleTabs().map((k) => el('button', {
+        type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(draft.category === k),
+        'aria-pressed': String(draft.category === k), text: t('tab.' + k),
+        onclick: () => { draft.category = k; refresh(); },
+      })));
+    }
+
+    function renderGrid() {
+      const list = tabMenus(v, draft.category);
+      const cards = list.map((m) => card(m, () => onCard(m)));
+      if (draft.category === 'ADDED') {
+        for (const c of draft.custom) {
+          cards.push(el('div', { class: 'menu-card static', 'aria-pressed': 'true' },
+            el('span', { class: 'menu-photo', text: t('menu.photoPending') }), el('span', { class: 'menu-name', text: c.customName }),
+            el('small', { class: 'muted', text: t('add.customLabel') })));
+        }
+      }
+      grid.replaceChildren(...cards);
+      if (!cards.length) grid.append(el('p', { class: 'muted', text: t('suggest.emptyTab') }));
+    }
+
+    function renderSummary() {
+      summary.replaceChildren(el('strong', { text: t('suggest.selected', { n: total() }) }));
+      for (const id of draft.suggest) {
+        const m = menuById(id);
+        if (!m) continue;
+        // 칩 이름: 위치로 이동·강조(해제 아님), ×: 해제만 (UX U06)
+        summary.append(el('span', { class: 'pick-chip' },
+          el('button', { type: 'button', class: 'link', text: menuName(m), onclick: () => reveal(m) }),
+          el('button', { type: 'button', class: 'remove', text: '×', 'aria-label': t('suggest.remove', { name: menuName(m) }),
+            onclick: () => unpick(id) })));
+      }
+      draft.custom.forEach((choice) => {
+        summary.append(el('span', { class: 'pick-chip' },
+          el('button', { type: 'button', class: 'link', text: choice.customName,
+            onclick: () => { draft.category = 'ADDED'; refresh(); } }),
+          el('button', { type: 'button', class: 'remove', text: '×', 'aria-label': t('suggest.remove', { name: choice.customName }),
+            onclick: () => { draft.custom = draft.custom.filter((x) => x !== choice); refresh(); } })));
+      });
+      submit.textContent = total() ? t('suggest.submit', { n: total() }) : t('suggest.none');
+    }
+
+    /** 메뉴 위치로 이동·스크롤·잠시 강조. 펼치기 후보면 그 계열 창을 연다. */
+    function reveal(m) {
+      const home = homeOf(v, m);
+      draft.category = home.tab;
+      if (expandOptions(v, home.card).length) openFamily = home.card.family;
+      refresh();
+      const target = (m.expandOrder != null && openFamily ? panel : grid).querySelector('[data-menu-id="' + m.id + '"]')
+        || grid.querySelector('[data-menu-id="' + home.card.id + '"]');
+      if (target) {
+        target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        target.classList.add('flash');
+        setTimeout(() => target.classList.remove('flash'), 1200);
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function refresh() {
+      renderTabs(); renderGrid(); renderPanel(); renderSummary();
+    }
+
+    // 배치: 안내 → 검색 → 탭 → 카드 (UX U05)
+    stage.append(addMenuBox((choice) => {
+      if (choice.menuId) {
+        const m = menuById(choice.menuId);
+        if (!m) return;
+        if (v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id)) dismissPast(m.id);
+        // 방에 있는 메뉴(그리드 카드·펼치기 후보·CSV·모임)는 그 위치에서 고르고 보여 준다
+        if (pick(m)) reveal(m);
+        return;
+      }
+      if (draft.custom.some((c) => c.customName === choice.customName)) return;
+      if (total() >= 3) { setStatus(t('suggest.max')); return; }
+      draft.custom.push(choice);
+      draft.category = 'ADDED';
+      refresh();
+    }), tabs, grid);
+    stage.append(el('p', { class: 'muted small', text: t('lockedHint') }));
+    refresh();
+    // 선택 칩과 확정 버튼은 스크롤과 상관없이 하단 고정 영역에 (UX U02, U05)
+    setActions(summary, submit);
   }
 
   /** '다른 메뉴 추가': 카탈로그·별칭 검색 → 없으면 분류를 골라 직접 추가 */

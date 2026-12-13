@@ -223,19 +223,24 @@ public class VotingService {
         int p = Math.max(0, page);
         List<RoomMenu> inRoom = roomMenus.findByRoomIdOrderByPosition(room.getId());
         String key = q == null ? "" : MenuKeys.normalize(q);
+        Map<String, RoomMenu> roomByKey = new LinkedHashMap<>();
+        inRoom.forEach(m -> roomByKey.put(m.getNameKey(), m));
+        Set<String> roomKeys = roomByKey.keySet();
         List<CatalogView.Item> items = new ArrayList<>();
-        Set<String> roomKeys = new HashSet<>();
-        for (RoomMenu m : inRoom) {
-            roomKeys.add(m.getNameKey());
-            if (key.isEmpty() || matches(m, key)) {
-                items.add(new CatalogView.Item(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name(), true));
+        Set<String> listed = new HashSet<>();
+        if (!key.isEmpty()) {
+            // 카탈로그 순서(정확히 일치·별칭 → 앞부분 → 포함, CatalogQuery.search)를 따르고,
+            // 방에 이미 있는 메뉴(그리드 카드·펼치기 후보 포함)는 방 메뉴로 보여 준다.
+            for (MenuCatalog.Found menu : menuCatalog.search(key, CATALOG_SEARCH_LIMIT)) {
+                RoomMenu existing = roomByKey.get(menu.canonicalKey());
+                if (!listed.add(menu.canonicalKey())) continue;
+                items.add(existing != null ? roomItem(existing)
+                        : new CatalogView.Item(null, menu.name(), menu.nameEn(), menu.category().name(), false));
             }
         }
-        if (!key.isEmpty()) {
-            // 카탈로그 검색은 정확히 일치(별칭 포함) → 앞부분 → 포함 순이다 (CatalogQuery.search)
-            for (MenuCatalog.Found menu : menuCatalog.search(key, CATALOG_SEARCH_LIMIT)) {
-                addCatalog(items, inRoom, roomKeys, menu);
-            }
+        // 카탈로그 검색에 안 걸리는 방 메뉴(CSV·직접 추가·영문명 일치)는 뒤에
+        for (RoomMenu m : inRoom) {
+            if ((key.isEmpty() || matches(m, key)) && listed.add(m.getNameKey())) items.add(roomItem(m));
         }
         boolean exact = !key.isEmpty() && (roomKeys.contains(key) || menuCatalog.resolve(key).isPresent()
                 || inRoom.stream().anyMatch(m -> m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).equals(key)));
@@ -436,16 +441,21 @@ public class VotingService {
         Map<Long, RoomMenu> roomById = new HashMap<>();
         roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> roomById.put(m.getId(), m));
         TreeSet<Long> ids = new TreeSet<>();
+        Set<String> expandFamilies = new HashSet<>();
         for (BallotInput.MenuChoice c : choices) {
             if (c == null) throw RoomAccess.invalid("menus", "메뉴를 다시 골라 주세요.");
-            Long id;
+            RoomMenu menu;
             if (c.menuId() != null) {
-                id = parseId(c.menuId(), "menus");
-                if (!roomById.containsKey(id)) throw RoomAccess.invalid("menus", "이 방의 메뉴가 아니에요.");
+                menu = roomById.get(parseId(c.menuId(), "menus"));
+                if (menu == null) throw RoomAccess.invalid("menus", "이 방의 메뉴가 아니에요.");
             } else {
-                id = resolveCustom(room, c.customName(), c.category()).getId();
+                menu = resolveCustom(room, c.customName(), c.category());
             }
-            if (!ids.add(id)) throw RoomAccess.invalid("menus", "같은 메뉴를 두 번 고를 수 없어요.");
+            if (!ids.add(menu.getId())) throw RoomAccess.invalid("menus", "같은 메뉴를 두 번 고를 수 없어요.");
+            // 펼치기 후보는 계열마다 하나만 (명세 §6.5). 검색 전용·CSV·직접 추가에는 이 제한을 걸지 않는다.
+            if (menu.getExpandOrder() != null && !expandFamilies.add(menu.getFamilyKey())) {
+                throw RoomAccess.invalid("menus", "펼친 메뉴 중에서는 한 가지만 고를 수 있어요.");
+            }
         }
         return new Payloads.Suggest(List.copyOf(ids));
     }
@@ -581,18 +591,8 @@ public class VotingService {
                 || (m.getNameEn() != null && MenuKeys.normalize(m.getNameEn()).contains(key));
     }
 
-    private static void addCatalog(List<CatalogView.Item> items, List<RoomMenu> inRoom, Set<String> roomKeys,
-                                   MenuCatalog.Found menu) {
-        if (roomKeys.contains(menu.canonicalKey())) {
-            // 이미 방에 있는 메뉴: 별칭으로 찾았어도 방 메뉴로 보여 준다
-            inRoom.stream().filter(m -> m.getNameKey().equals(menu.canonicalKey())).findFirst()
-                    .filter(m -> items.stream().noneMatch(i -> m.getId().toString().equals(i.roomMenuId())))
-                    .ifPresent(m -> items.add(0, new CatalogView.Item(m.getId().toString(), m.getName(),
-                            m.getNameEn(), m.getCategory().name(), true)));
-            return;
-        }
-        if (items.stream().anyMatch(i -> !i.inRoom() && i.name().equals(menu.name()))) return;
-        items.add(new CatalogView.Item(null, menu.name(), menu.nameEn(), menu.category().name(), false));
+    private static CatalogView.Item roomItem(RoomMenu m) {
+        return new CatalogView.Item(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name(), true);
     }
 
     private static ResultView.Counted counted(RoomMenu m, int count) {

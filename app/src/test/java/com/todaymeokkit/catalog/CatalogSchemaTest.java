@@ -21,8 +21,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 class CatalogSchemaTest extends MySqlIntegrationTest {
     @Autowired CatalogQuery catalog;
 
+    /** 방 그리드(room_menu)가 이 테스트가 넣은 카탈로그 메뉴를 참조하므로 방 데이터부터 지운다. */
     @AfterEach
-    void cleanUp() { cleanCatalogTables(); }
+    void cleanUp() { cleanDatabase(); }
 
     @Test
     void wholeCatalogFitsTheSchema() {
