@@ -1,0 +1,166 @@
+package com.todaymeokkit.duel;
+
+import com.todaymeokkit.api.ApiException;
+import com.todaymeokkit.duel.DuelRoom.Player;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Service;
+
+/**
+ * 메뉴 배틀 요청 처리: 방 찾기, 참가 쿠키 발급·확인, 방 객체 호출.
+ * 게스트 식별용 DB 행(guest_identity)을 만들지 않고, 방마다 무작위 참가 토큰을 HttpOnly 쿠키
+ * (Path=/api/duels/{code})로 준다 (docs/CONTRACT.md §9.1). 음식 DB·일반 방·기록과 연결하지 않는다.
+ */
+@Service
+public class DuelService {
+    public static final String COOKIE = "TMK_DUEL";
+    private static final SecureRandom TOKENS = new SecureRandom();
+
+    private final DuelStore store;
+    private final Clock clock;
+
+    public DuelService(DuelStore store, Clock clock) {
+        this.store = store;
+        this.clock = clock;
+    }
+
+    public Map<String, Object> create(String nickname, HttpServletRequest req, HttpServletResponse res) {
+        DuelRoom room = store.create();
+        try {
+            String token = newToken();
+            Player p = room.join(nickname, token, now());
+            issue(room, token, req, res);
+            return room.view(p, now());
+        } catch (RuntimeException e) {
+            store.remove(room); // 잘못된 닉네임이면 빈 방을 남기지 않는다
+            throw e;
+        }
+    }
+
+    public Map<String, Object> state(String code, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        return room.view(me(room, req), now());
+    }
+
+    /** 이미 이 방 참가자(쿠키 일치)면 다시 들어온 것으로 보고 그대로 돌려준다(재접속). */
+    public Map<String, Object> join(String code, String nickname, HttpServletRequest req, HttpServletResponse res) {
+        DuelRoom room = room(code);
+        Player existing = me(room, req);
+        if (existing != null) return room.view(existing, now());
+        String token = newToken();
+        Player p = room.join(nickname, token, now());
+        issue(room, token, req, res);
+        return room.view(p, now());
+    }
+
+    public Map<String, Object> leave(String code, HttpServletRequest req, HttpServletResponse res) {
+        DuelRoom room = room(code);
+        room.leave(require(room, req), now());
+        res.addHeader("Set-Cookie", cookie(room, "", 0, req).toString());
+        if (room.isEmpty()) store.remove(room);
+        return room.view(null, now());
+    }
+
+    public Map<String, Object> cheer(String code, String candidateId, String name, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.cheer(p, candidateId, name, now());
+        return room.view(p, now());
+    }
+
+    public Map<String, Object> start(String code, boolean confirm, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.start(p, confirm, now());
+        return room.view(p, now());
+    }
+
+    public Map<String, Object> ready(String code, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.ready(p, now());
+        return room.view(p, now());
+    }
+
+    public DuelRules.Params begin(String code, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        return room.begin(require(room, req), now());
+    }
+
+    public Map<String, Object> submit(String code, List<DuelRules.Tap> taps, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.submit(p, taps, now());
+        return room.view(p, now());
+    }
+
+    public Map<String, Object> rematch(String code, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.rematch(p, now());
+        return room.view(p, now());
+    }
+
+    public Map<String, Object> again(String code, HttpServletRequest req) {
+        DuelRoom room = room(code);
+        Player p = require(room, req);
+        room.again(p, now());
+        return room.view(p, now());
+    }
+
+    // ---------------------------------------------------------------- 도우미
+
+    public static ApiException notFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "DUEL_NOT_FOUND", "배틀방을 찾을 수 없어요. 끝났거나 오래되어 사라졌을 수 있어요.");
+    }
+
+    private DuelRoom room(String code) {
+        return store.find(code).orElseThrow(DuelService::notFound);
+    }
+
+    private Player me(DuelRoom room, HttpServletRequest req) {
+        return room.byToken(token(req), now()).orElse(null);
+    }
+
+    private Player require(DuelRoom room, HttpServletRequest req) {
+        Player p = me(room, req);
+        if (p == null) throw new ApiException(HttpStatus.FORBIDDEN, "DUEL_NOT_JOINED", "먼저 배틀방에 들어와 주세요.");
+        return p;
+    }
+
+    private static String token(HttpServletRequest req) {
+        if (req.getCookies() == null) return null;
+        for (Cookie c : req.getCookies()) if (COOKIE.equals(c.getName())) return c.getValue();
+        return null;
+    }
+
+    private void issue(DuelRoom room, String token, HttpServletRequest req, HttpServletResponse res) {
+        res.addHeader("Set-Cookie", cookie(room, token, -1, req).toString());
+    }
+
+    /** 이 방 API 경로에만 보내는 쿠키. 브라우저를 닫으면 사라지고, 방도 서버 메모리에만 있다. */
+    private static ResponseCookie cookie(DuelRoom room, String value, long maxAge, HttpServletRequest req) {
+        return ResponseCookie.from(COOKIE, value)
+                .path(req.getContextPath() + "/api/duels/" + room.code())
+                .httpOnly(true).secure(req.isSecure()).sameSite("Lax").maxAge(maxAge).build();
+    }
+
+    private static String newToken() {
+        byte[] b = new byte[24];
+        TOKENS.nextBytes(b);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+    }
+
+    private Instant now() {
+        return Instant.now(clock);
+    }
+}

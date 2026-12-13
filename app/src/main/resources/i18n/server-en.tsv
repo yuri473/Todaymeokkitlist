@@ -92,3 +92,26 @@ CSV로 추가할 수 있는 메뉴는 모두 {0}개까지예요. (지금 {1}개)
 이미 모임에 연결된 방이에요.	This room is already linked to a meetup.
 카탈로그 메뉴와 분류가 일치해야 해요.	The category must match the catalog menu.
 펼친 메뉴 중에서는 한 가지만 고를 수 있어요.	You can pick only one kind from an expanded menu.
+2명 이상 응원하면 시작할 수 있어요.	You can start once 2 or more people cheer.
+결과가 나온 뒤에 다시 할 수 있어요.	You can play again after the result.
+경기 중에는 나갈 수 없어요.	You can't leave during a game.
+기록 형식이 올바르지 않아요.	The record format is invalid.
+기록을 받을 수 있는 때가 아니에요.	Records can't be accepted right now.
+먼저 배틀방에 들어와 주세요.	Please join the battle first.
+메뉴 이름은 1–40자로 입력해 주세요.	Enter a menu name of 1–40 characters.
+메뉴 후보를 더 추가할 수 없어요.	No more menu candidates can be added.
+배틀 인원이 가득 찼어요.	This battle is full.
+배틀방을 찾을 수 없어요. 끝났거나 오래되어 사라졌을 수 있어요.	Battle not found. It may have ended or expired.
+시작 시간이 지나 이번 판은 기록 없이 끝나요.	The start time has passed, so this round ends without your record.
+시작하지 않은 기록은 받을 수 없어요.	A record can't be accepted before you start.
+시작한 뒤에는 응원을 바꿀 수 없어요.	Cheers can't be changed after starting.
+아직 시작하지 않았어요.	It hasn't started yet.
+아직 응원을 고르지 않은 사람이 있어요.	Some people haven't picked a menu yet.
+이 메뉴 후보는 이제 없어요.	This menu candidate is no longer available.
+이미 시작한 배틀이라 들어갈 수 없어요.	This battle has already started, so you can't join.
+이번 판 참가자가 아니에요.	You're not playing in this round.
+이번 판의 기회를 이미 썼어요.	You've already used your try for this round.
+재대결할 수 없는 상태예요.	A rematch isn't possible now.
+지금은 배틀방이 너무 많아요. 잠시 후 다시 만들어 주세요.	There are too many battles right now. Please try again shortly.
+지금은 준비할 수 없어요.	You can't get ready now.
+이미 같은 닉네임이 있어요.	That nickname is already taken.
