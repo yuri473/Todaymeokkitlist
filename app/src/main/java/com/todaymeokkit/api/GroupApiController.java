@@ -5,11 +5,12 @@ import com.todaymeokkit.account.GroupService;
 import com.todaymeokkit.domain.Menu;
 import com.todaymeokkit.domain.MenuKeys;
 import com.todaymeokkit.repository.MenuRepository;
+import com.todaymeokkit.service.MenuCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,12 +19,18 @@ import org.springframework.web.bind.annotation.*;
 /** 메뉴 목록·모임 REST API (명세 §8). G = /api/groups/{id}. 모두 로그인 계정 전용. */
 @RestController
 public class GroupApiController {
+    private static final int SEARCH_LIMIT = 20;
+    /** DB에 아직 없는 카탈로그 메뉴를 건너뛰어도 20건을 채울 수 있게 넉넉히 찾는다. */
+    private static final int SEARCH_SCAN = 50;
+
     private final GroupService groups;
     private final MenuRepository menus;
+    private final MenuCatalog menuCatalog;
 
-    public GroupApiController(GroupService groups, MenuRepository menus) {
+    public GroupApiController(GroupService groups, MenuRepository menus, MenuCatalog menuCatalog) {
         this.groups = groups;
         this.menus = menus;
+        this.menuCatalog = menuCatalog;
     }
 
     public record CreateRequest(String name) {}
@@ -88,13 +95,24 @@ public class GroupApiController {
         return ResponseEntity.noContent().build();
     }
 
-    /** 목록 편집용 카탈로그 검색 (20건). */
+    /**
+     * 목록 편집용 카탈로그 검색 (20건). 검색어가 없으면 대표 메뉴.
+     * 모임 목록은 menu 행을 가리키므로, 카탈로그에 있어도 아직 DB에 반영되지 않은 메뉴는 고를 수 없어 뺀다.
+     */
     @GetMapping("/api/menus")
     public List<CatalogItem> catalog(@RequestParam(name = "q", defaultValue = "") String q) {
-        String key = MenuKeys.normalize(q);
-        List<Menu> found = key.isEmpty()
-                ? menus.findByDefaultPositionNotNullOrderByDefaultPosition()
-                : menus.search(key.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_"), PageRequest.of(0, 20));
-        return found.stream().map(m -> new CatalogItem(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name())).toList();
+        List<CatalogItem> out = new ArrayList<>();
+        if (MenuKeys.normalize(q).isEmpty()) {
+            for (Menu m : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
+                out.add(new CatalogItem(m.getId().toString(), m.getName(), m.getNameEn(), m.getCategory().name()));
+            }
+            return out;
+        }
+        for (MenuCatalog.Found f : menuCatalog.search(q, SEARCH_SCAN)) {
+            if (f.menuId() == null) continue;
+            out.add(new CatalogItem(f.menuId().toString(), f.name(), f.nameEn(), f.category().name()));
+            if (out.size() == SEARCH_LIMIT) break;
+        }
+        return out;
     }
 }
