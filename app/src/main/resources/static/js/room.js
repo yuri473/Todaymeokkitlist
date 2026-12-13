@@ -59,6 +59,10 @@
     view = v;
     root.dataset.state = v.state;
     $('state-label').textContent = t('state.' + v.state);
+    // 세 단계 막대: 지난 단계는 차콜, 지금 단계는 노랑 (글자 단계 표시와 함께 쓴다)
+    const step = v.state === 'SUGGEST' ? 1 : v.state === 'VETO' ? 2 : ['LOBBY', 'CLOSED'].includes(v.state) ? 0 : 3;
+    $('steps').hidden = step === 0;
+    [...$('steps').children].forEach((s, i) => { s.className = i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''; });
     $('room-title').textContent = v.title;
     document.title = v.title;
     $('member-count').textContent = t('members', { n: v.participantCount });
@@ -297,7 +301,18 @@
     const dismissed = dismissedPast();
     const tabs = el('div', { class: 'chips tabs', role: 'tablist', 'aria-label': t('suggest.tabs') });
     const grid = el('div', { class: 'menu-grid', role: 'tabpanel' });
-    const panel = el('section', { class: 'expand-panel', hidden: true, 'aria-live': 'polite', 'aria-label': t('expand.title') });
+    // 계열 펼치기: 화면 아래에서 올라오는 시트 (v1 시안). DOM은 카드 줄 바로 아래라 읽는 순서가 카드와 이어진다.
+    const panel = el('section', { class: 'expand-panel sheet', hidden: true, role: 'dialog', 'aria-label': t('expand.title') });
+    const scrim = el('div', { class: 'sheet-scrim', hidden: true, 'aria-hidden': 'true', onclick: () => closeFamily() });
+    let sheetFor = null; // 지금 시트가 열린 계열 (처음 열릴 때만 포커스를 옮긴다)
+    function closeFamily() {
+      const back = openFamily && grid.querySelector('[aria-expanded="true"]');
+      const id = back && back.dataset.menuId;
+      openFamily = null; refresh();
+      const card = id && grid.querySelector('[data-menu-id="' + id + '"]'); // 다시 그린 카드
+      if (card) card.focus(); // 닫으면 연 카드로 포커스를 돌려준다
+    }
+    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFamily(); });
     const summary = el('div', { class: 'selected-summary', 'aria-live': 'polite' });
     const submit = button('', () => {
       const menus = draft.suggest.map((id) => ({ menuId: id })).concat(draft.custom);
@@ -376,11 +391,13 @@
     /** 펼치기 창은 그 카드가 있는 줄 바로 아래에 끼워 넣는다 (3열 기준, 좁은 화면에서도 카드와 가깝게). */
     function renderPanel() {
       const cardMenu = openFamily && v.menus.find((x) => x.family === openFamily && x.slot != null);
-      if (!cardMenu || draft.category !== cardMenu.displayCategory) { panel.hidden = true; panel.remove(); return; }
+      if (!cardMenu || draft.category !== cardMenu.displayCategory) {
+        panel.hidden = true; scrim.hidden = true; panel.remove(); scrim.remove(); sheetFor = null; return;
+      }
       const cards = [...grid.children];
       const index = cards.findIndex((c) => c.dataset.menuId === cardMenu.id);
       const rowEnd = Math.min(cards.length, Math.floor(index / 3) * 3 + 3) - 1;
-      cards[rowEnd].after(panel);
+      cards[rowEnd].after(scrim, panel);
       const options = expandOptions(v, cardMenu);
       const list = el('div', { class: 'menu-grid options' });
       for (const o of options) {
@@ -389,11 +406,12 @@
           onclick: () => { if (pick(o)) refresh(); },
         }, menuPhoto(o), el('span', { class: 'menu-name', text: menuName(o) })));
       }
-      panel.replaceChildren(
+      panel.replaceChildren(el('span', { class: 'grabber', 'aria-hidden': 'true' }),
         el('h3', { text: t('expand.title') }),
         el('p', { class: 'muted small', text: t('expand.hint') }), list,
-        button(t('expand.close'), () => { openFamily = null; refresh(); }, 'small'));
-      panel.hidden = false;
+        button(t('expand.close'), closeFamily, 'block'));
+      panel.hidden = false; scrim.hidden = false;
+      if (sheetFor !== openFamily) { sheetFor = openFamily; panel.querySelector('button').focus({ preventScroll: true }); }
     }
 
     function renderTabs() {
@@ -1092,11 +1110,16 @@
   // ------------------------------------------------------------ 결과
 
   async function stageClosed(stage, v) {
-    setActions(v.self.host && !v.groupId ? el('a', { class: 'btn primary block', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') }) : null,
-      el('a', { class: 'btn block', href: '/rooms/new', text: t('result.newRoom') }),
-      root.dataset.account === 'true' ? el('a', { class: 'btn block', href: '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv', download: '', text: t('csv.download') })
-        : v.self.host ? el('a', { class: 'btn block', href: R + '/result.csv', download: '', text: t('csv.download') }) : null,
-      el('a', { class: 'btn block', href: '/', text: t('result.home') }));
+    // 결과 행동 (U11): 하단에는 '모임 저장하기'와 '홈으로'만 두어 결과 사진을 가리지 않는다.
+    // 새 방·CSV는 보조 경로라 결과 아래 본문 링크로 둔다.
+    const save = v.self.host && !v.groupId
+      ? el('a', { class: 'btn primary', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') }) : null;
+    setActions(el('div', { class: 'dock-row' }, save,
+      el('a', { class: 'btn' + (save ? ' secondary' : ' primary'), href: '/', text: t('result.home') })));
+    const csvHref = root.dataset.account === 'true' ? '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv'
+      : v.self.host ? R + '/result.csv' : null;
+    const more = el('p', { class: 'result-more' }, el('a', { href: '/rooms/new', text: t('result.newRoom') }),
+      csvHref ? el('a', { href: csvHref, download: '', text: t('csv.download') }) : null);
     let r;
     try { ({ data: r } = await Api.get(R + '/result')); } catch (e) {
       handleError(e);
@@ -1202,7 +1225,7 @@
       }
       box.append(details);
     }
-    stage.append(box);
+    stage.append(box, more);
   }
 
   // ------------------------------------------------------------ 서버 통신

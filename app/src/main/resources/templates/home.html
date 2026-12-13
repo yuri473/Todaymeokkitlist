@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container home-shell">
+<main class="container home-shell" id="home"
+      th:data-account="${#authorization.expression('isAuthenticated()')}">
   <section class="home-intro">
     <div class="home-tray" aria-hidden="true">
       <span class="menu-photo" data-e="🍲" data-t="2"></span>
@@ -11,23 +12,13 @@
       <span class="menu-photo stamped" data-e="🍣" data-t="4"></span>
       <span class="menu-photo" data-e="🍛" data-t="1"></span>
     </div>
-    <p class="eyebrow" th:text="#{home.eyebrow}">함께 먹는 한 끼</p>
     <h1 th:text="#{home.headline}">오늘 뭐 먹지?</h1>
     <p class="muted" th:text="#{home.lead}">먹고 싶은 메뉴를 모으고, 서로의 의견으로 결정해요.</p>
-    <div class="home-steps" aria-hidden="true">
-      <span th:text="#{home.step1}">01 제안</span>
-      <span th:text="#{home.step2}">02 제외</span>
-      <span th:text="#{home.step3}">03 결정</span>
-    </div>
   </section>
   <section class="home-entry">
-    <div class="card entry-card">
-      <h2 th:text="#{home.newTitle}">새 모임 시작하기</h2>
-      <p class="muted" th:text="#{home.newHint}">방을 만들고 친구에게 링크를 보내세요.</p>
+    <!-- 진입 CTA: 방 만들기와 코드 입력은 늘 보인다 (U03) -->
+    <div class="home-start">
       <a class="btn primary block" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
-    </div>
-    <div class="card entry-card">
-      <h2 th:text="#{home.joinTitle}">초대받았나요?</h2>
       <form class="join" method="get" th:action="@{/join}">
         <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
         <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off" required>
@@ -35,14 +26,23 @@
       </form>
       <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
     </div>
-    <section class="card" id="continue-section" aria-labelledby="continue-title" hidden>
+    <!-- 조건부: 이어서 하기 → 최근 이용한 모임 (회원·가입 모임이 있을 때만) -->
+    <section class="home-block" id="continue-section" aria-labelledby="continue-title" hidden>
       <h2 id="continue-title" th:text="#{home.continue}">이어서 하기</h2>
-      <ul id="active-rooms" class="list" aria-live="polite"></ul>
+      <ul id="active-rooms" class="panel-list" aria-live="polite"></ul>
       <p id="active-error" class="error" role="status" hidden th:text="#{home.continue.error}"></p>
       <button id="active-retry" type="button" class="btn small" hidden th:text="#{home.retry}">다시 시도</button>
     </section>
+    <section class="home-block" id="recent-section" aria-labelledby="recent-title" hidden>
+      <div class="block-head">
+        <h2 id="recent-title" th:text="#{home.recent}">최근 이용한 모임</h2>
+        <a class="small muted" th:href="@{/me/lists}" th:text="#{home.recent.all}">전체 보기</a>
+      </div>
+      <ul id="recent-groups" class="panel-list"></ul>
+    </section>
   </section>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
 <script th:src="@{/js/home.js}" defer></script>
 </body>
 </html>

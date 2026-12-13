@@ -7,6 +7,7 @@
       th:data-account="${#authorization.expression('isAuthenticated()')}">
   <div class="room-heading">
   <p class="state-badge" id="state-label"></p>
+  <div class="steps" id="steps" aria-hidden="true" hidden><span></span><span></span><span></span></div>
   <h1 id="room-title"></h1>
   <p class="row">
     <span id="member-count" class="muted"></span>
