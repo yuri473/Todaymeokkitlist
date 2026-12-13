@@ -108,4 +108,37 @@ class FamilyDecisionFlowTest extends MySqlIntegrationTest {
         assertThat(v.get("decision").get("name").asText()).isEqualTo("파스타");
         assertThat(v.get("decision").get("menuIds")).hasSize(2);       // S = 0 변형도 유효
     }
+
+    /** 검색·직접 입력으로 고른 카탈로그 메뉴도 그 계열로 집계된다 (그리드 밖 변형이 단독 계열이 되면 안 된다). */
+    @Test
+    void searchPickedVariantsJoinTheirCatalogFamily() throws Exception {
+        Room r = start();
+        String[] names = {"등심돈가스", "안심돈가스", "치즈돈가스"};
+        for (int i = 0; i < 3; i++) {
+            ballot(r, i, "{\"menus\":[{\"customName\":\"" + names[i] + "\",\"category\":\"JAPANESE\"}]}");
+        }
+        for (JsonNode m : view(r.p()[0], r.code()).get("menus")) {
+            if (List.of(names).contains(m.get("name").asText())) assertThat(m.get("family").asText()).isEqualTo("tonkatsu");
+        }
+        for (int i = 0; i < 3; i++) ballot(r, i, "{\"vetoes\":[]}");
+        JsonNode v = view(r.p()[0], r.code());
+        assertThat(v.get("state").asText()).isEqualTo("CLOSED");
+        assertThat(v.get("decision").get("method").asText()).isEqualTo("FAMILY");
+        assertThat(v.get("decision").get("name").asText()).isEqualTo("돈가스");
+        assertThat(v.get("decision").get("menuIds")).hasSize(3);
+    }
+
+    /** 카탈로그에 없는 직접 추가는 이름이 비슷해도 단독 계열 (CONTRACT §3.5, 명세 §9.2-2). */
+    @Test
+    void unknownCustomMenusStayAlone() throws Exception {
+        Room r = start();
+        ballot(r, 0, "{\"menus\":[{\"customName\":\"우리집돈가스\",\"category\":\"JAPANESE\"}]}");
+        ballot(r, 1, "{\"menus\":[{\"customName\":\"엄마표돈가스\",\"category\":\"JAPANESE\"}]}");
+        ballot(r, 2, menus());
+        for (int i = 0; i < 3; i++) ballot(r, i, "{\"vetoes\":[]}");
+        JsonNode v = view(r.p()[0], r.code());
+        assertThat(v.get("state").asText()).isEqualTo("CHOOSE");
+        assertThat(v.get("tiedFamilies")).extracting(f -> f.get("name").asText())
+                .containsExactlyInAnyOrder("우리집돈가스", "엄마표돈가스");
+    }
 }

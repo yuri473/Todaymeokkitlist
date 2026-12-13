@@ -394,7 +394,7 @@ public class VotingService {
                 Map<Long, RoomMenu> byId = new HashMap<>();
                 roomMenus.findByRoomIdOrderByPosition(room.getId()).forEach(m -> byId.put(m.getId(), m));
                 FamilyTally.Result tally = FamilyTally.tally(
-                        candidates.stream().map(id -> new FamilyTally.Candidate(id, byId.get(id).getFamilyKey())).toList(),
+                        candidates.stream().map(id -> new FamilyTally.Candidate(id, byId.get(id).getFamilyKey(), byId.get(id).getNameKey())).toList(),
                         suggesters(room), dislikers, excluders);
                 Map<Long, Integer> scores = new LinkedHashMap<>();
                 tally.menus().forEach(m -> scores.put(m.menuId(), m.score()));
@@ -571,7 +571,7 @@ public class VotingService {
         if (catalog.isPresent()) {
             MenuCatalog.Found c = catalog.get();
             return roomMenus.saveAndFlush(RoomMenu.catalogPick(room.getId(), c.canonicalKey(), c.name(), c.nameEn(),
-                    c.category(), c.menuId(), position));
+                    c.category(), c.menuId(), position, c.familyKey()));
         }
         MenuCategory category;
         try {

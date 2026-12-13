@@ -23,7 +23,7 @@ public class FamilyNames {
 
     public Name of(String familyKey, boolean single, RoomMenu representative) {
         Name menu = new Name(representative.getName(), representative.getNameEn());
-        if (single || familyKey == null || familyKey.startsWith("menu:")) return menu;
+        if (single || familyKey == null || familyKey.startsWith(CatalogQuery.CUSTOM_FAMILY_PREFIX)) return menu;
         CatalogQuery q = catalog.getIfAvailable();
         if (q == null) return menu;
         return q.family(familyKey).map(f -> new Name(f.nameKo(), english(familyKey))).orElse(menu);

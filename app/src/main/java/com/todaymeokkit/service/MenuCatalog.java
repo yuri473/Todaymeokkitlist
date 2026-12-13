@@ -27,7 +27,9 @@ public class MenuCatalog {
      * 카탈로그에서 찾은 메뉴. 방 후보 스냅샷(room_menu)에 그대로 옮겨 적는 값이다.
      * menuId는 같은 DB의 menu.id이고, 카탈로그 반영 전이라 행이 없으면 null.
      */
-    public record Found(String canonicalKey, String name, String nameEn, MenuCategory category, Long menuId) {}
+    /** familyKey: 카탈로그 계열(family_id). 카탈로그가 없거나(source=none) 모르면 null. */
+    public record Found(String canonicalKey, String name, String nameEn, MenuCategory category, Long menuId,
+                        String familyKey) {}
 
     private final CatalogQuery catalog;
     private final MenuRepository menus;
@@ -69,12 +71,18 @@ public class MenuCatalog {
         return Optional.of(fromCatalog(m, id));
     }
 
+    /** 표준 키의 카탈로그 계열. 모르면 null (그 메뉴는 집계 때 단독 계열이 된다). */
+    public String familyKey(String canonicalKey) {
+        if (catalog == null || canonicalKey == null) return null;
+        return catalog.menu(canonicalKey).map(CatalogSnapshot.Menu::familyKey).orElse(null);
+    }
+
     private static Found fromCatalog(CatalogSnapshot.Menu m, Long menuId) {
-        return new Found(m.canonicalKey(), m.nameKo(), m.nameEn(), m.legacyCategory(), menuId);
+        return new Found(m.canonicalKey(), m.nameKo(), m.nameEn(), m.legacyCategory(), menuId, m.familyKey());
     }
 
     private static Found fromRow(Menu m) {
-        return new Found(m.getCanonicalKey(), m.getName(), m.getNameEn(), m.getCategory(), m.getId());
+        return new Found(m.getCanonicalKey(), m.getName(), m.getNameEn(), m.getCategory(), m.getId(), null);
     }
 
     private static String escapeLike(String s) {

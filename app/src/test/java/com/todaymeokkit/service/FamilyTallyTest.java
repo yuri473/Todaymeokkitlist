@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 class FamilyTallyTest {
     private static final Long YANGNYEOM = 1L, FRIED = 2L, SOY = 3L, PIZZA = 4L;
     private static final List<Candidate> CHICKEN_PIZZA = List.of(
-            new Candidate(YANGNYEOM, "chicken"), new Candidate(FRIED, "chicken"),
-            new Candidate(SOY, "chicken"), new Candidate(PIZZA, "pizza"));
+            new Candidate(YANGNYEOM, "chicken", "kYANGNYEOM"), new Candidate(FRIED, "chicken", "kFRIED"),
+            new Candidate(SOY, "chicken", "kSOY"), new Candidate(PIZZA, "pizza", "kPIZZA"));
 
     private static Map<Long, Set<Long>> of(Object... pairs) {
         Map<Long, Set<Long>> m = new HashMap<>();
@@ -60,7 +60,7 @@ class FamilyTallyTest {
 
     @Test
     void negativeScoreDropsMenuButZeroStays() {
-        var r = FamilyTally.tally(List.of(new Candidate(FRIED, "chicken"), new Candidate(PIZZA, "pizza")),
+        var r = FamilyTally.tally(List.of(new Candidate(FRIED, "chicken", "kFRIED"), new Candidate(PIZZA, "pizza", "kPIZZA")),
                 of(FRIED, p(1), PIZZA, p(2)),
                 of(FRIED, p(3, 4), PIZZA, p(3)), Map.of());
         assertThat(r.validMenuIds()).containsExactly(PIZZA);      // 후라이드 -1 탈락, 피자 0 유효
@@ -93,17 +93,25 @@ class FamilyTallyTest {
 
     @Test
     void unmappedMenusAreTheirOwnFamily() {
-        var r = FamilyTally.tally(List.of(new Candidate(10L, null), new Candidate(11L, " ")),
+        var r = FamilyTally.tally(List.of(new Candidate(10L, null, "완탕"), new Candidate(11L, " ", "우리동네마라샹궈")),
                 of(10L, p(1), 11L, p(2)), Map.of(), Map.of());
-        assertThat(r.families()).extracting(FamilyScore::key).containsExactly("menu:10", "menu:11");
+        assertThat(r.families()).extracting(FamilyScore::key).containsExactly("custom:완탕", "custom:우리동네마라샹궈");
         assertThat(r.top()).hasSize(2).allMatch(FamilyScore::single);
     }
 
     @Test
     void nothingValidMeansFailure() {
         // 후보는 항상 누군가 제안한 메뉴의 합집합이다
-        var r = FamilyTally.tally(List.of(new Candidate(PIZZA, "pizza")), of(PIZZA, p(1)), Map.of(), of(PIZZA, p(2)));
+        var r = FamilyTally.tally(List.of(new Candidate(PIZZA, "pizza", "kPIZZA")), of(PIZZA, p(1)), Map.of(), of(PIZZA, p(2)));
         assertThat(r.families()).isEmpty();
         assertThat(r.top()).isEmpty();
+    }
+
+    /** (PreferenceTallyTest에서 옮김) 공동 최고는 후보 순서를 그대로 유지한다. */
+    @Test
+    void tiedTopKeepsCandidateOrder() {
+        var r = FamilyTally.tally(List.of(new Candidate(3L, null, "c"), new Candidate(1L, null, "a"), new Candidate(2L, null, "b")),
+                of(1L, p(1, 2), 2L, p(3), 3L, p(4, 5)), Map.of(), Map.of());
+        assertThat(r.top()).extracting(FamilyScore::representative).containsExactly(3L, 1L);
     }
 }

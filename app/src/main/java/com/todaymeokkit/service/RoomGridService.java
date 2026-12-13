@@ -38,7 +38,7 @@ public class RoomGridService {
         if (catalog == null) {
             int position = 1;
             for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
-                roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
+                roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++, null));
             }
             return;
         }

@@ -1,5 +1,6 @@
 package com.todaymeokkit.service;
 
+import com.todaymeokkit.catalog.CatalogQuery;
 import java.util.*;
 
 /**
@@ -15,14 +16,15 @@ import java.util.*;
 public final class FamilyTally {
     private FamilyTally() {}
 
-    /** 계열이 없는 메뉴의 계열 키. 메뉴 ID가 곧 계열이다. */
-    public static String soloKey(Long menuId) {
-        return "menu:" + menuId;
+    /** 계열이 없는 메뉴(직접 추가·CSV 미매핑)의 단독 계열 키 (CONTRACT §3.5): 접두어 + room_menu.name_key. */
+    public static String soloKey(String nameKey) {
+        return CatalogQuery.CUSTOM_FAMILY_PREFIX + nameKey;
     }
 
-    public record Candidate(Long menuId, String familyKey) {
+    /** nameKey: room_menu.name_key (방 안에서 유일). 단독 계열 키에 쓴다. */
+    public record Candidate(Long menuId, String familyKey, String nameKey) {
         public String key() {
-            return familyKey == null || familyKey.isBlank() ? soloKey(menuId) : familyKey;
+            return familyKey == null || familyKey.isBlank() ? soloKey(nameKey) : familyKey;
         }
     }
 
