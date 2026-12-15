@@ -52,7 +52,7 @@ tasks.register('packageSubmission', Zip) {
                     'app/build.gradle', 'app/src/**',
                     'data-builder/build.gradle', 'data-builder/README.md', 'data-builder/src/**',
                     'data/rules/**', 'data/raw.csv', 'data/raw.csv.meta.json', 'data/source/*.csv.gz',
-                    'data/output/**', 'data/sources.md', 'docs/**', 'db/**'
+                    'data/output/**', 'data/sources.md', 'data/catalog/**', 'reference/**', 'docs/**', 'db/**'
             exclude '**/build/**', '**/.gradle/**', '**/bin/**', '**/.settings/**', '**/*.tmp', '**/.env'
         }
     }
@@ -70,6 +70,8 @@ tasks.register('packageSubmission', Zip) {
         into('builder') {
             from("$root/data/sources.md")
             from("$root/data/output") { into 'output' }
+            // 음식 카탈로그: 반영 리포트(evidence/builder/catalog)와 큐레이션 자료
+            from("$root/data/catalog/curation") { into 'catalog-curation' }
         }
     }
 }

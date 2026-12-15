@@ -16,3 +16,7 @@ application {
     // 터미널 로캘과 무관하게 UTF-8로 읽고 쓴다
     applicationDefaultJvmArgs = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8']
 }
+
+tasks.named('test') {
+    systemProperty 'catalog.dir', rootProject.file('data/catalog').absolutePath
+}

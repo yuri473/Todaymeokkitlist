@@ -3,9 +3,9 @@ package com.todaymeokkit.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.todaymeokkit.support.CatalogDbFixture;
 import com.todaymeokkit.support.MySqlIntegrationTest;
 import com.todaymeokkit.support.RequiresMySql;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 /**
- * V4 스키마가 카탈로그·특징·이유 데이터를 손실 없이 담는지 실제 MySQL에서 확인한다 (docs/CONTRACT.md §2).
+ * V4·V5 스키마가 카탈로그·특징·이유 데이터를 손실 없이 담는지 실제 MySQL에서 확인한다 (docs/CONTRACT.md §2).
+ * 데이터는 운영과 같은 Menu Data Builder catalog 명령으로 넣는다.
  * 앱 컨텍스트가 뜨면 Hibernate validate도 통과한 것이다.
  */
 @RequiresMySql
@@ -28,7 +29,8 @@ class CatalogSchemaTest extends MySqlIntegrationTest {
     @Test
     void wholeCatalogFitsTheSchema() {
         CatalogSnapshot s = catalog.snapshot();
-        Map<String, Long> ids = CatalogDbFixture.load(jdbc, s);
+        applyCatalog();
+        Map<String, Long> ids = catalogIds();
 
         assertThat(ids).hasSize(223);
         assertThat(count("SELECT COUNT(*) FROM menu WHERE catalog_key IS NOT NULL")).isEqualTo(223);
@@ -60,7 +62,8 @@ class CatalogSchemaTest extends MySqlIntegrationTest {
 
     @Test
     void roomGridAcceptsTwelvePerCategoryAndOneMenuPerFamily() throws Exception {
-        Map<String, Long> ids = CatalogDbFixture.load(jdbc, catalog.snapshot());
+        applyCatalog();
+        Map<String, Long> ids = catalogIds();
         String code = createRoom(new Browser(), "민지");
         long room = jdbc.queryForObject("SELECT id FROM battle_room WHERE code = ?", Long.class, code);
         String insert = "INSERT INTO room_grid_item VALUES (?,?,?,?,?,?)";
@@ -69,6 +72,13 @@ class CatalogSchemaTest extends MySqlIntegrationTest {
                 .isInstanceOf(DataAccessException.class).hasMessageContaining("room_grid_item_chk"); // 한 탭에 최대 12개
         assertThatThrownBy(() -> jdbc.update(insert, room, "KOREAN", 2, "pork-belly", ids.get("삼겹살"), false))
                 .isInstanceOf(DataIntegrityViolationException.class); // 같은 방에 같은 계열 한 번
+    }
+
+    private Map<String, Long> catalogIds() {
+        Map<String, Long> ids = new HashMap<>();
+        jdbc.query("SELECT canonical_key, id FROM menu WHERE catalog_order IS NOT NULL",
+                (org.springframework.jdbc.core.RowCallbackHandler) rs -> ids.put(rs.getString(1), rs.getLong(2)));
+        return ids;
     }
 
     private long count(String sql) {

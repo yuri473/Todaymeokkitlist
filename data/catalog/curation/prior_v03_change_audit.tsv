@@ -1,0 +1,47 @@
+menu_key	name_ko	field	before	after	reason
+tteokbokki-06	엽떡	new_menu		1	사용자 논의 반영 신규 후보; 기존 ID 변경 없음
+jjimdak-02	로제찜닭	new_menu		1	사용자 논의 반영 신규 후보; 기존 ID 변경 없음
+jjimdak-01	찜닭	variant_weight	1	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-01	파스타	grid_eligible	1	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-01	파스타	variant_weight	40	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-02	토마토파스타	grid_eligible	0	1	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-02	토마토파스타	variant_weight	0	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-03	크림파스타	variant_weight	15	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pizza-01	피자	grid_eligible	1	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pizza-01	피자	variant_weight	4	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pizza-02	고구마피자	variant_weight	2	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pizza-03	페퍼로니피자	variant_weight	2	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+tteokbokki-01	떡볶이	grid_eligible	1	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+tteokbokki-01	떡볶이	variant_weight	4	0	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+tteokbokki-02	로제떡볶이	variant_weight	2	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+chicken-02	후라이드치킨	variant_weight	4	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+chicken-03	양념치킨	variant_weight	4	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+chicken-04	간장치킨	variant_weight	2	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+burger-01	햄버거	variant_weight	4	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+burger-02	치즈버거	variant_weight	3	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+burger-03	치킨버거	variant_weight	2	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+sandwich-01	샌드위치	variant_weight	1	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+sandwich-02	햄샌드위치	variant_weight	1	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-06	까르보나라	variant_weight	25	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pasta-07	로제파스타	variant_weight	20	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+pizza-06	불고기피자	variant_weight	3	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+tteokbokki-06	엽떡	variant_weight	1	5	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+jjimdak-02	로제찜닭	variant_weight	1	3	대표 종류만 기본 노출 및 펼치기; 나머지는 검색 유지
+jajangmyeon-01	짜장면	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+jajangmyeon-02	간짜장	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+tangsuyuk-01	탕수육	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+tangsuyuk-02	꿔바로우	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+bibimbap-01	비빔밥	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+bibimbap-03	돌솥비빔밥	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+galbi-02	돼지갈비	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+galbi-03	소갈비	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+gejang-01	간장게장	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+gejang-02	양념게장	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+sushi-01	초밥	variant_weight	4	5	대표성 초기 편집 가중치; 인기도 실측 아님
+sushi-03	모둠초밥	variant_weight	2	3	대표성 초기 편집 가중치; 인기도 실측 아님
+pho-01	쌀국수	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+pho-02	소고기쌀국수	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+shabu-01	샤브샤브	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+shabu-02	소고기샤브샤브	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님
+poke-01	포케	variant_weight	1	5	대표성 초기 편집 가중치; 인기도 실측 아님
+poke-02	연어포케	variant_weight	1	3	대표성 초기 편집 가중치; 인기도 실측 아님

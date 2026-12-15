@@ -104,9 +104,53 @@ Run Configurations의 Arguments에 위 인자, Environment에 `DB_*` 세 값을 
 - 아무것도 지우지 않는다. 이번 입력에 없는 이전 Builder 행은 건수만 보고
 - `menu_alias`: 원본의 띄어쓰기 표기(예: `김치 볶음밥`)와 승인 별칭(예: `닭튀김`→치킨)을 추가, 기존 별칭은 바꾸지 않음
 - 스키마 변경 없음(기존 `menu`, `menu_alias` 사용). 확장 메뉴는 `default_position`이 비어 있어 대표 20개와 구분된다
+- 음식 카탈로그가 관리하는 메뉴(`catalog_key` 있음)는 건드리지 않고 건수만 센다(리포트 "음식 카탈로그 관리")
+- 카탈로그가 이미 반영된 DB에서는 새로 넣는 행을 `active=FALSE`로 넣는다(카탈로그 밖 메뉴는 비활성이라는 규칙 유지, 리포트 "추가 중 비활성")
 
 앱에서는: 새 메뉴 목록·새 방은 계속 **대표 20개**로 시작하고, 목록 편집 검색(`/api/menus`)과
 방 1차의 '다른 메뉴 추가' 검색에서 확장 메뉴를 찾아 쓸 수 있다.
+
+## 음식 카탈로그 반영 (`catalog`)
+
+`data/catalog`의 음식 카탈로그 v0.3.1과 특징·이유 TSV 11개를 V4·V5 테이블에 반영한다 (`docs/CONTRACT.md` §2).
+
+```bash
+./gradlew :data-builder:run --args="catalog --catalog ../data/catalog --output-dir ../build/catalog"
+```
+
+```bash
+DB_URL='jdbc:mysql://localhost:3306/menu_battle' DB_USERNAME=menu_app DB_PASSWORD='<비밀번호>' ./gradlew :data-builder:run --args="catalog --catalog ../data/catalog --output-dir ../build/catalog --apply"
+```
+
+- `--apply` 없이: 형식·참조 무결성(계열·특징·이유·별칭·펼침 후보·메뉴×특징 행렬 등)을 검사하고 리포트만 쓴다. 문제는 모두 모아 한 번에 보여 준다(종료 코드 2)
+- `--apply`: 단일 트랜잭션. 기존 메뉴는 `canonical_key`로 UPDATE, 신규만 INSERT(`source_ref` `catalog:v0.3.1:<menu_key>`)
+- 카탈로그 밖 데이터 메뉴(`default:`·`mfds-nutri-std:`·이전 카탈로그)는 `active=FALSE`로만 바꾸고 **지우지 않는다**. 사용자가 만든 메뉴는 그대로
+- 별칭: 없으면 추가(`catalog_added`), 같은 메뉴를 가리키면 카탈로그 상태만 기록, 다른 메뉴의 별칭이면 전부 롤백(종료 코드 3)
+- 특징·이유·관계·정책 표는 내용이 다를 때만 다시 쓴다. 같은 입력으로 다시 실행하면 변경 0
+- 출력: `catalog-report.json`, `catalog-report.md` (파일별 행 수·SHA-256, 반영 건수, 실패 사유)
+- 반영 후 앱을 `APP_CATALOG_SOURCE=db`로 켜면 DB에서 카탈로그를 읽는다. 실제 운영 DB 반영은 서비스 검색이 카탈로그로 바뀐 뒤에 한다(공공데이터 메뉴가 비활성이 되므로)
+
+### 운영 DB 반영 절차
+
+실제 반영은 승인된 대상 DB에서만 한다. 먼저 같은 덤프로 만든 격리 DB에서 1~5를 그대로 해 본다.
+
+1. **백업**: 앱을 멈추고 `mysqldump --single-transaction --routines menu_battle > backup-YYYYMMDD.sql`
+2. **V5 마이그레이션**: 새 버전 앱을 기본 설정(`none`)으로 한 번 기동하면 Flyway가 V5까지 올린다. 기동·홈 화면을 확인하고 멈춘다
+3. **검사만**: `catalog --catalog data/catalog --output-dir build/catalog` → 종료 코드 0, `catalog-report.md`의 SHA-256이 `data/catalog/README.md`와 같은지 확인
+4. **반영**: 같은 명령에 `--apply`. 첫 반영 기준(제출용 덤프): 신규 113 · 갱신 110 · 비활성 616 · 계열 135 · 별칭 추가 23/기존 8. 종료 코드 3이면 롤백된 것이므로 리포트의 충돌 목록을 보고 고친 뒤 다시 실행
+5. **재실행 확인**: 한 번 더 `--apply` → 모든 항목 unchanged, derived unchanged
+6. **앱 재시작**: `APP_CATALOG_SOURCE=db`로 기동 → 로그 "DB에서 메뉴 223개", 검색·방 만들기·모임 목록 확인
+7. 리포트(`catalog-report.json/md`)를 증빙으로 보관한다. 되돌릴 때는 1의 백업을 복원한다
+
+카탈로그 TSV를 바꿔 다시 반영했을 때도 4~6을 반복한다(`db` 구현은 시작할 때만 읽으므로 재시작 필요).
+
+**제출용 덤프 다시 만들기**: `db/rebuild-dump.sh`가 격리 DB(`WORK_DB`, 기본 `menu_battle_rebuild`)에서
+기존 덤프 복원 → 앱 기동(Flyway, 스케줄러 끔) → `catalog --apply` 2회(두 번째 변경 0 확인) → `mysqldump`를 한 번에 한다.
+마이그레이션이 추가되면(제출 직전 포함) 다시 돌리고 복원·기동을 확인한다.
+
+```bash
+DB_USERNAME=menu_app DB_PASSWORD='<비밀번호>' ADMIN_USER=root ADMIN_PASSWORD='<관리자 비밀번호>' db/rebuild-dump.sh
+```
 
 ## 규칙 바꾸기 (`data/rules`)
 
