@@ -76,3 +76,11 @@ app:
     # 음식 카탈로그 출처 (docs/CONTRACT.md §3.4). 기본 none(등록 안 함).
     # 개발·테스트: APP_CATALOG_SOURCE=tsv, 운영: db(데이터 담당의 DB 구현 추가 후 기본값으로 바꾼다)
     source: ${APP_CATALOG_SOURCE:none}
+  duel:
+    photos:
+      # 메뉴 배틀 사진 검색(선택). 키는 환경변수로만 넣고 저장소에 올리지 않는다. 비어 있으면 '사진 없이'로만 진행
+      naver:
+        client-id: ${NAVER_CLIENT_ID:}
+        client-secret: ${NAVER_CLIENT_SECRET:}
+      # 사진을 받아 올 수 있는 호스트(https만). 검색 결과의 다른 주소는 버린다
+      hosts: ${APP_DUEL_PHOTO_HOSTS:search.pstatic.net}

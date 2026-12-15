@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{duel.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container page-narrow" id="duel-entry">
+  <div class="page-head"><p class="kicker" th:text="#{tab.game}">게임</p><h1 th:text="#{duel.title}">메뉴 배틀</h1>
+    <p class="muted" th:text="#{duel.lead}">고민 중인 메뉴를 하나씩 응원하고, 실력 게임으로 대결해요. 이긴 사람이 응원한 메뉴로 정해요.</p></div>
+  <div class="home-tray" aria-hidden="true"><span class="menu-photo" data-food="버거"></span><span class="menu-photo stamped" data-food="피자"></span><span class="menu-photo" data-food="치킨"></span><span class="menu-photo" data-food="타코"></span></div>
+  <div class="stack-actions">
+    <form id="create-form" class="stack" novalidate>
+      <label for="nickname" th:text="#{duel.nickname}">닉네임</label>
+      <input id="nickname" name="nickname" th:value="${defaultNickname}" minlength="2" maxlength="20" autocomplete="nickname" required
+             aria-describedby="nickname-error">
+      <p class="field-error" id="nickname-error" role="alert" hidden></p>
+      <button type="submit" class="btn primary block" th:text="#{duel.create}">배틀방 만들기</button>
+    </form>
+    <form class="join" method="get" th:action="@{/duels/join}">
+      <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
+      <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off" required>
+      <button type="submit" class="btn" th:text="#{home.join}">입장</button>
+    </form>
+    <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
+  </div>
+  <p class="muted small" th:text="#{duel.noRecord}">게임 결과는 내 기록이나 모임 기록에 남지 않아요.</p>
+</main>
+<nav th:replace="~{fragments/layout :: tabbar('game')}"></nav>
+<script th:src="@{/js/duel.js}" defer></script>
+</body>
+</html>
