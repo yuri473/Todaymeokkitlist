@@ -97,8 +97,8 @@ Game={type,supportDeadline,supporterCount,mySupport,supports,ladder,readyCount,m
 | GET G | 없음 | Detail |
 | PUT G/menus | {menuIds:[문자열 ID 20개]} | Detail |
 | POST G/recommendations | {key,position:1~20} | Detail |
-| POST G/invites | 없음 | 201 {token,path} |
-| POST /api/group-invites/accept | {token} | 201/200 {groupId} |
+| POST G/invites | 없음 | 201 {token,path,expiresAt} (발급 후 24시간 유효, 재발급 시 이전 링크 무효) |
+| POST /api/group-invites/accept | {token} | 201/200 {groupId}, 만료 410 INVITE_EXPIRED, 없음·교체 404 |
 | DELETE G/members/{userId} | 없음 | 204 |
 | GET /api/menus?q=... | q 기본 빈 값 | [{id,name,nameEn,category}] |
 
