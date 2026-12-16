@@ -76,3 +76,11 @@ app:
     # 음식 카탈로그 출처 (docs/CONTRACT.md §3.4). 기본 db: data-builder catalog --apply로 반영한 DB를 시작할 때 읽는다
     # (제출용 덤프에는 반영돼 있음. 빈 DB면 안내 메시지와 함께 멈춤). 개발·테스트: APP_CATALOG_SOURCE=tsv
     source: ${APP_CATALOG_SOURCE:db}
+  duel:
+    photos:
+      # 메뉴 배틀 사진 검색(선택). 키는 환경변수로만 넣고 저장소에 올리지 않는다. 비어 있으면 '사진 없이'로만 진행
+      naver:
+        client-id: ${NAVER_CLIENT_ID:}
+        client-secret: ${NAVER_CLIENT_SECRET:}
+      # 사진을 받아 올 수 있는 호스트(https만). 검색 결과의 다른 주소는 버린다
+      hosts: ${APP_DUEL_PHOTO_HOSTS:search.pstatic.net}

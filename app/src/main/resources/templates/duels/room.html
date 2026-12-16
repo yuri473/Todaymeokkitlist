@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/layout :: head(#{duel.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!-- 메뉴 배틀 방 (design/b-screens B2~B10). 화면 내용은 duel.js가 서버 상태로 채운다(textContent만 사용). -->
+<main class="container" id="duel" th:data-code="${code}">
+  <p class="banner error" id="offline" role="status" hidden th:text="#{duel.offline}">연결이 끊겼어요. 다시 연결하는 중이에요.</p>
+
+  <!-- 들어오기 전 (B2 앞) -->
+  <section class="card auth-card" id="join-view" hidden>
+    <div class="page-head"><p class="kicker" th:text="#{duel.title}">메뉴 배틀</p><h1 id="join-title"></h1></div>
+    <form id="join-form" class="stack" novalidate>
+      <label for="join-nickname" th:text="#{duel.nickname}">닉네임</label>
+      <input id="join-nickname" th:value="${defaultNickname}" minlength="2" maxlength="20" autocomplete="nickname" required
+             aria-describedby="join-error">
+      <p class="field-error" id="join-error" role="alert" hidden></p>
+      <button type="submit" class="btn primary block" th:text="#{duel.join}">배틀 참여하기</button>
+    </form>
+  </section>
+
+  <!-- 입장 불가·없음 (E3) -->
+  <section class="error-page" id="gone-view" hidden>
+    <span class="error-plate" aria-hidden="true">🍽️</span>
+    <h1 id="gone-title"></h1>
+    <p class="muted" id="gone-lead"></p>
+    <a class="btn primary" th:href="@{/duels}" th:text="#{duel.newBattle}">새 배틀 만들기</a>
+  </section>
+
+  <!-- 대기실 (B2·B3·B4) -->
+  <div id="lobby-view" hidden>
+    <div class="page-head"><p class="kicker" id="lobby-kicker"></p><h1 id="lobby-title"></h1></div>
+    <section class="card invite-box">
+      <button class="btn primary block" type="button" id="copy-link"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#link}"/></svg><span th:text="#{duel.copyLink}">초대 링크 복사</span></button>
+      <details><summary th:text="#{duel.codeJoin}">코드로 입장하기</summary><p class="invite-code" id="invite-code"></p></details>
+    </section>
+    <section class="card">
+      <div class="block-head"><h2 th:text="#{duel.candidates}">메뉴 후보</h2><span class="muted small" th:text="#{duel.oneCheer}">하나만 응원할 수 있어요</span></div>
+      <div class="cheer-grid" id="cheer-grid">
+        <button type="button" class="add-card" id="add-open"><span class="menu-photo" aria-hidden="true">＋</span><span class="menu-name" th:text="#{duel.addOther}">다른 메뉴 추가하기</span></button>
+      </div>
+    </section>
+    <section class="card">
+      <h2 th:text="#{duel.readyTitle}">참가자 준비</h2>
+      <ul class="ready-list" id="ready-list"></ul>
+      <p><button type="button" class="btn small secondary" id="leave-btn" th:text="#{duel.leave}">나가기</button></p>
+    </section>
+    <div class="bottom-bar"><p class="small muted" id="ready-summary"></p>
+      <button class="btn primary block" type="button" id="start-btn"></button></div>
+  </div>
+
+  <div class="sheet-scrim" id="add-scrim" hidden></div>
+  <section class="expand-panel sheet" id="add-sheet" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden>
+    <span class="grabber"></span><h3 id="add-title" th:text="#{duel.addQuestion}">어떤 메뉴를 응원할까요?</h3>
+    <form id="add-form" class="stack" novalidate>
+      <input type="search" id="add-name" maxlength="40" required th:aria-label="#{duel.menuName}" aria-describedby="add-error">
+      <p class="field-error" id="add-error" role="alert" hidden></p>
+      <!-- 사진 고르기(선택). 검색 키가 없거나 실패해도 추가 버튼은 항상 쓸 수 있다 -->
+      <div id="photo-box" hidden>
+        <p class="small muted" id="photo-label" th:text="#{duel.photo.pick}">사진 고르기 (선택 사항)</p>
+        <div class="photo-picker" id="photo-picker" role="radiogroup" aria-labelledby="photo-label"></div>
+        <p class="photo-source" id="photo-source"></p>
+        <p class="small muted" id="photo-empty" role="status" hidden th:text="#{duel.photo.none}">사진을 찾지 못했어요. 사진 없이 추가할 수 있어요.</p>
+      </div>
+      <button class="btn primary block" type="submit" th:text="#{duel.addAndCheer}">추가하고 응원하기</button>
+      <button class="btn secondary block" type="button" id="add-cancel" th:text="#{duel.cancel}">닫기</button>
+    </form>
+  </section>
+
+  <dialog class="confirm" id="early-dialog" aria-labelledby="early-title" hidden>
+    <h2 id="early-title"></h2>
+    <p class="muted" id="early-lead"></p>
+    <div class="dock-row"><button class="btn secondary" type="button" id="early-wait" th:text="#{duel.wait}">기다리기</button>
+      <button class="btn primary" type="button" id="early-go" th:text="#{duel.start}">시작하기</button></div>
+  </dialog>
+
+  <!-- 종목 공개·카운트다운·플레이·제출 대기 (B5·B6·B9·B10a) -->
+  <div id="stage-view" hidden>
+    <section class="game-stage" id="stage" aria-live="polite">
+      <p class="kicker" id="stage-kicker"></p>
+      <h1 class="game-name" id="stage-name"></h1>
+      <p class="game-rule" id="stage-rule"></p>
+      <div class="my-cheer" id="my-cheer" hidden><span class="menu-photo" id="my-cheer-photo" aria-hidden="true"></span><span><span class="small" th:text="#{duel.myCheer}">내 응원</span><br><b id="my-cheer-name"></b></span></div>
+      <div id="play-area"></div>
+      <button class="btn primary block" type="button" id="stage-btn" hidden></button>
+      <p class="small" id="stage-note"></p>
+    </section>
+    <section class="card" id="others-card" hidden>
+      <h2 th:text="#{duel.others}">다른 참가자</h2>
+      <ul class="ready-list" id="others-list"></ul>
+    </section>
+  </div>
+
+  <!-- 결과 (B7·B8·B10b) -->
+  <div id="result-view" hidden>
+    <section class="card">
+      <div class="winner" id="winner"></div>
+      <h2 id="score-title" th:text="#{duel.scoreTitle}">경기 결과</h2>
+      <ol class="scoreboard" id="scoreboard"></ol>
+    </section>
+    <div class="bottom-bar"><div class="dock-row"><a class="btn secondary" th:href="@{/}" th:text="#{duel.home}">홈으로</a>
+      <button class="btn primary" type="button" id="again-btn" th:text="#{duel.again}">한 판 더</button></div></div>
+  </div>
+  <p class="toast" id="toast" role="status" hidden></p>
+</main>
+<script th:src="@{/js/duel-core.js}" defer></script>
+<script th:src="@{/js/duel.js}" defer></script>
+</body>
+</html>
