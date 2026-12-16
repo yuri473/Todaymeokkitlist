@@ -122,7 +122,12 @@ public class RoomPageController {
     @GetMapping("/me/rooms/{code}/save")
     public String saveForm(@PathVariable("code") String code, Model model, HttpServletRequest req,
                            HttpServletResponse res) {
-        RoomView view = rooms.get(actors.current(req), code);
+        RoomView view;
+        try {
+            view = rooms.get(actors.current(req), code);
+        } catch (ApiException e) { // 참가하지 않은 방·없는 방: 500 대신 입장 안내로 (B3 QA)
+            return "redirect:/rooms/" + code;
+        }
         if (!view.self().host() || !"CLOSED".equals(view.state()) || view.groupId() != null)
             return "redirect:/rooms/" + code;
         model.addAttribute("code", code);

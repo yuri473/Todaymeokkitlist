@@ -30,4 +30,7 @@ public class AppUser {
     public String getUsername() { return username; }
     public String getDisplayName() { return displayName; }
     public String getPasswordHash() { return passwordHash; }
+
+    /** 표시 이름(닉네임) 변경. 검증은 AccountService에서 한다. */
+    public void rename(String displayName) { this.displayName = displayName; }
 }

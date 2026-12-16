@@ -695,6 +695,7 @@ body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
 .upload-box { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 20px 16px; border-radius: var(--r-box);
   outline: 2px dashed var(--line); outline-offset: -2px; background: var(--tray); color: var(--ink-2); }
 .upload-box b { color: var(--ink); }
+.upload-box input[type=file] { max-width: 100%; min-height: 0; padding: 0; background: none; box-shadow: none; } /* B: .stack input 여백 때문에 상자 밖으로 넘침 */
 .row-errors { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .8125rem; }
 .row-errors li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 10px; background: #fdeceb; }
 .row-errors .line { font-weight: 800; color: var(--veto); }

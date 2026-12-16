@@ -151,23 +151,35 @@
     } catch (e) { groupsLoaded = false; setStatus(e.message || t('error')); }
   }
 
+  // 시안 C4: 성공은 초록 띠, 실패는 '몇 줄 때문에 아무것도 안 올렸는지' 띠 + 줄별 오류 목록 (전체 롤백)
+  function csvBanner(kind, text) {
+    const b = $('csv-banner');
+    b.className = 'banner' + (kind ? ' ' + kind : '');
+    b.textContent = text || '';
+    b.hidden = !text;
+  }
+
   async function uploadCsv(ev) {
     ev.preventDefault();
     const file = $('csv-file').files[0];
     $('csv-errors').replaceChildren();
-    if (!file) { setStatus(t('csv.choose')); return; }
+    csvBanner(null, '');
+    if (!file) { csvBanner('error', t('csv.choose')); return; }
     const form = new FormData();
     form.append('file', file);
     try {
       const { data } = await Api.post(R + '/menu-imports', form);
       $('csv-file').value = '';
-      setStatus(t('csv.added', { n: data.added.length }));
+      csvBanner('ok', t('csv.added', { n: data.added.length }));
       stageKey = null;
       render(data.room);
     } catch (e) {
-      setStatus(e.message || t('error'));
-      if (e.rows) {
-        $('csv-errors').replaceChildren(...e.rows.map((r) => el('li', { class: 'error small', text: t('csv.row', r) })));
+      if (e.rows && e.rows.length) {
+        csvBanner('error', t('csv.rejected', { n: e.rows.length }));
+        $('csv-errors').replaceChildren(...e.rows.map((r) => el('li', {},
+          el('span', { class: 'line', text: t('csv.line', r) }), el('span', { text: r.message }))));
+      } else {
+        csvBanner('error', e.message || t('error'));
       }
     }
   }
