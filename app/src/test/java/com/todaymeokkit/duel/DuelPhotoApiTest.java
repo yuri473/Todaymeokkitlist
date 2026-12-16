@@ -63,15 +63,17 @@ class DuelPhotoApiTest extends MySqlIntegrationTest {
 
     @Test
     void searchPickAndServePhoto() throws Exception {
-        String id = json(mvc.perform(get("/api/duels/" + code + "/photos").param("q", "떡볶이").cookie(host))
+        String id = json(mvc.perform(get("/api/duels/" + code + "/photos").param("q", "허니콤보").cookie(host))
                 .andExpect(jsonPath("$.enabled").value(true))
+                .andExpect(jsonPath("$.menu").doesNotExist())            // 카탈로그에 없는 브랜드 메뉴 → 외부 검색
                 .andExpect(jsonPath("$.photos.length()").value(1))       // 허용 호스트만
                 .andExpect(jsonPath("$.photos[0].source").value("blog.example"))
                 .andExpect(jsonPath("$.photos[0].thumbnail").doesNotExist())) // 원본 주소는 내보내지 않음
                 .get("photos").get(0).get("id").asText();
 
         mvc.perform(MockMvcRequestBuilders.post("/api/duels/" + code + "/cheer").with(csrf()).cookie(host)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"떡볶이\",\"photoId\":\"" + id + "\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"허니콤보\",\"photoId\":\"" + id + "\"}"))
+                .andExpect(jsonPath("$.candidates[0].name").value("허니콤보"))
                 .andExpect(jsonPath("$.candidates[0].photo").value(id));
         mvc.perform(get("/api/duels/photos/" + id)).andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "image/png"))
@@ -79,6 +81,48 @@ class DuelPhotoApiTest extends MySqlIntegrationTest {
                 .andExpect(content().bytes(PNG));
         mvc.perform(get("/api/duels/photos/" + "A".repeat(22))).andExpect(status().isNotFound());
         mvc.perform(get("/api/duels/photos/..%2F..%2Fetc")).andExpect(status().is4xxClientError()); // 방화벽 또는 형식 검사에서 거절
+    }
+
+    @Test
+    void catalogPhotoComesFirstForNameAndAlias() throws Exception {
+        // 별칭(돈까스)도 표준 이름(돈가스)으로 찾고, 카탈로그 사진이 있으면 외부 검색 없이 그 사진만 준다.
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "돈까스").cookie(host))
+                .andExpect(jsonPath("$.enabled").value(true))
+                .andExpect(jsonPath("$.menu").value("돈가스"))
+                .andExpect(jsonPath("$.photos.length()").value(1))
+                .andExpect(jsonPath("$.photos[0].id").value("food.tonkatsu-01"))
+                .andExpect(jsonPath("$.photos[0].source").value(""));
+        // 사진을 고르지 않고 추가해도 표준 이름과 카탈로그 사진이 붙는다.
+        mvc.perform(MockMvcRequestBuilders.post("/api/duels/" + code + "/cheer").with(csrf()).cookie(host)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"돈까스\"}"))
+                .andExpect(jsonPath("$.candidates[0].name").value("돈가스"))
+                .andExpect(jsonPath("$.candidates[0].photo").value("food.tonkatsu-01"));
+        mvc.perform(get("/api/duels/photos/food.tonkatsu-01")).andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/webp"))
+                .andExpect(header().string("Cache-Control", "max-age=86400, public"));
+        mvc.perform(get("/api/duels/photos/food.no-such-01")).andExpect(status().isNotFound());
+
+        // 카탈로그 메뉴지만 사진이 미확보(엽떡)면 외부 검색 결과를 준다.
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "엽떡").cookie(host))
+                .andExpect(jsonPath("$.menu").value("엽떡"))
+                .andExpect(jsonPath("$.photos.length()").value(1))
+                .andExpect(jsonPath("$.photos[0].source").value("blog.example"));
+        assertThat(store.photoIds()).hasSize(1); // 외부 검색 결과는 메모리에만 잠깐 둔다
+    }
+
+    @Test
+    void photoChoiceIsRespected() throws Exception {
+        // '사진 없이'("")를 고르면 카탈로그 사진도 붙이지 않는다.
+        mvc.perform(MockMvcRequestBuilders.post("/api/duels/" + code + "/cheer").with(csrf()).cookie(host)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"토마토파스타\",\"photoId\":\"\"}"))
+                .andExpect(jsonPath("$.candidates[0].name").value("토마토파스타"))
+                .andExpect(jsonPath("$.candidates[0].photo").doesNotExist());
+        // 다른 메뉴의 카탈로그 사진 번호는 받지 않는다(크림파스타에 피자 사진 X).
+        mvc.perform(MockMvcRequestBuilders.post("/api/duels/" + code + "/cheer").with(csrf()).cookie(host)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"크림파스타\",\"photoId\":\"food.pizza-01\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.candidates[0].name").value("크림파스타")) // 응원은 한 사람당 하나라 새 후보만 보인다
+                .andExpect(jsonPath("$.candidates[0].photo").doesNotExist());
     }
 
     @Test
@@ -93,7 +137,10 @@ class DuelPhotoApiTest extends MySqlIntegrationTest {
         for (int i = 0; i < DuelRoom.PHOTO_SEARCH_PER_MINUTE - 1; i++) {
             mvc.perform(get("/api/duels/" + code + "/photos").param("q", "피자" + i).cookie(host)).andExpect(status().isOk());
         }
-        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "피자").cookie(host)).andExpect(status().isTooManyRequests());
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "허니콤보").cookie(host)).andExpect(status().isTooManyRequests());
+        // 카탈로그 사진은 외부 검색 횟수를 쓰지 않으므로 한도에 걸려도 보여 준다.
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "피자").cookie(host)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos[0].id").value("food.pizza-01"));
         assertThat(store.photoIds()).isEmpty();
     }
 }

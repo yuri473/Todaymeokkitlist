@@ -45,7 +45,7 @@
     if (!item) return el('span', { class: 'tile neutral', 'aria-hidden': 'true', text: '🍽' });
     const box = FoodArt.decorate(el('span', { class: 'tile' }), item.photoName || itemName(item));
     if (item.photoName) {
-      const img = el('img', { alt: '', loading: 'lazy' });
+      const img = el('img', { alt: '' }); // 불러온 뒤에 붙이므로 loading=lazy를 쓰지 않는다
       img.addEventListener('load', () => { box.textContent = ''; box.append(img); box.classList.add('photo'); });
       img.addEventListener('error', () => img.remove());
       img.src = '/images/menus/' + encodeURIComponent(item.photoName) + '.webp';

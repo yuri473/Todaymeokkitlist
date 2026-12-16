@@ -107,14 +107,21 @@ public class DuelApiController {
         return duels.searchPhotos(valid(code), q, req);
     }
 
-    /** 고른 사진을 서버가 받아 전달한다(같은 출처라 CSP img-src 'self' 유지, 저장하지 않음). */
+    /**
+     * 고른 사진을 서버가 받아 전달한다(같은 출처라 CSP img-src 'self' 유지, 저장하지 않음).
+     * "food.{menu_key}"는 저장소의 카탈로그 사진이라 공용 캐시를 허용한다.
+     */
     @GetMapping("/photos/{id}")
     public org.springframework.http.ResponseEntity<byte[]> photo(@PathVariable("id") String id) {
-        if (!id.matches("[A-Za-z0-9_-]{22}")) return org.springframework.http.ResponseEntity.notFound().build();
+        boolean catalog = id.matches("food\\.[a-z0-9-]{1,60}");
+        if (!catalog && !id.matches("[A-Za-z0-9_-]{22}")) return org.springframework.http.ResponseEntity.notFound().build();
+        org.springframework.http.CacheControl cache = catalog
+                ? org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(1)).cachePublic()
+                : org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(1)).cachePrivate();
         return photos.image(id)
                 .map(img -> org.springframework.http.ResponseEntity.ok()
                         .contentType(org.springframework.http.MediaType.parseMediaType(img.contentType()))
-                        .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(1)).cachePrivate())
+                        .cacheControl(cache)
                         .body(img.bytes()))
                 .orElseGet(() -> org.springframework.http.ResponseEntity.notFound().build());
     }

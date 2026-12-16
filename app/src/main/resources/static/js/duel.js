@@ -283,8 +283,9 @@
   $('add-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
+      // 고른 사진 번호, '사진 없이'는 빈 문자열, 아직 사진 후보가 없으면 null(카탈로그 메뉴면 서버가 카탈로그 사진을 붙인다)
       const picked = document.querySelector('#photo-picker input:checked');
-      await call('post', '/cheer', { name: $('add-name').value, photoId: picked && picked.value ? picked.value : null });
+      await call('post', '/cheer', { name: $('add-name').value, photoId: picked ? picked.value : null });
       openSheet(false);
     } catch (ex) {
       $('add-error').textContent = ex.message;

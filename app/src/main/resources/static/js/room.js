@@ -408,7 +408,8 @@
   // 사진이 준비되기 전에는 음식 이모지와 접시 색(food-art.js)으로 표시한다. 이름을 경로 세그먼트로만 인코딩한다.
   function menuPhoto(m) {
     const placeholder = FoodArt.decorate(el('span', { class: 'menu-photo' }), m.name, m.category);
-    const img = el('img', { alt: '', loading: 'lazy' });
+    // img는 불러온 뒤에야 화면에 붙으므로 loading=lazy를 쓰면 브라우저가 영영 불러오지 않는다.
+    const img = el('img', { alt: '' });
     img.addEventListener('load', () => { placeholder.replaceChildren(img); placeholder.classList.add('has-img'); });
     img.addEventListener('error', () => { img.remove(); });
     if (m.origin !== 'CUSTOM' && m.origin !== 'CSV') {
