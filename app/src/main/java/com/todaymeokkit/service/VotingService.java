@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 1차 제안 · 2차 일반 불호/절대 제외 · 최초 계열 판정 · 동점 시 방식 투표와 결선 (명세 §9).
  * 마감 전 표 수정 가능, 전원 확정 시 자동 진행, 방장은 한 표 이상이면 조기 마감.
- * 방식 투표와 결선은 30초 기한이 있어 표가 없어도 마감된다(N 고정, 실제 유효 표만 집계).
+ * 방식 투표와 결선은 60초, 실패 후 재추천 투표는 30초 기한이 있어 표가 없어도 마감된다(N 고정, 실제 유효 표만 집계).
  * 같은 방의 모든 변경은 방 행 잠금으로 직렬화되어 마지막 표가 동시에 들어와도 전이는 한 번만 일어난다.
  */
 @Service
@@ -25,7 +25,10 @@ public class VotingService {
     /** 카탈로그 검색 결과 상한 (방 후보와 합쳐 CATALOG_PAGE씩 나눠 보여 준다). */
     private static final int CATALOG_SEARCH_LIMIT = 50;
     /** 방식 투표·결선 기한 (명세 §9.3). */
-    public static final int TIE_VOTE_SECONDS = 30;
+    /** 계열 동점의 방식 투표·결선 기한 (명세 §9.3의 30초를 최종 UI 검수에서 60초로 변경 승인, UI-22). */
+    public static final int TIE_VOTE_SECONDS = 60;
+    /** 최초 실패 뒤 재추천 여부 투표 기한 (명세 §9.4 그대로). */
+    public static final int RETRY_VOTE_SECONDS = 30;
     /** 결정 방식. 유효 득표 동률이면 이 순서가 앞선다: 다시 투표 > 랜덤 > 종료 (명세 §9.3). */
     public static final List<String> METHODS = List.of("REVOTE", "RANDOM", "END");
     /** 최초 실패 후 재추천 여부 (명세 §9.4). */
@@ -189,7 +192,7 @@ public class VotingService {
     }
 
     /**
-     * 방식 투표·결선·재추천 투표의 30초 기한 (명세 §9.3, §9.4). 표가 하나도 없어도 마감한다.
+     * 방식 투표·결선(60초)·재추천 투표(30초) 기한 (명세 §9.3, §9.4). 표가 하나도 없어도 마감한다.
      * 호출자(RoomTimerService)가 방을 잠근 상태여야 한다.
      */
     public void onDue(BattleRoom room, Instant now) {
@@ -485,12 +488,12 @@ public class VotingService {
         phases.flush();
     }
 
-    /** 기한 30초 투표 단계를 연다 (방식 투표·결선). */
+    /** 기한이 있는 투표 단계를 연다: 방식 투표·결선 60초, 재추천 여부 30초. 전원이 내면 기한 전에 바로 마감한다. */
     private void openTieVote(BattleRoom room, PhaseKind kind, RoomState state, List<Long> candidates, Instant now) {
         int attempt = phases.findFirstByRoomIdAndKindOrderByAttemptDesc(room.getId(), kind)
                 .map(RoomPhase::getAttempt).orElse(0) + 1;
         phases.save(new RoomPhase(room.getId(), kind, attempt, payloads.write(candidates), now));
-        room.setPhaseDueAt(now.plusSeconds(TIE_VOTE_SECONDS));
+        room.setPhaseDueAt(now.plusSeconds(kind == PhaseKind.RETRY ? RETRY_VOTE_SECONDS : TIE_VOTE_SECONDS));
         room.changeState(state);
     }
 

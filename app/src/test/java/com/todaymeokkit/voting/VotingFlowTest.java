@@ -268,7 +268,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
 
         /**
          * v1.1 정책 변경(명세 §9.4): 최초 실패 뒤 재추천 여부는 방장 단독 선택(/method)이 아니라
-         * 참가자 전원이 30초 안에 투표한다. 그래서 방장 혼자 END를 보내던 기대값을 전원 END 투표로 바꿨다.
+         * 참가자 전원이 60초 안에 투표한다. 그래서 방장 혼자 END를 보내던 기대값을 전원 END 투표로 바꿨다.
          */
         @Test
         void absoluteExclusionsOpenFailureAndAllowEnd() throws Exception {
@@ -421,7 +421,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
             JsonNode v = view(r, r.p(1));
             assertThat(v.get("phase").get("kind").asText()).isEqualTo("METHOD");
             assertThat(v.get("tiedFamilies").size()).isEqualTo(3);
-            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(30));
+            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(60));
             ballot(r, r.p(1), "{\"method\":\"GAME\"}").andExpect(status().isBadRequest());
             // 1:1:1 동률 → 다시 투표 > 랜덤 > 종료
             method(r, 0, "END");
@@ -430,7 +430,7 @@ class VotingFlowTest extends MySqlIntegrationTest {
             v = view(r, r.host());
             assertThat(v.get("state").asText()).isEqualTo("MAJORITY");
             assertThat(v.get("myBallot").isNull()).isTrue();
-            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(30));
+            assertThat(Instant.parse(v.get("phaseDueAt").asText())).isEqualTo(clock.instant().plusSeconds(60));
 
             String pizza = menuId(r, "스테이크"), chicken = menuId(r, "서브웨이");
             ballot(r, r.p(0), "{\"menuId\":\"" + pizza + "\"}").andExpect(status().isCreated());
@@ -478,9 +478,9 @@ class VotingFlowTest extends MySqlIntegrationTest {
         }
 
         @Test
-        void noMethodVotesWithin30sEndsAsTie() throws Exception {
+        void noMethodVotesWithin60sEndsAsTie() throws Exception {
             Room r = toChoose();
-            clock.advance(Duration.ofSeconds(29));
+            clock.advance(Duration.ofSeconds(59)); // UI-22: 동점 재투표 60초
             assertThat(view(r, r.host()).get("state").asText()).isEqualTo("CHOOSE");
             clock.advance(Duration.ofSeconds(1));
             getAs(r.host(), "/api/rooms/" + r.code())
@@ -496,7 +496,9 @@ class VotingFlowTest extends MySqlIntegrationTest {
             method(r, 0, "REVOTE");
             post(r.host(), "/api/rooms/" + r.code() + "/phases/" + phaseId(r) + "/close", "{\"confirm\":true}")
                     .andExpect(jsonPath("$.state").value("MAJORITY"));
-            clock.advance(Duration.ofSeconds(30));
+            clock.advance(Duration.ofSeconds(59)); // 결선 기한 60초 (UI-22): 직전까지는 그대로
+            getAs(r.host(), "/api/rooms/" + r.code()).andExpect(jsonPath("$.state").value("MAJORITY"));
+            clock.advance(Duration.ofSeconds(1));
             getAs(r.host(), "/api/rooms/" + r.code())
                     .andExpect(jsonPath("$.state").value("CLOSED"))
                     .andExpect(jsonPath("$.closeReason").value("TIE_ENDED"))
