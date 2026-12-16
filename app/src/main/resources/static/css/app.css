@@ -233,12 +233,15 @@ label { display: block; font-weight: 700; }
 .grow { flex: 1; min-width: 0; }
 
 /* ---------- 음식 사진 ----------
-   실제 사진: <img>. 사진이 없으면 이모지 + 접시 색(food-art.js: data-e, data-t), 직접 추가는 첫 글자(.none[data-initial]). */
+   실제 사진: <img>. 사진이 없으면 일반 화면은 중립 접시(data-plate), 배틀은 이모지 + 접시 색(data-e, data-t). */
 .menu-photo, .tile { position: relative; display: block; aspect-ratio: 1; border-radius: var(--r-photo); overflow: hidden; background: var(--tray-2); color: var(--ink-3); }
 .menu-photo img, .tile img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
 .menu-photo[data-e]::before, .tile[data-e]::before { content: attr(data-e); position: absolute; inset: 0; display: grid; place-items: center;
   font-size: 3.1rem; line-height: 1; background: radial-gradient(circle at 50% 55%, #fff 0 38%, transparent 39%), var(--plate, #f3e1c7); }
 .menu-photo.has-img::before { content: none; }
+/* 사진이 없을 때 중립 접시 (UX V4 §11): 음식 이름으로 그림을 추측하지 않는다 */
+.menu-photo[data-plate]::before, .tile[data-plate]::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, #fff 0 29%, #f1f3f2 30% 40%, #fff 41% 44%, transparent 45%), var(--tray-2); }
 [data-t="1"] { --plate: #f6d7b8; } [data-t="2"] { --plate: #f2c9c0; } [data-t="3"] { --plate: #d9e8c9; }
 [data-t="4"] { --plate: #cfe0ef; } [data-t="5"] { --plate: #efe2b3; } [data-t="6"] { --plate: #e6d3ec; }
 .menu-photo.none::after { content: attr(data-initial); position: absolute; inset: 0; display: grid; place-items: center;
@@ -531,6 +534,15 @@ details.mine[open] { padding-bottom: var(--s3); }
 /* 방 설정 시트 (방장·대기실): 이름 · 메뉴 목록 · CSV */
 .settings-sheet form { display: grid; gap: var(--s2); }
 .csv-box { display: grid; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--tray); }
+/* 파일 고르기 (UX V4 §10): 브라우저 기본 칸 대신 버튼과 고른 파일 이름. 입력은 그대로 두고 화면에서만 감춘다 */
+.file-pick { position: relative; display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.file-pick .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-pick .file-input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.file-pick label { flex: none; cursor: pointer; }
+.file-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.csv-help summary { cursor: pointer; color: var(--ink-2); font-weight: 700; }
+.csv-help[open] { display: grid; gap: var(--s2); }
+.csv-help p { margin-top: var(--s2); }
 
 /* =====================================================================
    탐색 화면: 홈 · 기록 · 모임 · 프로필 · 폼 · 오류
@@ -729,10 +741,6 @@ span.people .faces .avatar { box-shadow: 0 0 0 1.5px var(--rice); }
 .error-page .stack-actions { width: min(320px, 100%); margin-top: var(--s3); }
 
 /* 파일 올리기 (CSV) */
-.upload-box { display: grid; gap: var(--s2); justify-items: center; text-align: center; padding: var(--s5) var(--s4); border-radius: var(--r-box);
-  outline: 2px dashed var(--line); outline-offset: -2px; background: var(--tray); color: var(--ink-2); }
-.upload-box b { color: var(--ink); }
-.upload-box input[type=file] { max-width: 100%; font-size: var(--t-sm); }
 .row-errors { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--t-sm); }
 .row-errors li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); padding: 6px 10px; border-radius: 10px; background: var(--veto-soft); }
 .row-errors .line { font-weight: 800; color: var(--veto); }

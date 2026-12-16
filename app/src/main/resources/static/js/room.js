@@ -208,6 +208,7 @@
     try {
       const { data } = await Api.post(R + '/menu-imports', form);
       $('csv-file').value = '';
+      $('csv-file').dispatchEvent(new Event('change'));
       csvBanner('ok', t('csv.added', { n: data.added.length }));
       stageKey = null;
       render(data.room);
@@ -407,7 +408,7 @@
 
   // 사진이 준비되기 전에는 음식 이모지와 접시 색(food-art.js)으로 표시한다. 이름을 경로 세그먼트로만 인코딩한다.
   function menuPhoto(m) {
-    const placeholder = FoodArt.decorate(el('span', { class: 'menu-photo' }), m.name, m.category);
+    const placeholder = FoodArt.plate(el('span', { class: 'menu-photo' }));
     // img는 불러온 뒤에야 화면에 붙으므로 loading=lazy를 쓰면 브라우저가 영영 불러오지 않는다.
     const img = el('img', { alt: '' });
     img.addEventListener('load', () => { placeholder.replaceChildren(img); placeholder.classList.add('has-img'); });
@@ -603,7 +604,7 @@
       if (draft.category === 'ADDED') {
         for (const c of draft.custom) {
           cards.push(el('div', { class: 'menu-card static', 'aria-pressed': 'true' },
-            FoodArt.decorate(el('span', { class: 'menu-photo' }), c.customName), el('span', { class: 'menu-name', text: c.customName }),
+            FoodArt.plate(el('span', { class: 'menu-photo' })), el('span', { class: 'menu-name', text: c.customName }),
             el('span', { class: 'sub', text: t('add.customLabel') })));
         }
       }
@@ -811,7 +812,8 @@
     }, 'primary block');
     function refresh() {
       const n = draft.dislikes.length;
-      setLabel(next, t('dislike.none'), n ? t('countN', { n }) : '');
+      // V4 §10/V2: 하나도 안 고르면 바로 제출되므로 '선택 없이 완료', 고르면 다음 단계로
+      setLabel(next, n ? t('dislike.go') : t('dislike.none'), n ? t('countN', { n }) : '');
     }
     refresh();
     setActions(next);
@@ -826,13 +828,16 @@
         if (draft.excludes.includes(id)) draft.excludes = draft.excludes.filter((x) => x !== id);
         else draft.excludes.push(id);
         card.setOn(draft.excludes.includes(id));
+        doneLabel();
       });
       grid.append(card);
     }
     stage.append(grid, el('p', { class: 'note' }, icon('info'), el('span', { text: t('veto.private') })));
 
     const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'secondary back');
-    const done = button(t('exclude.done'), () => submitVetoes(v), 'primary');
+    const done = button('', () => submitVetoes(v), 'primary');
+    function doneLabel() { done.textContent = t(draft.excludes.length ? 'exclude.done' : 'exclude.doneNone'); }
+    doneLabel();
     setActions(el('div', { class: 'dock-row' }, back, done));
   }
 
@@ -1556,6 +1561,14 @@
     $('csv-sample').textContent = t('csv.sample');
     $('csv-file-label').textContent = t('csv.file');
     $('csv-upload').textContent = t('csv.upload');
+    $('csv-help-title').textContent = t('csv.help');
+    const showFile = () => {
+      const f = $('csv-file').files[0];
+      $('csv-file-name').textContent = f ? f.name : t('csv.noFile');
+      $('csv-upload').disabled = !f;
+    };
+    $('csv-file').addEventListener('change', showFile);
+    showFile();
     $('csv-form').addEventListener('submit', uploadCsv);
 
     $('settings-open').addEventListener('click', openSettings);

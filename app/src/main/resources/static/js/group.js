@@ -193,7 +193,8 @@
   // 성공하면 화면 전체를 다시 그리므로 결과는 csvNote에 두었다가 새 상자에 다시 보여 준다.
   let csvNote = null;
   function csvBox() {
-    const file = el('input', { type: 'file', id: 'group-csv-file', accept: '.csv,text/csv' });
+    const file = el('input', { type: 'file', id: 'group-csv-file', class: 'file-input', accept: '.csv,text/csv', 'aria-describedby': 'group-csv-name' });
+    const fileName = el('span', { class: 'small muted', id: 'group-csv-name', text: t('csv.noFile') });
     const result = el('div', { 'aria-live': 'polite' });
     const show = (note) => {
       csvNote = note;
@@ -202,7 +203,7 @@
       if (note.rows && note.rows.length) result.append(el('ul', { class: 'row-errors' }, ...note.rows.map((r) => el('li', null,
         el('span', { class: 'line', text: t('csv.line', r) }), el('span', { text: r.message })))));
     };
-    const upload = btn(t('group.csv'), async () => {
+    const upload = btn(t('group.csvUpload'), async () => {
       show(null);
       if (!file.files.length) { show({ kind: 'error', text: t('csv.choose') }); return; }
       if (!confirm(t('group.csvConfirm'))) return;
@@ -217,10 +218,13 @@
       }
     }, 'block');
     show(csvNote);
-    return el('div', { class: 'card stack' },
-      el('div', { class: 'upload-box' },
-        el('label', { for: 'group-csv-file' }, el('b', { text: t('csv.file') })), file,
-        el('p', { class: 'small', text: t('group.csvHint') }),
+    upload.disabled = true;
+    file.addEventListener('change', () => { const f = file.files[0]; fileName.textContent = f ? f.name : t('csv.noFile'); upload.disabled = !f; });
+    return el('section', { class: 'csv-box' }, el('h3', { class: 'h3', text: t('group.csv') }),
+      el('div', { class: 'file-pick' }, file,
+        el('label', { for: 'group-csv-file', class: 'btn secondary small' }, el('b', { text: t('csv.file') })), fileName),
+      el('details', { class: 'csv-help' }, el('summary', { class: 'small', text: t('csv.help') }),
+        el('p', { class: 'small muted', text: t('group.csvHint') }),
         el('a', { class: 'small', href: '/samples/group-menus.csv', download: '', text: t('group.csvSample') })),
       upload, result);
   }

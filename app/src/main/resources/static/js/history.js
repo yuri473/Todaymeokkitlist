@@ -40,10 +40,10 @@
   /** 기록 한 줄 이름. 미결정이면 null. */
   const recordLabel = (r) => r.items.length ? r.items.map(itemName).join(' · ') : null;
 
-  /** 음식 사진 한 칸. 사진이 없으면 음식 이모지와 접시 색(food-art.js). 미결정은 중립 식기. */
+  /** 음식 사진 한 칸. 사진이 없으면 중립 접시(food-art.js plate). 미결정은 식기 표시. */
   function tile(item) {
     if (!item) return el('span', { class: 'tile neutral', 'aria-hidden': 'true', text: '🍽' });
-    const box = FoodArt.decorate(el('span', { class: 'tile' }), item.photoName || itemName(item));
+    const box = FoodArt.plate(el('span', { class: 'tile' }));
     if (item.photoName) {
       const img = el('img', { alt: '' }); // 불러온 뒤에 붙이므로 loading=lazy를 쓰지 않는다
       img.addEventListener('load', () => { box.textContent = ''; box.append(img); box.classList.add('photo'); });
