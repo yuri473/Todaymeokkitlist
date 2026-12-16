@@ -64,7 +64,7 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 "DB에 음식 카탈로그가 없습니다" 안내와 함께 멈춘다. 그때 카탈로그를 반영하고 다시 실행한다
 ([data-builder/README.md](data-builder/README.md) "운영 DB 반영 절차"). DB 없이 화면만 고칠 때는 `APP_CATALOG_SOURCE=tsv`(개발 전용).
 
-접속: http://localhost:8080 (기본 한국어, 상단 `English`로 전환하면 같은 브라우저에 저장)
+접속: http://localhost:8080 (기본 한국어, 상단 지구본(언어) 버튼으로 English로 바꾸면 같은 브라우저에 저장)
 
 > 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
 
