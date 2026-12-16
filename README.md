@@ -48,7 +48,8 @@ CREATE USER 'menu_app'@'localhost' IDENTIFIED BY '비밀번호';
 GRANT ALL PRIVILEGES ON menu_battle.* TO 'menu_app'@'localhost';
 ```
 
-2. 환경변수 설정 후 실행 (Flyway가 빈 DB에 테이블과 대표 메뉴를 만든다)
+2. 제출용 덤프를 복원한다(권장: 음식 카탈로그·데모 데이터 포함): `mysql -u menu_app -p menu_battle < db/menu_battle.sql`
+3. 환경변수 설정 후 실행 (Flyway가 남은 마이그레이션을 적용한다)
 
 ```bash
 export DB_URL='jdbc:mysql://localhost:3306/menu_battle'
@@ -58,6 +59,10 @@ export DB_PASSWORD='비밀번호'
 ```
 
 Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\gradlew.bat :app:bootRun`.
+
+음식 카탈로그는 기본으로 DB에서 읽는다(`app.catalog.source=db`). **빈 DB**로 시작하면 첫 기동은 Flyway만 적용하고
+"DB에 음식 카탈로그가 없습니다" 안내와 함께 멈춘다. 그때 카탈로그를 반영하고 다시 실행한다
+([data-builder/README.md](data-builder/README.md) "운영 DB 반영 절차"). DB 없이 화면만 고칠 때는 `APP_CATALOG_SOURCE=tsv`(개발 전용).
 
 접속: http://localhost:8080 (기본 한국어, 상단 `English`로 전환하면 같은 브라우저에 저장)
 

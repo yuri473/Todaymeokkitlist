@@ -1,0 +1,37 @@
+menu_key	name_ko	field	before	after	reason
+pasta-06	까르보나라	new_menu		1	신규 익숙한 메뉴 후보
+pasta-07	로제파스타	new_menu		1	신규 익숙한 메뉴 후보
+pasta-08	봉골레파스타	new_menu		0	신규 익숙한 메뉴 후보
+pizza-06	불고기피자	new_menu		1	신규 익숙한 메뉴 후보
+pizza-07	하와이안피자	new_menu		0	신규 익숙한 메뉴 후보
+korean-fried-rice-01	김치볶음밥	new_menu		1	신규 익숙한 메뉴 후보
+korean-rice-bowl-01	오징어덮밥	new_menu		1	신규 익숙한 메뉴 후보
+sushi-04	유부초밥	new_menu		0	신규 익숙한 메뉴 후보
+mandu-05	물만두	new_menu		0	신규 익숙한 메뉴 후보
+chicken-06	순살치킨	new_menu		0	신규 익숙한 메뉴 후보
+gomtang-01	곰탕	family_id	gomtang	seolleongtang	가까운 음식 계열 통합
+pasta-02	토마토파스타	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+pasta-04	알리오올리오	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+gukbap-01	국밥	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+menbosha-01	멘보샤	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+gochujapchae-01	고추잡채	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+yusansul-01	유산슬	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+takoyaki-01	타코야키	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+karaage-01	가라아게	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+yakitori-01	야키토리	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+soup-01	수프	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+tteok-skewer-01	떡꼬치	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+fishcake-01	어묵	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+bunsik-fried-01	분식튀김	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+riceball-01	주먹밥	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+pork-chop-01	폭찹	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+quiche-01	키쉬	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+falafel-01	팔라펠	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+fajita-01	파히타	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+gratin-01	그라탱	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+wonton-01	완탕	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+sandwich-03	베이글샌드위치	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+dim-sum-02	샤오롱바오	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+shrimp-chinese-02	크림새우	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+risotto-02	버섯리조또	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지
+ramen-03	미소라멘	grid_eligible	1	0	대표성 및 단독 식사 적합성 검토: 검색 접근 유지

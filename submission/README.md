@@ -10,7 +10,7 @@
 | `README.md` | 이 문서 (실행 방법) |
 | `MENU_BATTLE_SPEC.md` | 개발 명세서 |
 | `website-export/` | 전체 소스: Gradle Wrapper, `app`(웹), `data-builder`(데이터 생성 프로그램), Flyway 마이그레이션, Builder 원본·규칙·결과 |
-| `db/menu_battle.sql` | MySQL 덤프: Flyway 이력 + Builder가 만든 확장 메뉴 706개 + **합성 데모 데이터** |
+| `db/menu_battle.sql` | MySQL 덤프: Flyway 이력 + **음식 카탈로그 v0.3.1**(활성 메뉴 223개·계열 135개·특징·이유) + 기록 보존용 비활성 공공데이터 메뉴 616개 + **합성 데모 데이터** |
 | `presentation/오늘뭐빼.pptx` | 10분 이내 발표 자료 |
 | `standalone-games/` | 서버 없이 여는 독립 미니게임 (`games/standalone.html`) |
 | `evidence/` | 평가 대응표, 검증 기록, 테스트 결과, 화면 캡처, Builder 출처·실행 결과 |
@@ -67,15 +67,19 @@ Run Configurations → Environment에 위 세 값을 넣는다. (Workspace 인�
 
 ## 실행 방법 B — 빈 DB에서 시작 (덤프 없이)
 
-1) 위 1)처럼 빈 DB와 계정을 만든다. 2) `./gradlew :app:bootRun` → Flyway가 테이블과 대표 메뉴 20개를 만든다.
-3) (선택) 데모 데이터: `./gradlew :app:bootRun --args='--app.demo-seed=true'` (데모 계정이 이미 있으면 건너뜀)
-4) (선택) 확장 메뉴: Menu Data Builder로 공공데이터를 정제해 넣는다 → `website-export/data-builder/README.md`
+1) 위 1)처럼 빈 DB와 계정을 만든다.
+2) `./gradlew :app:bootRun` → Flyway가 테이블과 대표 메뉴 20개를 만들고, 음식 카탈로그가 아직 없어서 안내 메시지와 함께 멈춘다.
+3) 음식 카탈로그를 반영한다(Menu Data Builder, 같은 환경변수 사용):
 
 ```bash
 ./gradlew :data-builder:installDist
-./data-builder/build/install/data-builder/bin/data-builder \
-  --input data/raw.csv --rules data/rules --output-dir build/menu-builder --apply
+./data-builder/build/install/data-builder/bin/data-builder catalog --catalog data/catalog --output-dir build/catalog --apply
 ```
+
+4) 다시 `./gradlew :app:bootRun` (로그: "DB에서 메뉴 223개를 읽었습니다").
+5) (선택) 데모 데이터: `./gradlew :app:bootRun --args='--app.demo-seed=true'` (데모 계정이 이미 있으면 건너뜀)
+6) (선택) 공공데이터 정제 과정 재현: `data-builder --input data/raw.csv --rules data/rules --output-dir build/menu-builder --apply`
+   (카탈로그 반영 뒤에는 새로 넣는 공공데이터 메뉴가 비활성으로 들어가 카탈로그를 흐트러뜨리지 않는다) → `website-export/data-builder/README.md`
 
 ## 독립 미니게임 (서버 불필요)
 
