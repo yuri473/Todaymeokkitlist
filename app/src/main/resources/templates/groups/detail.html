@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(${group.name})}"></head>
-<body class="with-tabs">
-<!-- 시안 11: 뒤로(모임 목록) · 모임 관리. 모임 이름은 본문 큰 제목 -->
+<body class="with-tabs group-page">
+<!-- UX V4 §6, 승인 시안 GROUP_DETAIL_APPROVED: 밝은 바탕, 뒤로(모임 목록) · 더보기(⋯). 내용은 group.js가 그린다 -->
 <header class="appbar">
-  <a class="iconbtn" id="group-back" th:href="@{/me/lists}" aria-label="모임 목록"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#back}"/></svg></a>
+  <a class="iconbtn" id="group-back" th:href="@{/me/lists}" th:aria-label="#{js.group.back}"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#back}"/></svg></a>
   <span class="title"></span>
-  <button type="button" class="iconbtn" id="group-manage" aria-label="모임 관리"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#gear}"/></svg></button>
+  <button type="button" class="iconbtn" id="group-more" th:aria-label="#{js.group.more}" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#more}"/></svg></button>
 </header>
 <main class="container" id="group" th:data-id="${group.id}" th:data-me="${me}">
-  <h1 id="group-name" class="sr-only" th:text="${group.name}">목록</h1>
   <div id="group-body" class="page"></div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
 <div class="sheet-scrim" id="group-scrim" hidden></div>
 <section class="sheet group-sheet" id="group-sheet" role="dialog" aria-modal="true" aria-labelledby="group-sheet-title" hidden></section>
 <nav th:replace="~{fragments/layout :: tabbar('group')}"></nav>
+<script th:src="@{/js/ui.js}" defer></script>
 <script th:src="@{/js/history.js}" defer></script>
 <script th:src="@{/js/group.js}" defer></script>
 </body>

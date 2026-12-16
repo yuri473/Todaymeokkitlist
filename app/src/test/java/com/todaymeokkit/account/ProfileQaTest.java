@@ -60,7 +60,7 @@ class ProfileQaTest extends MySqlIntegrationTest {
             MvcResult r = rename(b, bad, true);
             assertThat(r.getResponse().getStatus()).as(bad).isEqualTo(400);
             assertThat(body(r)).contains("class=\"field-error\"").contains("aria-invalid=\"true\"")
-                    .contains("표시 이름은 2–20자로 입력해 주세요.");
+                    .contains("닉네임은 2–20자로 입력해 주세요."); // UX V4 §4: '표시 이름'을 '닉네임'으로 통일
         }
         assertThat(storedName("jisu1")).isEqualTo("지수");
     }

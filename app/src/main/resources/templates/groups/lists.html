@@ -2,25 +2,49 @@
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{group.lists.title})}"></head>
 <body class="with-tabs">
-<header th:replace="~{fragments/layout :: header}"></header>
+<!-- UX V4 §6: 제목·탭은 '모임'. 카드에는 아이콘·이름·멤버 수만. 모임이 있으면 위쪽 + 버튼, 없으면 가운데 빈 상태.
+     만들기는 시트에서 이름만 받아 기존 POST /me/lists로 만들고 상세로 간다. 실패하면 시트가 열린 채로 오류를 보여 준다. -->
+<header class="appbar">
+  <h1 class="title big" th:text="#{group.lists.title}">모임</h1>
+  <button type="button" class="iconbtn" data-sheet="create-sheet" th:if="${!groups.isEmpty()}"
+          th:aria-label="#{group.create.submit}" th:title="#{group.create.submit}">
+    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#plus}"/></svg></button>
+</header>
 <main class="container">
-  <h1 th:text="#{group.lists.title}">내 메뉴 목록</h1>
-  <p class="muted" th:text="#{group.lists.lead}"></p>
-  <ul class="list" th:if="${!groups.isEmpty()}">
+  <ul class="group-cards" th:if="${!groups.isEmpty()}">
     <li th:each="g : ${groups}">
-      <a th:href="@{/groups/{id}(id=${g.id})}" th:text="${g.name}">목록</a>
-      <span class="tag host" th:if="${g.owner}" th:text="#{group.lists.owner}">소유</span>
-      <span class="muted small" th:text="#{group.lists.members(${g.memberCount})}"></span>
+      <a class="group-card" th:href="@{/groups/{id}(id=${g.id})}">
+        <span class="group-icon" aria-hidden="true"><svg class="icon"><use th:href="@{/img/icons.svg#group}"/></svg></span>
+        <span class="grow"><b th:text="${g.name}">컴공과</b>
+          <span class="small muted" th:text="#{group.lists.members(${g.memberCount})}">멤버 3명</span></span>
+        <svg class="icon chev" aria-hidden="true"><use th:href="@{/img/icons.svg#right}"/></svg>
+      </a>
     </li>
   </ul>
-  <p class="muted" th:if="${groups.isEmpty()}" th:text="#{group.lists.empty}"></p>
-  <form method="post" th:action="@{/me/lists}" class="stack card">
-    <label for="name" th:text="#{group.create.name}">새 목록 이름</label>
-    <input id="name" name="name" th:value="${name}" required maxlength="40" th:placeholder="#{group.create.placeholder}">
-    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
-    <button type="submit" class="btn primary" th:text="#{group.create.submit}">목록 만들기</button>
-  </form>
+
+  <section class="empty group-empty" th:if="${groups.isEmpty()}">
+    <span class="group-icon lg" aria-hidden="true"><svg class="icon"><use th:href="@{/img/icons.svg#group}"/></svg></span>
+    <h2 th:text="#{group.lists.emptyTitle}">아직 모임이 없어요</h2>
+    <p class="muted" th:text="#{group.lists.empty}">자주 만나는 친구들과 모임을 만들면 함께 고른 메뉴가 쌓여요.</p>
+    <button type="button" class="btn primary" data-sheet="create-sheet" th:text="#{group.create.submit}">모임 만들기</button>
+  </section>
 </main>
+
+<div class="scrim" data-for="create-sheet" hidden></div>
+<section class="sheet" id="create-sheet" data-ui role="dialog" aria-modal="true" aria-labelledby="create-title" hidden
+         th:attr="data-open=${error != null} ? 'true' : null">
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="block-head"><h2 id="create-title" th:text="#{group.create.submit}">모임 만들기</h2>
+    <button type="button" class="iconbtn" data-close th:aria-label="#{js.close}"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#x}"/></svg></button></div>
+  <form method="post" th:action="@{/me/lists}" class="stack">
+    <label for="name" th:text="#{group.create.name}">모임 이름</label>
+    <input id="name" name="name" th:value="${name}" required maxlength="40" th:placeholder="#{group.create.placeholder}"
+           aria-describedby="name-error" th:attr="aria-invalid=${error != null} ? 'true' : null">
+    <p id="name-error" class="field-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <button type="submit" class="btn primary block" th:text="#{group.create.go}">만들기</button>
+  </form>
+</section>
 <nav th:replace="~{fragments/layout :: tabbar('group')}"></nav>
+<script th:src="@{/js/ui.js}" defer></script>
 </body>
 </html>

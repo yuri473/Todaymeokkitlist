@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{me.title})}"></head>
 <body class="with-tabs">
-<!-- 시안 10: 제목 줄에 '내 기록'과 캘린더/목록 전환. 언어 전환은 프로필에 있다 -->
+<!-- 시안 10, UX V4 §5: 제목 줄에 '내 기록'과 목록/캘린더 전환(목록이 기본). 진행 중인 방은 홈 '이어서 하기'에 있다 -->
 <header class="appbar">
   <h1 class="title big" th:text="#{me.title}">내 기록</h1>
   <div id="history-toggle"></div>
@@ -11,26 +11,13 @@
   <p class="banner" role="status" th:if="${importedRooms != null}"
      th:text="${importedRooms > 0} ? #{me.imported(${importedRooms})} : #{me.importedNone}"></p>
 
-  <section class="section" th:if="${!history.active.isEmpty()}">
-    <h2 class="h2" th:text="#{me.active}">진행 중인 방</h2>
-    <ul class="list panel">
-      <li th:each="r : ${history.active}">
-        <a class="list-row" th:href="@{/rooms/{c}(c=${r.code})}">
-          <span class="grow"><b th:text="${r.title}">방</b>
-            <span class="small muted"><span th:text="#{${'js.state.' + r.state}}">진행 중</span>
-              <span class="badge host" th:if="${r.host}" th:text="#{js.host}">방장</span></span></span>
-          <svg class="icon chev" aria-hidden="true"><use th:href="@{/img/icons.svg#right}"/></svg>
-        </a>
-      </li>
-    </ul>
-  </section>
-
   <section class="section" th:aria-label="#{me.past}">
     <div id="history" class="history"></div>
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </section>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('history')}"></nav>
+<script th:src="@{/js/ui.js}" defer></script>
 <script th:src="@{/js/history.js}" defer></script>
 <script th:src="@{/js/me.js}" defer></script>
 </body>

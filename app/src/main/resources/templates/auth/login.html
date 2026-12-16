@@ -15,15 +15,21 @@
            autocapitalize="none" spellcheck="false" th:value="${param.username}"
            th:attr="aria-invalid=${failed} ? 'true' : null">
     <label for="password" th:text="#{auth.password}">비밀번호</label>
-    <input id="password" name="password" type="password" required autocomplete="current-password"
-           th:attr="aria-invalid=${failed} ? 'true' : null">
+    <div class="field pw">
+      <input id="password" name="password" type="password" required autocomplete="current-password"
+             th:attr="aria-invalid=${failed} ? 'true' : null">
+      <button type="button" class="iconbtn pw-toggle" aria-controls="password" aria-pressed="false"
+              th:aria-label="#{auth.pw.show}" th:data-show="#{auth.pw.show}" th:data-hide="#{auth.pw.hide}">
+        <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#eye}"/></svg></button>
+    </div>
     <div class="stack-actions">
       <button type="submit" class="btn primary block" th:text="#{auth.login}">로그인</button>
     </div>
   </form>
-  <p class="muted"><span th:text="#{auth.login.noAccount}"></span>
+  <p class="auth-switch"><span th:text="#{auth.login.noAccount}"></span>
     <a th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a></p>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('profile')}"></nav>
+<script th:src="@{/js/auth.js}" defer></script>
 </body>
 </html>
