@@ -1307,7 +1307,16 @@
     heartbeat(); refresh(); startTimers();
   });
 
+  // 하단 도크 실제 높이만큼 본문 끝 여백을 둔다 (칩 줄바꿈·버튼 수·영어·safe-area에 따라 달라짐, UI-05)
+  function watchDock() {
+    const dock = $('actions');
+    const apply = () => document.body.style.setProperty('--dock-h', dock.offsetHeight + 'px'); // CSP: CSSOM
+    if (window.ResizeObserver) new ResizeObserver(apply).observe(dock);
+    apply();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    watchDock();
     $('copy-link').textContent = t('copyLink');
     $('claim-lead').textContent = t('claimLead');
     $('claim-btn').textContent = t('claim');

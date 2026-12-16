@@ -12,7 +12,7 @@
            autocomplete="nickname" aria-describedby="nickname-hint nickname-error">
     <small id="nickname-hint" class="muted" th:text="#{room.nickname.hint}">2–20자</small>
     <p id="nickname-error" class="error" role="alert" th:if="${error}" th:text="${error}"></p>
-    <div class="bottom-bar">
+    <div class="form-actions">
       <button type="submit" class="btn primary block" th:text="#{room.join.submit}">입장하기</button>
     </div>
   </form>

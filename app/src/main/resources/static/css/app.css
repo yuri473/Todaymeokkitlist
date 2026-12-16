@@ -115,17 +115,17 @@ h1, h2, h3 { line-height: 1.25; overflow-wrap: anywhere; }
 h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); margin: 12px 0; letter-spacing: -.045em; }
 h2 { font-size: 1.2rem; margin: 0 0 12px; }
 a { color: #9e381c; }
-.topbar { padding: 16px max(20px, calc((100% - 1080px) / 2)); gap: 12px; border-color: var(--line); }
+.topbar { padding: 16px max(20px, calc((100% - var(--app-w)) / 2 + 20px)); gap: 12px; border-color: var(--line); }
 .brand { color: var(--accent); font-size: 1.25rem; letter-spacing: -.045em; }
 .topbar nav a, .linklike { color: var(--ink); font-size: .85rem; text-decoration: none; }
-.container { max-width: 760px; padding: 24px 20px; }
+.container { max-width: var(--app-w); padding: 24px 20px; }
 .btn { min-height: 44px; border-radius: 12px; border-color: var(--line); font-weight: 650; }
 .btn.primary { background: var(--accent); border-color: var(--accent); }
 .btn.primary:hover { background: #ab3920; }
 .card { border-color: var(--line); border-radius: 20px; padding: 20px; }
 .bottom-bar { background: linear-gradient(transparent, var(--canvas) 20%); }
 .stack input, .join input, input[type=search], select { min-width: 0; border-color: var(--line); background: white; }
-.home-shell { display: grid; gap: 24px; max-width: 1040px; padding-top: 48px; }
+.home-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: var(--app-w); padding-top: 24px; }
 .home-intro { padding: 22px 0; }
 .home-intro h1 { font-size: clamp(2.8rem, 6vw, 4.4rem); margin: 12px 0 16px; }
 .eyebrow { color: var(--accent); font-weight: 700; }
@@ -135,14 +135,10 @@ a { color: #9e381c; }
 .entry-card { margin: 0 0 16px; padding: 24px; }
 .entry-card p { margin: 0 0 20px; }
 .entry-card .join { margin-bottom: 0; }
-.form-shell { max-width: 520px; }
+.form-shell { max-width: var(--app-w); }
 .form-card { margin-top: 22px; background: white; border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
 .form-card .bottom-bar { position: static; background: none; }
 .form-card label { margin-bottom: 2px; font-weight: 650; }
-@media (min-width: 760px) {
-  .home-shell { grid-template-columns: 1fr 1fr; align-items: start; gap: 56px; padding-top: 80px; }
-  .home-intro { padding: 18px 0; }
-}
 @media (max-width: 420px) {
   .topbar { flex-wrap: wrap; }
   .topbar nav { justify-content: flex-start; }
@@ -152,7 +148,7 @@ a { color: #9e381c; }
 }
 
 /* 방: 좌측 참가자와 설정, 우측 현재 과업 */
-#room { max-width: 1080px; }
+#room { max-width: var(--app-w); }
 .room-heading { margin-bottom: 16px; }
 .room-heading h1 { margin-bottom: 6px; }
 .room-heading .row { justify-content: flex-start; gap: 16px; }
@@ -166,11 +162,6 @@ a { color: #9e381c; }
 .tag.host { background: var(--accent); }
 .invite-code { overflow-wrap: anywhere; font-weight: 700; letter-spacing: .04em; background: var(--soft); border-radius: 12px; padding: 14px; }
 #progress { font-weight: 650; }
-@media (min-width: 760px) {
-  .room-layout { grid-template-columns: 290px minmax(0, 1fr); gap: 24px; }
-  .participants .list { display: block; }
-  .participants .list li { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
-}
 
 .menu-grid { gap: 12px; }
 .menu-card { padding: 10px; border-color: var(--line); border-radius: 14px; min-width: 0; overflow-wrap: anywhere; }
@@ -184,14 +175,13 @@ a { color: #9e381c; }
 .past-label { color: #9a342c; }
 
 /* 독립 게임도 상대 경로의 기존 공통 CSS만 사용 */
-.standalone-shell { max-width: 1000px; }
+.standalone-shell { max-width: var(--app-w); }
 .standalone-layout { display: grid; gap: 16px; align-items: start; }
 .standalone-play { min-width: 0; }
 .standalone-shell .chips { margin: 20px 0; }
 .standalone-shell .chip { padding: 12px 16px; }
 .game-result { padding: 18px; margin-top: 16px; background: var(--soft); text-align: center; border-radius: 16px; overflow-wrap: anywhere; }
 .game-result p { margin: 4px 0; }
-@media (min-width: 760px) { .standalone-layout { grid-template-columns: 320px minmax(0, 1fr); } }
 
 /* ---- 메뉴 제안: 대분류 탭·기본 그리드·계열 펼치기 (명세 §6.4–6.5, UX U02·U05·U06) ----
    시각 디자인(색·사진 비율·모션)은 공통 디자인 시스템 시안 검토 후 확정한다. 여기서는 배치와 상태 표시만. */
@@ -340,6 +330,7 @@ a { color: #9e381c; }
   --display: "Bagel Fat One", "IBM Plex Sans KR", system-ui, sans-serif;
   --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --r-photo: 18px; --r-box: 14px; --r-sheet: 28px;
+  --app-w: 480px; /* 모든 화면 공통 앱 폭: PC에서도 휴대폰과 같은 1열 (UI-01) */
   --surface: var(--rice); --canvas: var(--tray); --accent: var(--ink); --soft: var(--tray-2);
 }
 body { background: var(--tray); color: var(--ink); font-family: var(--body); word-break: keep-all; overflow-wrap: anywhere; }
@@ -512,7 +503,6 @@ a { color: var(--ink); }
   background: rgba(255, 255, 255, .78); transform: rotate(-12deg); animation: stamp-press .3s .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 :lang(en) .home-tray .stamped::after { content: "NO"; font-size: .9rem; }
 .entry-card { padding: 20px; }
-@media (max-width: 759px) { .home-shell { grid-template-columns: minmax(0, 1fr); } }
 .menu-card.disliked[aria-pressed="true"], .menu-card.excluded[aria-pressed="true"] { border: 0; padding: 0; background: none; }
 
 /* =====================================================================
@@ -527,7 +517,7 @@ a { color: var(--ink); }
 /* 하단 탭: 탐색 화면에만. 본문 마지막 요소가 가려지지 않도록 body 아래 여백을 둔다 */
 :root { --tabbar: 64px; --safe-b: env(safe-area-inset-bottom, 0px); }
 body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
-.tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 560px; z-index: 7;
+.tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: var(--app-w); z-index: 7;
   height: calc(var(--tabbar) + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--rice);
   display: grid; grid-template-columns: repeat(5, 1fr); box-shadow: 0 -1px 0 var(--line); border-radius: 20px 20px 0 0; }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none;
@@ -535,7 +525,7 @@ body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
 .tabbar a[aria-current="page"] { color: var(--ink); }
 .tabbar a[aria-current="page"] .icon { stroke-width: 2.3; }
 .tabbar .icon-wrap { width: 46px; height: 30px; border-radius: 12px; display: grid; place-items: center; }
-.tabbar .home[aria-current="page"] .icon-wrap { background: var(--pick); color: var(--pick-ink); }
+.tabbar a[aria-current="page"] .icon-wrap { background: var(--pick); color: var(--pick-ink); } /* 모든 탭 같은 활성 표시 */
 .with-tabs .bottom-bar { bottom: calc(var(--tabbar) + var(--safe-b)); }
 
 /* 홈: 진입 CTA → 이어서 하기 → 최근 모임 */
@@ -557,7 +547,7 @@ body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
 .chev { color: var(--ink-3); font-size: 1.4rem; line-height: 1; flex: none; }
 
 /* 프로필 셸 */
-.page-narrow { max-width: 560px; }
+.page-narrow { max-width: var(--app-w); }
 .profile-card { display: flex; align-items: center; gap: 14px; }
 .profile-card h2 { margin: 0; }
 .avatar.lg { width: 52px; height: 52px; border-radius: 50%; font-size: 1.2rem; font-weight: 800; flex: none; display: inline-grid; place-items: center; }
@@ -570,7 +560,7 @@ body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
 /* 계열 펼치기 시트: 아래에서 올라오고 뒤는 어둡게 */
 .sheet-scrim { position: fixed; inset: 0; z-index: 8; background: rgba(20, 28, 24, .45); }
 .menu-grid > .expand-panel.sheet, .expand-panel.sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9;
-  width: 100%; max-width: 560px; max-height: 86dvh; overflow: auto; margin: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  width: 100%; max-width: var(--app-w); max-height: 86dvh; overflow: auto; margin: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   padding: 8px 20px calc(20px + var(--safe-b)); box-shadow: 0 -8px 30px rgba(20, 28, 24, .18); display: flex; flex-direction: column; gap: 10px;
   animation: sheet-up .22s ease-out both; }
 .expand-panel.sheet[hidden] { display: none; }
@@ -591,6 +581,38 @@ body.with-tabs { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 8px); }
 .steps span { height: 4px; border-radius: 2px; background: var(--tray-2); }
 .steps span.done { background: var(--ink); }
 .steps span.now { background: var(--pick); }
+
+/* =====================================================================
+   최종 UI 정리 (FINAL_UI_UX_REVISION §1–2): 폼 버튼, 하단 도크, 버튼 행, 음식 카드
+   ===================================================================== */
+/* 폼 안의 버튼: 도크 모양(배경·라운드·그림자) 없이 본문에 한 겹으로 (UI-02) */
+.form-actions { margin-top: 14px; display: grid; gap: 8px; }
+.form-card .bottom-bar, form .bottom-bar { position: static; padding: 0; margin-top: 14px; background: none; border-radius: 0; box-shadow: none; }
+
+/* 방 진행 화면의 하단 도크: 앱 폭 그대로 화면 맨 아래에 붙는다. 본문 끝 여백은 도크 실제 높이(--dock-h, JS)만큼 (UI-05) */
+.dock { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 6; width: 100%; max-width: var(--app-w);
+  display: grid; gap: 8px; padding: 12px 20px calc(12px + var(--safe-b)); background: var(--rice);
+  border-radius: 20px 20px 0 0; box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgba(20, 28, 24, .07); }
+.dock:empty { display: none; }
+body.has-dock { padding-bottom: calc(var(--dock-h, 0px) + 12px); }
+.dock .selected-summary { margin: 0; padding: 0; border: 0; background: none; }
+.dock .btn { width: 100%; }
+.dock .btn.quiet { min-height: 40px; background: none; box-shadow: none; color: var(--ink-2); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 같은 줄 버튼: 같은 높이·폭, 긴 글자는 줄바꿈 (UI-04) */
+.dock-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.dock-row .btn { min-height: 52px; padding: 8px 12px; line-height: 1.25; text-align: center; white-space: normal; }
+
+/* 음식 카드: 정사각 사진 + 같은 간격의 이름(최대 2줄) + 보조 한 줄 (UI-03) */
+.menu-grid { gap: 14px 10px; }
+.menu-card, .menu-card[aria-pressed="true"] { gap: 6px; }
+.menu-card .menu-photo { margin: 0; }
+.menu-card .menu-name { font-size: .9375rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.menu-card small, .menu-card .expand-cue { font-size: .75rem; line-height: 1.3; }
+.menu-card .expand-cue { margin-top: -2px; }
+
+/* 하단 탭: 아이콘 바탕 자리를 모든 탭에 같은 크기로 */
+.tabbar .icon-wrap { transition: background .15s; }
 
 /* =====================================================================
    공통 컴포넌트 (B 담당 화면용, 작업 9). 시안: design/b-screens/

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
-<body>
+<body class="has-dock">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}"
       th:data-account="${#authorization.expression('isAuthenticated()')}">
@@ -67,7 +67,7 @@
 
   <p id="status" class="status" role="status" aria-live="polite"></p>
 
-  <div class="bottom-bar" id="actions"></div>
+  <div class="dock" id="actions"></div>
   </div>
   </div>
 </main>
