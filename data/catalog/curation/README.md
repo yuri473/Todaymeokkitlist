@@ -38,6 +38,7 @@
 | `build_catalog_v031.py` | v0.3 → v0.3.1 변경 적용·검증 스크립트 |
 | `change_audit.tsv`, `prior_v03_change_audit.tsv`, `prior_v02_change_audit.tsv` | 버전별 변경 기록(필드, 전후 값, 이유) |
 | `catalog_summary.tsv`, `validation.txt` | 집계와 검증 통과 기록 |
-| `image_worklist.tsv` | 사진 확보 작업 목록(사진은 권리 확인 후 별도 작업) |
+| `image_worklist.tsv` | 사진 확보 목록. `APPROVED`(확보, 출처·라이선스 기록) / `UNSECURED`(미확보) |
+| `IMAGE_CREDITS.md` | 확보한 음식 사진의 저작자 표시·라이선스·원본 링크 |
 | `NEXT_POLICY.md` | 다음 버전 정책 메모(마지막 절 우선) |
 | `ALIAS_AND_SEARCH_REVIEW.md` | 누락 별칭 7개와 영어 이름 검색 검토(다음 카탈로그 버전 후보) |
