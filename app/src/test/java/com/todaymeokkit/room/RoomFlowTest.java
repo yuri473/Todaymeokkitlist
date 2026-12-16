@@ -47,7 +47,8 @@ class RoomFlowTest extends MySqlIntegrationTest {
                     .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/api/rooms/")))
                     .andExpect(jsonPath("$.state").value("LOBBY"))
                     .andExpect(jsonPath("$.self.host").value(true))
-                    .andExpect(jsonPath("$.menus.length()").value(20))
+                    // v1.1 기본 그리드: 대분류 7개 카드 73장 + 펼치기 후보 (명세 §6.4, §6.5)
+                    .andExpect(jsonPath("$.menus[?(@.slot != null)]").value(org.hamcrest.Matchers.hasSize(73)))
                     .andReturn();
             String setCookie = r.getResponse().getHeader("Set-Cookie");
             assertThat(setCookie).contains("HttpOnly").contains("SameSite=Lax");

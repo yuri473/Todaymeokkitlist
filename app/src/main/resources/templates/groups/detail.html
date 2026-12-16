@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(${group.name})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container" id="group" th:data-id="${group.id}" th:data-me="${me}">
   <h1 id="group-name" th:text="${group.name}">목록</h1>
@@ -9,6 +9,8 @@
   <p id="status" class="status" role="status" aria-live="polite"></p>
   <div class="bottom-bar" id="actions"></div>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('group')}"></nav>
+<script th:src="@{/js/history.js}" defer></script>
 <script th:src="@{/js/group.js}" defer></script>
 </body>
 </html>

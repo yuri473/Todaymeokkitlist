@@ -135,12 +135,6 @@ public class RoomApiController {
         return voting.endWithoutDecision(actor(code, req), code);
     }
 
-    @PostMapping("/{code}/method")
-    public RoomView method(@PathVariable("code") String code, @Valid @RequestBody MethodRequest body,
-                           HttpServletRequest req) {
-        return voting.chooseMethod(actor(code, req), code, body.method());
-    }
-
     @GetMapping("/{code}/result")
     public ResultView result(@PathVariable("code") String code, HttpServletRequest req) {
         return voting.result(actor(code, req), code);

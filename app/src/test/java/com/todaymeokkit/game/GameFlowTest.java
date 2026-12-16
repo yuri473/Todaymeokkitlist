@@ -43,7 +43,7 @@ class GameFlowTest extends MySqlIntegrationTest {
         api(r, b, "/phases/" + view(r, b).get("phaseId").asText() + "/ballots", body).andExpect(status().is2xxSuccessful());
     }
 
-    /** n명이 피자·치킨·라멘을 제안하고 아무것도 빼지 않아 CHOOSE까지 간다. */
+    /** n명이 스테이크·서브웨이·김치찌개을 제안하고 아무것도 빼지 않아 CHOOSE까지 간다. */
     private Room toChoose(int n) throws Exception {
         List<Browser> people = new ArrayList<>();
         people.add(new Browser());
@@ -59,7 +59,7 @@ class GameFlowTest extends MySqlIntegrationTest {
             menu.put(m.get("name").asText(), m.get("id").asText());
         }
         Room r = new Room(code, people, menu);
-        ballot(r, r.p(0), "{\"menus\":[{\"menuId\":\"" + r.id("피자") + "\"},{\"menuId\":\"" + r.id("치킨") + "\"},{\"menuId\":\"" + r.id("라멘") + "\"}]}");
+        ballot(r, r.p(0), "{\"menus\":[{\"menuId\":\"" + r.id("스테이크") + "\"},{\"menuId\":\"" + r.id("서브웨이") + "\"},{\"menuId\":\"" + r.id("김치찌개") + "\"}]}");
         for (int i = 1; i < n; i++) ballot(r, r.p(i), "{\"menus\":[]}");
         for (int i = 0; i < n; i++) ballot(r, r.p(i), "{\"vetoes\":[]}");
         assertThat(view(r, r.host()).get("state").asText()).isEqualTo("CHOOSE");
@@ -94,45 +94,44 @@ class GameFlowTest extends MySqlIntegrationTest {
         void typeAndCountsHiddenUntilSupportCloses() throws Exception {
             Room r = toSupport(3);
             random.script(ROULETTE, 0);
-            support(r, 0, "피자");
+            support(r, 0, "스테이크");
             JsonNode during = view(r, r.p(1));
             assertThat(during.get("game").get("type").isNull()).isTrue();
             assertThat(during.get("game").get("supports").isNull()).isTrue();
             assertThat(during.get("game").get("supporterCount").asInt()).isEqualTo(1);
             assertThat(during.get("game").get("reveal").isNull()).isTrue();
             // 첫 응원이 확정: 다른 메뉴로 바꾸면 409, 같은 메뉴는 200
-            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("치킨") + "\"}").andExpect(status().isConflict());
-            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("피자") + "\"}").andExpect(status().isOk());
+            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("서브웨이") + "\"}").andExpect(status().isConflict());
+            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("스테이크") + "\"}").andExpect(status().isOk());
             // 후보가 아닌 메뉴
-            api(r, r.p(1), "/game/support", "{\"menuId\":\"" + r.id("김밥") + "\"}").andExpect(status().isBadRequest());
+            api(r, r.p(1), "/game/support", "{\"menuId\":\"" + r.id("마라탕") + "\"}").andExpect(status().isBadRequest());
 
-            support(r, 1, "피자");
-            support(r, 2, "치킨"); // 전원 응원 → 즉시 배정
+            support(r, 1, "스테이크");
+            support(r, 2, "서브웨이"); // 전원 응원 → 즉시 배정
             JsonNode after = view(r, r.p(1));
             assertThat(after.get("state").asText()).isEqualTo("GAME_REVEAL");
             assertThat(after.get("game").get("type").asText()).isEqualTo("ROULETTE");
-            assertThat(after.get("game").get("supports").get(r.id("피자")).asInt()).isEqualTo(2);
+            assertThat(after.get("game").get("supports").get(r.id("스테이크")).asInt()).isEqualTo(2);
         }
 
+        /**
+         * v1.1 정책 변경(명세 §9.3): 계열 동점은 전원 방식 투표로 정하고, '랜덤'이면 공동 후보만 균등 룰렛 1회.
+         * 응원·게임 배정은 더 이상 방 흐름에 연결되지 않는다(독립 메뉴 배틀).
+         */
         @Test
-        void majorityTieGoesToGameAndRecordsMethod() throws Exception {
+        void tieRandomIsUniformAndRecordsMethod() throws Exception {
             Room r = toChoose(2);
-            api(r, r.host(), "/method", "{\"method\":\"MAJORITY\"}");
-            ballot(r, r.p(0), "{\"menuId\":\"" + r.id("피자") + "\"}");
-            ballot(r, r.p(1), "{\"menuId\":\"" + r.id("치킨") + "\"}");
-            JsonNode v = view(r, r.host());
-            assertThat(v.get("state").asText()).isEqualTo("CHOOSE");
-            assertThat(v.get("candidateIds").size()).isEqualTo(2);
-
             random.script(0);
-            api(r, r.host(), "/method", "{\"method\":\"GAME\"}").andExpect(status().isOk());
+            ballot(r, r.p(0), "{\"method\":\"RANDOM\"}");
+            ballot(r, r.p(1), "{\"method\":\"RANDOM\"}");
             JsonNode revealed = view(r, r.host());
             assertThat(revealed.get("state").asText()).isEqualTo("GAME_REVEAL");
-            assertThat(wheel(revealed).values()).containsOnly(1); // 0응원 → 균등
+            assertThat(revealed.get("candidateIds").size()).isEqualTo(3);
+            assertThat(wheel(revealed).values()).containsOnly(1); // 균등
             clock.advance(Duration.ofSeconds(5));
             getAs(r.host(), "/api/rooms/" + r.code())
                     .andExpect(jsonPath("$.state").value("CLOSED"))
-                    .andExpect(jsonPath("$.decision.method").value("MAJORITY_TIE_GAME"));
+                    .andExpect(jsonPath("$.decision.method").value("TIE_RANDOM"));
         }
     }
 
@@ -140,29 +139,29 @@ class GameFlowTest extends MySqlIntegrationTest {
 
     @Nested
     class T11_LuckGames {
-        /** 4명: 피자 3, 치킨 1, 라멘 0 응원 */
+        /** 4명: 스테이크 3, 서브웨이 1, 김치찌개 0 응원 */
         private Room supported(int type, int... picks) throws Exception {
             Room r = toSupport(4);
             random.script(type);
             random.script(picks);
-            support(r, 0, "피자");
-            support(r, 1, "피자");
-            support(r, 2, "피자");
-            support(r, 3, "치킨");
+            support(r, 0, "스테이크");
+            support(r, 1, "스테이크");
+            support(r, 2, "스테이크");
+            support(r, 3, "서브웨이");
             return r;
         }
 
         @Test
         void rouletteWeightsAreProportionalAndZeroSupportExcluded() throws Exception {
-            Room r = supported(ROULETTE, 2); // 0..2 → 피자(가중 3), 3 → 치킨
+            Room r = supported(ROULETTE, 2); // 0..2 → 스테이크(가중 3), 3 → 서브웨이
             JsonNode v = view(r, r.host());
-            assertThat(wheel(v)).containsExactly(Map.entry(r.id("피자"), 3), Map.entry(r.id("치킨"), 1));
-            assertThat(v.get("game").get("reveal").get("winnerId").asText()).isEqualTo(r.id("피자"));
+            assertThat(wheel(v)).containsExactly(Map.entry(r.id("스테이크"), 3), Map.entry(r.id("서브웨이"), 1));
+            assertThat(v.get("game").get("reveal").get("winnerId").asText()).isEqualTo(r.id("스테이크"));
 
             Room r2;
             cleanDatabase();
             r2 = supported(PINBALL, 3);
-            assertThat(view(r2, r2.host()).get("game").get("reveal").get("winnerId").asText()).isEqualTo(r2.id("치킨"));
+            assertThat(view(r2, r2.host()).get("game").get("reveal").get("winnerId").asText()).isEqualTo(r2.id("서브웨이"));
         }
 
         @Test
@@ -171,7 +170,7 @@ class GameFlowTest extends MySqlIntegrationTest {
             String first = view(r, r.p(1)).get("game").get("reveal").toString();
             for (int i = 0; i < 3; i++) assertThat(view(r, r.p(i)).get("game").get("reveal").toString()).isEqualTo(first);
             // 이미 마감된 응원 재시도도 결과를 바꾸지 않는다
-            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("피자") + "\"}").andExpect(status().isConflict());
+            api(r, r.p(0), "/game/support", "{\"menuId\":\"" + r.id("스테이크") + "\"}").andExpect(status().isConflict());
             assertThat(view(r, r.p(2)).get("game").get("reveal").toString()).isEqualTo(first);
         }
 
@@ -205,7 +204,7 @@ class GameFlowTest extends MySqlIntegrationTest {
             assertThat(done.get("reveal").get("winnerId").asText()).isEqualTo(l.get("bottoms").get(pos).asText());
             List<String> bottoms = new ArrayList<>();
             l.get("bottoms").forEach(b -> bottoms.add(b.asText()));
-            assertThat(bottoms).containsExactlyInAnyOrder(r.id("피자"), r.id("피자"), r.id("피자"), r.id("치킨"));
+            assertThat(bottoms).containsExactlyInAnyOrder(r.id("스테이크"), r.id("스테이크"), r.id("스테이크"), r.id("서브웨이"));
         }
 
         @Test
@@ -244,11 +243,11 @@ class GameFlowTest extends MySqlIntegrationTest {
             clock.advance(Duration.ofMillis(200));
             getAs(r.host(), "/api/rooms/" + r.code())
                     .andExpect(jsonPath("$.state").value("CLOSED"))
-                    .andExpect(jsonPath("$.decision.name").value("피자"))
+                    .andExpect(jsonPath("$.decision.name").value("스테이크"))
                     .andExpect(jsonPath("$.decision.method").value("GAME"));
             getAs(r.p(3), "/api/rooms/" + r.code() + "/result")
                     .andExpect(jsonPath("$.game.type").value("ROULETTE"))
-                    .andExpect(jsonPath("$.game.supports[?(@.name=='피자')].count").value(org.hamcrest.Matchers.contains(3)));
+                    .andExpect(jsonPath("$.game.supports[?(@.name=='스테이크')].count").value(org.hamcrest.Matchers.contains(3)));
         }
     }
 
@@ -256,13 +255,13 @@ class GameFlowTest extends MySqlIntegrationTest {
 
     @Nested
     class T12_FiveSeconds {
-        /** 4명: 0,1 → 피자, 2 → 치킨, 3 → 응원 안 함 */
+        /** 4명: 0,1 → 스테이크, 2 → 서브웨이, 3 → 응원 안 함 */
         private Room toReady() throws Exception {
             Room r = toSupport(4);
             random.script(FIVE);
-            support(r, 0, "피자");
-            support(r, 1, "피자");
-            support(r, 2, "치킨");
+            support(r, 0, "스테이크");
+            support(r, 1, "스테이크");
+            support(r, 2, "서브웨이");
             clock.advance(Duration.ofSeconds(21));
             assertThat(view(r, r.host()).get("state").asText()).isEqualTo("SKILL_READY");
             return r;
@@ -294,14 +293,14 @@ class GameFlowTest extends MySqlIntegrationTest {
             clock.advance(Duration.ofSeconds(9));
             record(r, 0, 4900).andExpect(status().isCreated());   // 오차 100
             record(r, 0, 5000).andExpect(status().isConflict());  // 중복
-            record(r, 1, 5300).andExpect(status().isCreated());   // 오차 300 → 피자 평균 200
+            record(r, 1, 5300).andExpect(status().isCreated());   // 오차 300 → 스테이크 평균 200
             assertThat(view(r, r.p(2)).get("game").get("reveal").isNull()).isTrue(); // 마감 전 점수 비공개
-            record(r, 2, 5150).andExpect(status().isCreated());   // 치킨 150 → 전원 기록 즉시 집계
+            record(r, 2, 5150).andExpect(status().isCreated());   // 서브웨이 150 → 전원 기록 즉시 집계
 
             JsonNode v = view(r, r.p(3));
             assertThat(v.get("state").asText()).isEqualTo("GAME_REVEAL");
             JsonNode reveal = v.get("game").get("reveal");
-            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("치킨"));
+            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("서브웨이"));
             assertThat(reveal.get("via").asText()).isEqualTo("FIVE_SECONDS");
             assertThat(reveal.get("five").get("outcome").asText()).isEqualTo("WIN");
             JsonNode pizza = reveal.get("five").get("teams").get(0);
@@ -315,11 +314,11 @@ class GameFlowTest extends MySqlIntegrationTest {
             Room r = toReady();
             readyAll(r);
             clock.advance(Duration.ofSeconds(6));
-            record(r, 0, 5001); // 피자 오차 1
-            record(r, 1, 5002); // 피자 오차 2 → 평균 1.5 (표시 2)
-            record(r, 2, 4998); // 치킨 오차 2 → 평균 2
+            record(r, 0, 5001); // 스테이크 오차 1
+            record(r, 1, 5002); // 스테이크 오차 2 → 평균 1.5 (표시 2)
+            record(r, 2, 4998); // 서브웨이 오차 2 → 평균 2
             JsonNode reveal = view(r, r.host()).get("game").get("reveal");
-            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("피자"));
+            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("스테이크"));
             assertThat(reveal.get("five").get("teams").get(0).get("avgErrorMs").asLong()).isEqualTo(2);
         }
 
@@ -328,10 +327,10 @@ class GameFlowTest extends MySqlIntegrationTest {
             Room r = toReady();
             readyAll(r);
             clock.advance(Duration.ofSeconds(7));
-            record(r, 2, 9000).andExpect(status().isCreated()); // 치킨만 기록(오차 4000)
+            record(r, 2, 9000).andExpect(status().isCreated()); // 서브웨이만 기록(오차 4000)
             clock.advance(Duration.ofSeconds(11));              // 최종 기한(5+10+2) 경과
             JsonNode reveal = view(r, r.host()).get("game").get("reveal");
-            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("치킨"));
+            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("서브웨이"));
             JsonNode pizza = reveal.get("five").get("teams").get(0);
             assertThat(pizza.get("validCount").asInt()).isZero();
             assertThat(pizza.get("avgErrorMs").isNull()).isTrue();
@@ -344,15 +343,15 @@ class GameFlowTest extends MySqlIntegrationTest {
             Room r = toReady();
             readyAll(r);
             clock.advance(Duration.ofSeconds(6));
-            random.script(1); // 공동 1위 [피자, 치킨] 중 두 번째
+            random.script(1); // 공동 1위 [스테이크, 서브웨이] 중 두 번째
             record(r, 0, 5100);
-            record(r, 1, 4900); // 피자 평균 100
-            record(r, 2, 5100); // 치킨 100
+            record(r, 1, 4900); // 스테이크 평균 100
+            record(r, 2, 5100); // 서브웨이 100
             JsonNode reveal = view(r, r.host()).get("game").get("reveal");
             assertThat(reveal.get("via").asText()).isEqualTo("ROULETTE");
             assertThat(reveal.get("five").get("outcome").asText()).isEqualTo("TIE_ROULETTE");
-            assertThat(wheel(view(r, r.host())).keySet()).containsExactly(r.id("피자"), r.id("치킨"));
-            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("치킨"));
+            assertThat(wheel(view(r, r.host())).keySet()).containsExactly(r.id("스테이크"), r.id("서브웨이"));
+            assertThat(reveal.get("winnerId").asText()).isEqualTo(r.id("서브웨이"));
         }
 
         @Test
@@ -362,7 +361,7 @@ class GameFlowTest extends MySqlIntegrationTest {
             clock.advance(Duration.ofSeconds(18));
             JsonNode v = view(r, r.host());
             assertThat(v.get("game").get("reveal").get("five").get("outcome").asText()).isEqualTo("NO_RECORD_ROULETTE");
-            assertThat(wheel(v)).hasSize(3); // 게임 시작 후보 전체(라멘 포함)
+            assertThat(wheel(v)).hasSize(3); // 게임 시작 후보 전체(김치찌개 포함)
         }
 
         @Test

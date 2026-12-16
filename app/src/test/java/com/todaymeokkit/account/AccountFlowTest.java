@@ -104,11 +104,11 @@ class AccountFlowTest extends MySqlIntegrationTest {
             String done = createRoom(minji, "민지");
             join(junho, done, "준호");
             post(minji, "/api/rooms/" + done + "/start", "{}").andExpect(status().isOk());
-            String pizza = menuId(minji, done, "피자");
+            String pizza = menuId(minji, done, "스테이크");
             ballot(minji, done, "{\"menus\":[{\"menuId\":\"" + pizza + "\"}]}");
-            ballot(junho, done, "{\"menus\":[]}"); // → VETO (피자만)
+            ballot(junho, done, "{\"menus\":[]}"); // → VETO (스테이크만)
             ballot(minji, done, "{\"vetoes\":[]}");
-            ballot(junho, done, "{\"vetoes\":[]}"); // → 피자 하나 생존 → 확정
+            ballot(junho, done, "{\"vetoes\":[]}"); // → 스테이크 하나 생존 → 확정
             // 진행 중 방 하나 (대기실)
             String open = createRoom(minji, "민지");
             join(junho, open, "준호");
@@ -120,7 +120,7 @@ class AccountFlowTest extends MySqlIntegrationTest {
             JsonNode history = json(getAs(minji, "/api/me/rooms"));
             assertThat(history.get("active").get(0).get("code").asText()).isEqualTo(open);
             assertThat(history.get("active").get(0).get("host").asBoolean()).isTrue();
-            assertThat(history.get("past").get(0).get("finalMenu").asText()).isEqualTo("피자");
+            assertThat(history.get("past").get(0).get("finalMenu").asText()).isEqualTo("스테이크");
 
             // 다른 기기: 같은 계정으로 로그인 → 방장 조작 가능, 다시 가져오지 않음
             Browser otherDevice = new Browser();
@@ -171,7 +171,7 @@ class AccountFlowTest extends MySqlIntegrationTest {
             join(junho, code, "준호");
             post(device1, "/api/rooms/" + code + "/start", "{}").andExpect(status().isOk());
 
-            String pizza = menuId(device1, code, "피자"), chicken = menuId(device1, code, "치킨");
+            String pizza = menuId(device1, code, "스테이크"), chicken = menuId(device1, code, "서브웨이");
             ballot(device2, code, "{\"menus\":[{\"menuId\":\"" + chicken + "\"}]}"); // 계정 자리: 먼저
             clock.advance(Duration.ofSeconds(5));
             ballot(device1, code, "{\"menus\":[{\"menuId\":\"" + pizza + "\"}]}");   // 게스트 자리: 나중(최신)
@@ -186,7 +186,7 @@ class AccountFlowTest extends MySqlIntegrationTest {
             // 방장은 계정 자리로 이동
             getAs(device2, "/api/rooms/" + code).andExpect(jsonPath("$.self.host").value(true));
             getAs(device1, "/api/rooms/" + code).andExpect(jsonPath("$.self.host").value(true));
-            // 마감 전에는 계정 자리에서도 표를 고칠 수 있다 (치킨으로 바꿨다가 다시 피자로)
+            // 마감 전에는 계정 자리에서도 표를 고칠 수 있다 (서브웨이으로 바꿨다가 다시 스테이크로)
             post(device2, "/api/rooms/" + code + "/phases/" + phaseId(device2, code) + "/ballots",
                     "{\"menus\":[{\"menuId\":\"" + chicken + "\"}]}").andExpect(status().isOk());
             post(device2, "/api/rooms/" + code + "/phases/" + phaseId(device2, code) + "/ballots",
@@ -196,7 +196,7 @@ class AccountFlowTest extends MySqlIntegrationTest {
             ballot(junho, code, "{\"menus\":[]}");
             JsonNode veto = json(getAs(junho, "/api/rooms/" + code));
             assertThat(veto.get("state").asText()).isEqualTo("VETO");
-            // 최신 표(피자)만 반영: 치킨은 후보에 없음
+            // 최신 표(스테이크)만 반영: 서브웨이은 후보에 없음
             assertThat(veto.get("candidateIds").toString()).contains(pizza).doesNotContain(chicken);
             // 비활성 표도 보관
             assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ballot", Integer.class)).isEqualTo(3);
@@ -211,7 +211,7 @@ class AccountFlowTest extends MySqlIntegrationTest {
             join(junho, code, "준호");
             post(device1, "/api/rooms/" + code + "/start", "{}").andExpect(status().isOk());
 
-            String pizza = menuId(device1, code, "피자");
+            String pizza = menuId(device1, code, "스테이크");
             ballot(device1, code, "{\"menus\":[{\"menuId\":\"" + pizza + "\"}]}"); // 게스트 자리
             ballot(junho, code, "{\"menus\":[]}");                                    // 2/3, 계정 자리만 미제출
             login(device1, "minji", "password-123");                                  // 합치면 2/2

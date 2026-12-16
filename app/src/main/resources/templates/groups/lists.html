@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{group.lists.title})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container">
   <h1 th:text="#{group.lists.title}">내 메뉴 목록</h1>
@@ -21,5 +21,6 @@
     <button type="submit" class="btn primary" th:text="#{group.create.submit}">목록 만들기</button>
   </form>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('group')}"></nav>
 </body>
 </html>

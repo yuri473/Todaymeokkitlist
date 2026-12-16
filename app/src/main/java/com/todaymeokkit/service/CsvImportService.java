@@ -59,7 +59,7 @@ public class CsvImportService {
         }
 
         // catalogMenuId: 카탈로그 메뉴와 같은 이름이면 그 menu.id (DB 반영 전이면 null). 공용 menu에는 등록하지 않는다.
-        record Candidate(int line, String name, String key, MenuCategory category, Long catalogMenuId) {}
+        record Candidate(int line, String name, String key, MenuCategory category, Long catalogMenuId, String familyKey) {}
         List<Candidate> candidates = new ArrayList<>();
         List<ApiError.RowError> errors = new ArrayList<>();
         Map<String, Integer> seenInFile = new HashMap<>();
@@ -88,7 +88,8 @@ public class CsvImportService {
                 errors.add(new ApiError.RowError(row.line(), first + "행과 같은 메뉴예요."));
                 continue;
             }
-            candidates.add(new Candidate(row.line(), name, key, category, catalog.map(MenuCatalog.Found::menuId).orElse(null)));
+            candidates.add(new Candidate(row.line(), name, key, category, catalog.map(MenuCatalog.Found::menuId).orElse(null),
+                    catalog.map(MenuCatalog.Found::familyKey).orElse(null)));
         }
 
         // 2) 방 잠금 후 상태·권한·기존 후보·누적 한도를 다시 확인
@@ -122,7 +123,7 @@ public class CsvImportService {
         List<Added> added = new ArrayList<>();
         for (Candidate c : candidates) {
             RoomMenu m = roomMenus.save(RoomMenu.csv(room.getId(), c.key(), c.name(), c.category(),
-                    c.catalogMenuId(), ++position));
+                    c.catalogMenuId(), ++position, c.familyKey()));
             added.add(new Added(m.getId().toString(), m.getName(), m.getCategory().name()));
         }
         roomMenus.flush();
