@@ -389,7 +389,8 @@ a { color: var(--ink); }
 .participants .list li { border-color: var(--tray); }
 .invite-code { background: var(--tray); font: 400 1.25rem/1.2 var(--display); letter-spacing: .08em; text-align: center; }
 .avatar { background: var(--tray-2); color: var(--ink); }
-.deadline { color: var(--veto); }
+.deadline { color: var(--ink-2); font-variant-numeric: tabular-nums; } /* 평소엔 중립, 마지막 10초만 강조 (UI-21) */
+.deadline.urgent { color: var(--veto); }
 
 /* 단계 막대: 지금까지 노랑 */
 .segments span { background: var(--tray-2); }
@@ -610,6 +611,62 @@ body.has-dock { padding-bottom: calc(var(--dock-h, 0px) + 12px); }
 .menu-card .menu-name { font-size: .9375rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .menu-card small, .menu-card .expand-cue { font-size: .75rem; line-height: 1.3; }
 .menu-card .expand-cue { margin-top: -2px; }
+
+/* 방 안내 토스트: 도크 바로 위에 잠깐 (UI-07, UI-12) */
+body.has-dock .toast { bottom: calc(var(--dock-h, 0px) + 12px); }
+.toast { max-width: calc(min(100vw, var(--app-w)) - 40px); width: max-content; border-radius: 16px; line-height: 1.4; text-align: center; justify-content: center; }
+/* 대기실 초대 코드: 접힘, 열면 읽기 쉬운 본문 글꼴 (UI-07) */
+.invite-details { margin-top: 14px; }
+.invite-details summary { cursor: pointer; color: var(--ink-2); font-size: .875rem; font-weight: 700; min-height: 32px; }
+.invite-details[open] { display: grid; gap: 8px; justify-items: start; }
+.invite-code.plain { width: 100%; margin: 0; padding: 12px; font: 700 1rem/1.4 var(--body); letter-spacing: .06em; text-align: left; overflow-wrap: anywhere; }
+/* 선택 진행: n/N + 얇은 막대, 참가자 상태 (UI-19) */
+#progress { display: grid; gap: 6px; margin: 4px 0 12px; font-size: .9375rem; }
+.progress-bar { display: block; height: 6px; border-radius: 3px; background: var(--tray-2); overflow: hidden; }
+.progress-bar > span { display: block; height: 100%; background: var(--ok); transition: width .3s; }
+.tag.choosing { background: transparent; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
+/* 제출 뒤 기다리는 화면 (UI-18) */
+.wait-box { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 18px 0 8px; }
+.wait-box h2 { margin: 6px 0 0; font: 400 1.5rem/1.25 var(--display); }
+.wait-box p { margin: 0; }
+.wait-check { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--pick); color: var(--pick-ink); font-size: 1.5rem; font-weight: 800; }
+details.mine { margin: 14px 0 4px; padding: 10px 14px; border-radius: var(--r-box); background: var(--tray); }
+details.mine summary { cursor: pointer; font-size: .875rem; font-weight: 700; color: var(--ink-2); }
+.mine-label { margin: 10px 0 2px; font-size: .8125rem; font-weight: 700; color: var(--ink-2); }
+.mine-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--rice); font-size: .8125rem; font-weight: 700; }
+.empty-note { padding: 18px 0; text-align: center; }
+
+/* 동점 랜덤: 3·2·1 뒤 룰렛 (UI-23) */
+.reveal-kicker { text-align: center; margin: 8px 0 0; }
+.reveal-count { text-align: center; font: 400 5.5rem/1 var(--display); color: var(--ink); margin: 24px 0; min-height: 1em; }
+.reveal-count.pop { animation: count-pop .9s ease-out both; }
+.reveal-winner { text-align: center; }
+/* 결과: 오늘의 메뉴가 주인공 (UI-24) */
+.result-hero { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
+.result-hero .kicker { margin: 0; }
+.result-hero .menu-photo { width: min(220px, 64%); margin: 6px 0 4px; border-radius: 28px; box-shadow: 0 10px 28px rgba(20, 28, 24, .14); }
+.result-hero .menu-photo[data-e]::before { font-size: 5.5rem; }
+.result-hero .final-menu { margin: 0; }
+.result-hero p { margin: 0; }
+.result-title { margin: 8px 0 4px; }
+/* 결정 과정: 기본 접힘, 단계별 메뉴 줄 (UI-25) */
+.process-box { margin-top: 18px; padding: 12px 14px; border-radius: var(--r-box); background: var(--tray); }
+.process-box > summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.process-box .how { margin: 8px 0 0; font-weight: 700; }
+.proc-step { margin-top: 14px; }
+.proc-step h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: .9375rem; }
+.proc-step h3 small { color: var(--ink-2); font-weight: 400; font-size: .8125rem; }
+.proc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.proc-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--rice); }
+.proc-row .menu-photo.thumb { width: 36px; border-radius: 10px; }
+.proc-row .menu-photo.thumb[data-e]::before { font-size: 1.1rem; }
+.proc-row .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.proc-row b { font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proc-count { flex: none; font-size: .8125rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.result-more { margin: 14px 0 0; }
+.csv-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--tray);
+  color: var(--ink); font-weight: 700; font-size: .875rem; text-decoration: none; }
+.csv-link::before { content: "⤓"; font-size: 1rem; }
 
 /* 하단 탭: 아이콘 바탕 자리를 모든 탭에 같은 크기로 */
 .tabbar .icon-wrap { transition: background .15s; }

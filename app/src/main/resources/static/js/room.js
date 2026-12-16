@@ -48,14 +48,26 @@
   }
   const button = (text, onclick, cls) => el('button', { type: 'button', class: 'btn ' + (cls || ''), text, onclick });
   const setStatus = (msg) => { $('status').textContent = msg || ''; };
+  /** 잠깐 보이는 비차단 안내 (도크 바로 위). 같은 안내를 연달아 눌러도 하나만 보인다. */
+  function toast(msg) {
+    let box = $('room-toast');
+    if (!box) { box = el('div', { id: 'room-toast', class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(box); }
+    box.textContent = msg;
+    box.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { box.hidden = true; }, 3200);
+  }
   const menuName = (m) => (EN && m.nameEn) ? m.nameEn : m.name; // 사용자 입력 이름은 원문 그대로
   const menuById = (id) => view.menus.find((m) => m.id === id);
   const names = (ids) => ids.map((id) => { const m = menuById(id); return m ? menuName(m) : '?'; }).join(', ');
 
   // ------------------------------------------------------------ 공통 렌더링
 
+  let revealHold = null;  // 룰렛 연출이 끝날 때까지 다음 화면(결과)을 미룬다
+  let heldView = null;
   function render(v) {
     if (view && v.stateVersion < view.stateVersion) return;
+    if (revealHold && v.state !== 'GAME_REVEAL') { heldView = v; return; }
     view = v;
     root.dataset.state = v.state;
     $('state-label').textContent = t('state.' + v.state);
@@ -76,7 +88,12 @@
 
     const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state);
     $('progress').hidden = !hasPhase;
-    if (hasPhase) $('progress').textContent = t('progress', { done: v.submittedCount, total: v.participantCount });
+    if (hasPhase) {
+      const fill = el('span');
+      fill.style.width = Math.round(100 * v.submittedCount / Math.max(1, v.participantCount)) + '%'; // CSP: CSSOM
+      $('progress').replaceChildren(el('span', { text: t('progress', { done: v.submittedCount, total: v.participantCount }) }),
+        el('span', { class: 'progress-bar', 'aria-hidden': 'true' }, fill));
+    }
 
     if (draft.phaseId !== v.phaseId) {
       editing = false;
@@ -92,6 +109,7 @@
       renderStage(v);
     }
     renderActions(v);
+    if ($('wait-left')) $('wait-left').textContent = waitLeft(v); // 다른 사람 제출을 화면을 다시 그리지 않고 반영
     updateGameCounters(v);
     adjustPolling(v);
   }
@@ -115,6 +133,7 @@
     document.querySelectorAll('[data-deadline]').forEach((e) => {
       const left = Math.max(0, Math.ceil((Date.parse(e.dataset.deadline) - serverNow()) / 1000));
       e.textContent = t('support.left', { s: left });
+      e.classList.toggle('urgent', left <= 10);
     });
   }
 
@@ -194,7 +213,7 @@
       ul.append(el('li', null,
         el('span', { class: 'dot ' + (m.online ? 'on' : 'off'), 'aria-label': m.online ? t('online') : t('offline') }),
         el('span', { class: 'name', text: m.nickname + (counts[m.nickname] > 1 ? ' #' + m.joinOrder : '') }),
-        showSubmit && m.submitted ? el('span', { class: 'tag done', text: '✓' }) : null,
+        showSubmit ? el('span', { class: 'tag ' + (m.submitted ? 'done' : 'choosing'), text: t(m.submitted ? 'member.done' : 'member.choosing') }) : null,
         m.host ? el('span', { class: 'tag host', text: t('host') }) : null,
         m.id === v.self.participantId ? el('span', { class: 'tag', text: t('you') }) : null));
     }
@@ -203,6 +222,7 @@
   function renderStage(v) {
     const stage = $('stage');
     stage.replaceChildren();
+    if ($('room-toast')) $('room-toast').hidden = true; // 앞 단계 안내가 다음 화면에 남지 않게
     const fn = {
       LOBBY: stageLobby, SUGGEST: stageSuggest, NO_SUGGESTIONS: stageNoSuggest, VETO: stageVeto,
       CHOOSE: stageChoose, MAJORITY: stageMajority, CLOSED: stageClosed,
@@ -220,13 +240,55 @@
     bar.replaceChildren(...primaryActions);
     const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state)
       && v.submittedCount >= 1 && v.submittedCount < v.participantCount;
-    if (canClose) {
-      bar.append(button(t('closeEarly'), () => {
-        if (!confirm(t('closeEarlyConfirm', { n: v.participantCount - v.submittedCount }))) return;
-        act(() => Api.post(R + '/phases/' + v.phaseId + '/close', { confirm: true }));
-      }, 'block secondary'));
-    }
+    if (canClose) bar.append(button(t('closeEarly'), () => confirmClose(v), 'quiet'));
   }
+
+  /** 조기 마감 확인: 미제출 인원과 효과를 보여 주고, 연 뒤 단계가 바뀌었으면 마감하지 않는다. */
+  function confirmClose(v) {
+    const phaseId = v.phaseId;
+    const dlg = el('dialog', { class: 'confirm', 'aria-labelledby': 'close-title' });
+    const go = button(t('closeEarly.go'), () => {
+      dlg.close();
+      if (!view || view.phaseId !== phaseId) { setStatus(t('stale')); return; }
+      act(() => Api.post(R + '/phases/' + phaseId + '/close', { confirm: true }));
+    }, 'primary');
+    const wait = button(t('closeEarly.wait'), () => dlg.close(), 'secondary');
+    dlg.append(el('h2', { id: 'close-title', text: t('closeEarly.title', { n: v.participantCount - v.submittedCount }) }),
+      el('p', { class: 'muted', text: t('closeEarly.lead') }), el('div', { class: 'dock-row' }, wait, go));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+    wait.focus();
+  }
+
+  /**
+   * 제출 뒤 기다리는 화면 (UI-18): 완료 표시와 남은 인원이 먼저, 내 선택은 접어 둔 칩으로(나만 보임).
+   * groups: [{ label, items: [이름] }]. onEdit가 있으면 '내 선택 수정'.
+   */
+  function waitScreen(stage, v, groups, onEdit, extra) {
+    stage.append(el('div', { class: 'wait-box' },
+      el('span', { class: 'wait-check', 'aria-hidden': 'true', text: '✓' }),
+      el('h2', { text: t('wait.title') }),
+      el('p', { class: 'muted', id: 'wait-left', text: waitLeft(v) })));
+    if (extra) stage.append(extra);
+    if (groups) {
+      const box = el('details', { class: 'mine' }, el('summary', { text: t('wait.mine') }));
+      const filled = groups.filter((g) => g.items.length);
+      if (!filled.length) box.append(el('p', { class: 'muted small', text: t('wait.mineNone') }));
+      for (const g of filled) {
+        box.append(el('p', { class: 'mine-label', text: g.label }),
+          el('div', { class: 'chips' }, ...g.items.map((name) => el('span', { class: 'mine-chip', text: name }))));
+      }
+      stage.append(box);
+    }
+    if (onEdit) stage.append(el('p', { class: 'muted small', text: t('lockedHint') }));
+    setActions(onEdit ? button(t('editBallot'), onEdit, 'primary block') : null);
+  }
+  function waitLeft(v) {
+    const left = v.participantCount - v.submittedCount;
+    return left > 0 ? t('wait.left', { n: left }) : t('wait.all');
+  }
+  const nameList = (ids) => ids.map((id) => { const m = menuById(id); return m ? menuName(m) : '?'; });
   function setActions(...buttons) {
     primaryActions = buttons.filter(Boolean);
     renderActions(view);
@@ -235,10 +297,17 @@
   // ------------------------------------------------------------ 대기실
 
   function stageLobby(stage, v) {
-    const hint = !v.self.host ? t('waitHost')
-      : v.participantCount < minMembers ? t('startHint', { min: minMembers }) : t('readyToStart');
-    stage.append(el('h2', { text: t('lobby.title') }), el('p', { class: 'muted', text: hint }),
-      el('p', { class: 'invite-code', text: code }));
+    const canStart = v.participantCount >= minMembers;
+    const hint = !v.self.host ? t('waitHost') : canStart ? t('readyToStart') : t('startHint', { min: minMembers });
+    // 초대는 링크 복사가 먼저, 코드 원문은 접어 둔다 (UI-07)
+    const codeText = el('p', { class: 'invite-code plain', text: code });
+    const invite = el('details', { class: 'invite-details' }, el('summary', { text: t('invite.show') }), codeText,
+      button(t('invite.copyCode'), async () => {
+        try { await navigator.clipboard.writeText(code); toast(t('invite.codeCopied')); } catch (e) { toast(t('copyFailed')); }
+      }, 'small'));
+    stage.append(el('h2', { text: t('lobby.title') }), el('p', { class: 'muted', text: hint }));
+    if (v.self.host && canStart) stage.append(el('p', { class: 'muted small', text: t('startNote') }));
+    stage.append(invite);
     if (v.self.host) {
       const start = button(t('start'), () => act(() => Api.post(R + '/start', { stateVersion: view.stateVersion })), 'primary block');
       start.disabled = v.participantCount < minMembers;
@@ -299,11 +368,9 @@
   function stageSuggest(stage, v) {
     if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.menuIds) || [];
-      stage.append(el('p', { text: mine.length ? t('suggest.mine', { list: names(mine) }) : t('suggest.mineNone') }),
-        el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions(button(t('editBallot'), () => {
+      waitScreen(stage, v, [{ label: t('wait.mySuggest'), items: nameList(mine) }], () => {
         draft.suggest = [...mine]; draft.custom = []; editing = true; stageKey = null; render(view);
-      }, 'primary block'));
+      });
       return;
     }
     if (!GRID_TABS.includes(draft.category) && !EXTRA_TABS[draft.category]) draft.category = GRID_TABS[0];
@@ -358,9 +425,8 @@
       if (draft.suggest.includes(m.id)) return true;
       const sibling = m.expandOrder != null ? pickedInFamily(m.family) : null;
       if (sibling) draft.suggest[draft.suggest.indexOf(sibling)] = m.id;
-      else if (total() >= 3) { setStatus(t('suggest.max')); return false; }
+      else if (total() >= 3) { toast(t('suggest.max')); return false; }
       else draft.suggest.push(m.id);
-      setStatus('');
       return true;
     }
 
@@ -373,13 +439,13 @@
       const options = expandOptions(v, m);
       const picked = options.length ? pickedInFamily(m.family) : (draft.suggest.includes(m.id) ? m.id : null);
       const past = v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id);
-      const pickedOther = picked && picked !== m.id ? menuById(picked) : null;
+      // 내가 이 계열에서 다른 종류를 골랐으면 내 화면의 카드만 그 메뉴로 보인다 (UI-10, 서버의 기본 카드는 그대로)
+      const shown = picked && picked !== m.id ? menuById(picked) || m : m;
       return el('button', {
         type: 'button', class: 'menu-card' + (past ? ' past-excluded' : '') + (extraClass ? ' ' + extraClass : ''),
         'data-menu-id': m.id, 'aria-pressed': String(!!picked),
         'aria-expanded': options.length ? String(openFamily === m.family) : null, onclick,
-      }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
-        pickedOther ? el('small', { class: 'picked-as', text: t('expand.pickedAs', { name: menuName(pickedOther) }) }) : null,
+      }, menuPhoto(shown), el('span', { class: 'menu-name', text: menuName(shown) }),
         options.length ? el('small', { class: 'expand-cue', text: t('expand.cue', { n: options.length }) }) : null,
         past ? el('small', { class: 'past-label', text: t('pastExcluded') }) : null);
     }
@@ -415,12 +481,12 @@
       for (const o of options) {
         list.append(el('button', {
           type: 'button', class: 'menu-card option', 'data-menu-id': o.id, 'aria-pressed': String(draft.suggest.includes(o.id)),
-          onclick: () => { if (pick(o)) refresh(); },
+          // 한 번 누르면 고르고 바로 닫는다 (UI-11). 한도에 걸리면 닫지 않고 안내만.
+          onclick: () => { if (pick(o)) closeFamily(); },
         }, menuPhoto(o), el('span', { class: 'menu-name', text: menuName(o) })));
       }
       panel.replaceChildren(el('span', { class: 'grabber', 'aria-hidden': 'true' }),
-        el('h3', { text: t('expand.title') }),
-        el('p', { class: 'muted small', text: t('expand.hint') }), list,
+        el('h3', { text: t('expand.title') }), list,
         button(t('expand.close'), closeFamily, 'block'));
       panel.hidden = false; scrim.hidden = false;
       if (sheetFor !== openFamily) { sheetFor = openFamily; panel.querySelector('button').focus({ preventScroll: true }); }
@@ -514,12 +580,11 @@
         return;
       }
       if (draft.custom.some((c) => c.customName === choice.customName)) return;
-      if (total() >= 3) { setStatus(t('suggest.max')); return; }
+      if (total() >= 3) { toast(t('suggest.max')); return; }
       draft.custom.push(choice);
       draft.category = 'ADDED';
       refresh();
     }), ...(recent ? [recent] : []), tabs, grid);
-    stage.append(el('p', { class: 'muted small', text: t('lockedHint') }));
     refresh();
     // 선택 칩과 확정 버튼은 스크롤과 상관없이 하단 고정 영역에 (UX U02, U05)
     setActions(summary, submit);
@@ -589,16 +654,13 @@
       const mine = (v.myBallot && v.myBallot.vetoes) || [];
       const of = (reason) => mine.filter((x) => x.reason === reason).map((x) => x.menuId);
       const dislikes = of('PREFERENCE'), excludes = of('CANNOT_EAT');
-      if (!mine.length) stage.append(el('p', { text: t('dislike.mineNone') }));
-      if (dislikes.length) stage.append(el('p', { text: t('dislike.mineDislike', { list: names(dislikes) }) }));
-      if (excludes.length) stage.append(el('p', { text: t('dislike.mineExclude', { list: names(excludes) }) }));
-      stage.append(el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions(button(t('editBallot'), () => {
+      waitScreen(stage, v, [{ label: t('mine.dislike'), items: nameList(dislikes) },
+        { label: t('mine.exclude'), items: nameList(excludes) }], () => {
         draft.dislikes = mine.map((x) => x.menuId);
         draft.excludes = excludes;
         draft.vetoStep = 'DISLIKE';
         editing = true; stageKey = null; render(view);
-      }, 'primary block'));
+      });
       return;
     }
     // 후보 순서를 따르고, 후보가 아닌 값은 버린다 (재접속·후보 변경 대비)
@@ -626,11 +688,7 @@
     const label = { cls: 'disliked', text: t('dislike.tag') };
     for (const id of v.candidateIds) {
       const m = menuById(id);
-      if (v.mySuggestions.includes(id)) {
-        grid.append(el('div', { class: 'menu-card static own', 'aria-disabled': 'true' }, menuPhoto(m),
-          el('span', { class: 'menu-name', text: menuName(m) }), el('small', { class: 'opinion-tag own', text: t('dislike.own') })));
-        continue;
-      }
+      if (v.mySuggestions.includes(id)) continue; // 내 제안은 고를 수 없으므로 보이지 않는다 (서버도 거부)
       const card = opinionCard(m, draft.dislikes.includes(id), label, () => {
         if (draft.dislikes.includes(id)) {
           draft.dislikes = draft.dislikes.filter((x) => x !== id);
@@ -646,7 +704,7 @@
       });
       grid.append(card);
     }
-    stage.append(grid, el('p', { class: 'notice-box', text: t('veto.disclosure') }));
+    stage.append(grid.children.length ? grid : el('p', { class: 'muted empty-note', text: t('dislike.empty') }));
 
     const next = button('', () => {
       if (!draft.dislikes.length) { submitVetoes(v); return; } // 불호가 없으면 둘째 화면 생략
@@ -681,14 +739,10 @@
     }
     stage.append(grid);
 
-    const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'block');
-    const done = button('', () => submitVetoes(v), 'primary block');
-    function refresh() {
-      const n = draft.excludes.length;
-      done.textContent = n ? t('exclude.done', { n }) : t('exclude.doneNone');
-    }
-    refresh();
-    setActions(done, back);
+    const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'secondary');
+    const done = button(t('exclude.done'), () => submitVetoes(v), 'primary');
+    function refresh() { /* 0개·N개 모두 같은 '선택 완료' */ }
+    setActions(el('div', { class: 'dock-row' }, back, done));
   }
 
   function submitVetoes(v) {
@@ -750,13 +804,9 @@
 
   function stageMajority(stage, v) {
     if (v.self.submitted && !editing) {
-      stage.append(el('h2', { text: t('runoff.title') }),
-        el('p', { text: t('majority.mine', { name: familyLabel(v, v.myBallot.menuId) }) }),
-        el('p', { class: 'muted', text: t('submittedWait') }));
-      if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
-      setActions(button(t('editBallot'), () => {
+      waitScreen(stage, v, [{ label: t('wait.myVote'), items: [familyLabel(v, v.myBallot.menuId)] }], () => {
         draft.majority = v.myBallot.menuId; editing = true; stageKey = null; render(view);
-      }, 'primary block'));
+      }, v.phaseDueAt ? deadlineEl(v.phaseDueAt) : null);
       return;
     }
     stage.append(el('h2', { text: t('runoff.title') }), el('p', { class: 'muted', text: t('majority.lead') }));
@@ -819,8 +869,7 @@
   function stageReasons(stage, v) {
     const qs = v.reasonQuestions || [];
     if (v.self.submitted && !editing) {
-      stage.append(el('h2', { text: t('reason.doneTitle') }), el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions(qs.length ? button(t('editBallot'), () => { editing = true; stageKey = null; render(view); }, 'primary block') : null);
+      waitScreen(stage, v, null, qs.length ? () => { editing = true; stageKey = null; render(view); } : null);
       return;
     }
     if (!qs.length) {
@@ -916,12 +965,9 @@
     const rec = v.recommendation || { groups: [] };
     if (v.self.submitted && !editing) {
       const mine = (v.myBallot && v.myBallot.menuIds) || [];
-      stage.append(el('h2', { text: t('recommend.title') }),
-        el('p', { text: mine.length ? t('recommend.mine', { list: names(mine) }) : t('recommend.mineNone') }),
-        el('p', { class: 'muted', text: t('submittedWait') }));
-      setActions(button(t('editBallot'), () => {
+      waitScreen(stage, v, [{ label: t('wait.picked'), items: nameList(mine) }], () => {
         draft.suggest = [...mine]; editing = true; stageKey = null; render(view);
-      }, 'primary block'));
+      });
       return;
     }
     const all = rec.groups.flatMap((g) => g.cards.map((c) => c.menuId));
@@ -1087,9 +1133,54 @@
     return box;
   }
 
+  /**
+   * 동점 랜덤 (UI-23): 서버가 정한 결과를 3·2·1 뒤 짧은 룰렛으로 보여 준다. 시간은 서버 revealAt 기준이라
+   * 모든 기기가 같은 순간에 같은 결과에 닿는다. 이미 지난 부분은 건너뛰고, 재추첨은 없다.
+   */
+  const SPIN_MS = 2600, AFTER_MS = 1400;
+  function stageRandomReveal(stage, v, r) {
+    const winnerName = label(r.winnerId);
+    const at = Date.parse(r.revealAt);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const head = el('p', { class: 'kicker reveal-kicker', text: t('reveal.random') });
+    const count = el('p', { class: 'reveal-count', 'aria-live': 'assertive' });
+    const canvas = el('canvas', { class: 'game-canvas', 'aria-label': winnerName, hidden: true });
+    const result = el('p', { class: 'final-menu reveal-winner', hidden: true, text: t('reveal.winner', { name: winnerName }) });
+    stage.append(head, count, canvas, result);
+    setActions();
+    const slices = r.wheel.map((x) => ({ label: label(x.menuId), weight: x.weight }));
+    const idx = r.wheel.findIndex((x) => x.menuId === r.winnerId);
+    const already = revealPlayed === r.winnerId;
+    revealPlayed = r.winnerId;
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, Math.max(0, ms)));
+    let done;
+    revealHold = new Promise((ok) => { done = ok; });
+    (async () => {
+      if (!already && !reduce) {
+        for (let n = 3; n >= 1; n--) {        // 3 → 2 → 1, 마지막 숫자가 revealAt에 끝난다
+          const end = at - (n - 1) * 1000;
+          if (serverNow() >= end) continue;
+          count.textContent = String(n);
+          count.classList.remove('pop'); void count.offsetWidth; count.classList.add('pop');
+          await wait(end - serverNow());
+        }
+      }
+      count.hidden = true;
+      canvas.hidden = false;
+      const left = already || reduce ? 0 : Math.min(SPIN_MS, at + SPIN_MS - serverNow());
+      await Core.roulette(canvas, slices, idx, { durationMs: Math.max(0, left), seed: code + r.winnerId });
+      result.hidden = false;
+      await wait(already ? 0 : AFTER_MS);
+    })().finally(() => {
+      revealHold = null; done();
+      if (heldView) { const hv = heldView; heldView = null; stageKey = null; render(hv); }
+    });
+  }
+
   function stageReveal(stage, v) {
     const g = v.game;
     const r = g.reveal;
+    if (r.wheel && r.via === 'ROULETTE') { stageRandomReveal(stage, v, r); return; }
     const winnerName = label(r.winnerId);
     const result = el('p', { class: 'final-menu', hidden: true, text: t('reveal.winner', { name: winnerName }) });
     const remaining = Math.max(800, Math.min(4000, Date.parse(r.revealAt) - serverNow()));
@@ -1122,27 +1213,29 @@
   // ------------------------------------------------------------ 결과
 
   async function stageClosed(stage, v) {
-    // 결과 행동 (U11): 하단에는 '모임 저장하기'와 '홈으로'만 두어 결과 사진을 가리지 않는다.
-    // 새 방·CSV는 보조 경로라 결과 아래 본문 링크로 둔다.
+    // 결과 행동 (U11, UI-26): 하단에는 '모임에 저장'(또는 '모임 보기')과 '홈으로'를 같은 크기로.
+    // 새 방은 홈에서 만들고, CSV는 결정 과정 아래 보조 행동으로 둔다.
+    const account = root.dataset.account === 'true';
     const save = v.self.host && !v.groupId
-      ? el('a', { class: 'btn primary', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') }) : null;
+      ? el('a', { class: 'btn primary', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') })
+      : v.self.host && v.groupId && account
+        ? el('a', { class: 'btn secondary', href: '/groups/' + encodeURIComponent(v.groupId), text: t('result.viewGroup') }) : null;
     setActions(el('div', { class: 'dock-row' }, save,
-      el('a', { class: 'btn' + (save ? ' secondary' : ' primary'), href: '/', text: t('result.home') })));
-    const csvHref = root.dataset.account === 'true' ? '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv'
+      el('a', { class: 'btn' + (save && save.classList.contains('primary') ? ' secondary' : ' primary'), href: '/', text: t('result.home') })));
+    const csvHref = account ? '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv'
       : v.self.host ? R + '/result.csv' : null;
-    const more = el('p', { class: 'result-more' }, el('a', { href: '/rooms/new', text: t('result.newRoom') }),
-      csvHref ? el('a', { href: csvHref, download: '', text: t('csv.download') }) : null);
     let r;
     try { ({ data: r } = await Api.get(R + '/result')); } catch (e) {
       handleError(e);
       stage.append(button(t('retry'), () => { stage.replaceChildren(); stageClosed(stage, v); }, 'block'));
       return;
     }
-    const box = el('div');
+    const box = el('div', { class: 'result' });
     // 통합 결과 (RoomResults): 단독·공동 종료·전원/공동/부분 수용·미결정 (명세 §11)
     const res = r.result;
     const accepted = res && ['ALL_ACCEPTED', 'JOINT_ACCEPTED', 'PARTIAL_ACCEPTED'].includes(res.type);
     const itemName = (it) => (EN && it.nameEn) ? it.nameEn : it.name;
+    const photoOf = (it) => menuPhoto(menuById(it.menuId) || { name: it.photoName });
     // 재추천 수용 인원 / 고정 N과 얇은 비율 막대 (U11 A안 정보 구조). 무응답은 수용이 아니다.
     const share = (it) => {
       const fill = el('span');
@@ -1153,7 +1246,7 @@
     };
     if (res && res.type === 'ALL_ACCEPTED') {
       const it = res.items[0];
-      box.append(el('div', { class: 'result-item solo' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
+      box.append(el('div', { class: 'result-hero' }, el('p', { class: 'kicker', text: t('result.decided') }), photoOf(it),
         el('p', { class: 'final-menu', text: itemName(it) }),
         el('p', { class: 'all-picked' }, el('span', { class: 'check-badge', 'aria-hidden': 'true', text: '✓' }),
           document.createTextNode(t('result.allPicked', { n: res.members })))));
@@ -1167,22 +1260,27 @@
       }
       const list = el('div', { class: 'result-items' + (two ? ' multi' : '') });
       for (const it of res.items) {
-        list.append(el('div', { class: 'result-item accepted' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
-          el('p', { class: 'final-menu', text: itemName(it) }), share(it)));
+        list.append(el('div', { class: 'result-item accepted' }, photoOf(it), el('p', { class: 'final-menu', text: itemName(it) }), share(it)));
       }
       box.append(list);
+    } else if (res && res.items.length === 1) {
+      // 단독 결정: '오늘의 메뉴' + 사진 + 이름이 화면의 주인공. 판정 방식은 결정 과정 안에서만 (UI-24)
+      const it = res.items[0];
+      const hero = el('div', { class: 'result-hero' }, el('p', { class: 'kicker', text: t('result.decided') }), photoOf(it),
+        el('p', { class: 'final-menu', text: itemName(it) }));
+      if (it.family && it.menuIds.length > 1) hero.append(el('p', { class: 'muted small', text: t('tie.kinds', { list: names(it.menuIds) }) }));
+      if (it.accepted != null) hero.append(el('p', { class: 'muted', text: t('result.accepted', { n: it.accepted, total: res.members }) }));
+      box.append(hero);
     } else if (res && res.items.length) {
-      box.append(el('p', { class: 'muted', text: t('result.type.' + res.type) }));
-      const list = el('div', { class: 'result-items' + (res.items.length > 1 ? ' multi' : '') });
+      // 공동 종료 등 여러 후보: 단독으로 만들지 않는다
+      box.append(el('h2', { class: 'result-title', text: t('result.type.' + res.type) }));
+      const list = el('div', { class: 'result-items multi' });
       for (const it of res.items) {
-        const card = el('div', { class: 'result-item' }, menuPhoto(menuById(it.menuId) || { name: it.photoName }),
-          el('p', { class: 'final-menu', text: (EN && it.nameEn) ? it.nameEn : it.name }));
+        const card = el('div', { class: 'result-item' }, photoOf(it), el('p', { class: 'final-menu', text: itemName(it) }));
         if (it.family && it.menuIds.length > 1) card.append(el('p', { class: 'muted small', text: t('tie.kinds', { list: names(it.menuIds) }) }));
-        if (it.accepted != null) card.append(el('p', { text: t('result.accepted', { n: it.accepted, total: res.members }) }));
         list.append(card);
       }
       box.append(list);
-      if (res.method) box.append(el('p', { class: 'muted small', text: t('result.method.' + res.method) }));
     } else {
       // 미결정: 중립 식기 표시, 가짜 음식 없음 (U11)
       box.append(el('div', { class: 'undecided' }, el('span', { class: 'undecided-icon', 'aria-hidden': 'true', text: '🍽' }),
@@ -1192,52 +1290,67 @@
     if (r.closeReason === 'RECOMMENDATION_FAILED' || r.closeReason === 'ALL_VETOED') {
       box.append(el('p', { class: 'notice-box', text: t('recommend.alternative') }));
     }
-    const steps = el('ol', { class: 'process' });
+    stage.append(box);
+    const process = processDetails(r, res);
+    if (process) stage.append(process);
+    if (csvHref) {
+      stage.append(el('p', { class: 'result-more' }, el('a', { href: csvHref, download: '', class: 'csv-link', text: t('csv.download') })));
+    }
+  }
+
+  /** 결정 과정 (UI-25): 기본 접힘. 저장된 단계만 실제 수치로, 쉼표 나열 대신 메뉴별 줄. */
+  function processDetails(r, res) {
     const ref = (x) => (EN && x.nameEn) ? x.nameEn : x.name;
+    const body = [];
+    const how = res && res.method && ['TIE_RANDOM', 'RUNOFF_RANDOM', 'MAJORITY_TIE_GAME', 'MAJORITY'].includes(res.method)
+      ? t('result.how.' + res.method) : null;
+    if (how) body.push(el('p', { class: 'how', text: how }));
+    const row = (x, right, bar) => {
+      const m = menuById(x.id);
+      const photo = menuPhoto(m || { name: x.name });
+      photo.classList.add('thumb');
+      const name = el('span', { class: 'grow' }, el('b', { text: ref(x) }));
+      if (bar != null) {
+        const fill = el('span');
+        fill.style.width = Math.round(100 * bar) + '%'; // CSP: CSSOM
+        name.append(el('span', { class: 'share-bar', 'aria-hidden': 'true' }, fill));
+      }
+      return el('li', { class: 'proc-row' }, photo, name, el('span', { class: 'proc-count', text: right }));
+    };
+    const section = (title, meta, ...content) => el('section', { class: 'proc-step' },
+      el('h3', null, document.createTextNode(title), meta ? el('small', { text: meta }) : null), ...content);
     if (r.suggest) {
-      steps.append(el('li', null, el('strong', { text: t('result.suggest', { n: r.suggest.candidates.length, done: r.suggest.submitted, total: r.suggest.members }) }),
-        el('p', { class: 'muted small', text: r.suggest.candidates.map((c) => ref(c) + ' ' + t('result.votes', { n: c.count })).join(', ') })));
+      const list = [...r.suggest.candidates].sort((a, b) => b.count - a.count);
+      body.push(section(t('result.step.suggest'), t('result.joined', { done: r.suggest.submitted, total: r.suggest.members }),
+        el('ul', { class: 'proc-list' }, ...list.map((c) => row(c, t('result.proposed', { n: c.count }))))));
     }
     if (r.veto) {
-      steps.append(el('li', null, el('strong', { text: t('result.veto', { n: r.veto.survivors.length, done: r.veto.submitted, total: r.veto.members }) }),
-        el('p', { class: 'muted small', text: r.veto.survivors.map(ref).join(', ') })));
+      body.push(section(t('result.step.veto'), t('result.joined', { done: r.veto.submitted, total: r.veto.members }),
+        r.veto.survivors.length ? el('div', { class: 'chips' }, ...r.veto.survivors.map((x) => el('span', { class: 'mine-chip', text: ref(x) })))
+          : el('p', { class: 'muted small', text: t('result.survivorsNone') })));
+      const gone = r.veto.excluded.map((x) => {
+        const n = (k) => (x.reasons[k] ? x.reasons[k].count : 0);
+        const parts = [n('CANNOT_EAT') ? t('result.excludeCount', { n: n('CANNOT_EAT') }) : null,
+          n('PREFERENCE') ? t('result.dislikeCount', { n: n('PREFERENCE') }) : null].filter(Boolean);
+        return parts.length ? row(x, parts.join(' · ')) : null;
+      }).filter(Boolean);
+      if (gone.length) body.push(section(t('result.step.excluded'), null, el('ul', { class: 'proc-list' }, ...gone)));
     }
     if (r.majority) {
-      steps.append(el('li', null, el('strong', { text: t('result.majority', { done: r.majority.submitted, total: r.majority.members }) }),
-        el('p', { class: 'muted small', text: r.majority.counts.map((c) => ref(c) + ' ' + t('result.votes', { n: c.count })).join(', ') })));
+      const max = Math.max(1, ...r.majority.counts.map((c) => c.count));
+      body.push(section(t('result.step.majority'), t('result.joined', { done: r.majority.submitted, total: r.majority.members }),
+        el('ul', { class: 'proc-list' }, ...r.majority.counts.map((c) => row(c, t('result.votes', { n: c.count }), c.count / max)))));
     }
-    if (r.game) {
-      const gm = r.game;
-      const li = el('li', null, el('strong', { text: t('result.game', { type: t('game.' + gm.type) }) }));
-      if (gm.supports.length) {
-        li.append(el('p', { class: 'muted small', text: t('result.supports', { list: gm.supports.map((c) => ref(c) + ' ' + c.count).join(', ') }) }));
-      }
-      if (gm.ladderStart) li.append(el('p', { class: 'muted small', text: t('result.ladder', { start: gm.ladderStart, n: gm.ladderSlots }) }));
-      if (gm.fiveOutcome) {
-        li.append(el('p', { class: 'muted small', text: t('five.outcome.' + gm.fiveOutcome) }));
-        for (const team of gm.teams) {
-          li.append(el('p', { class: 'muted small', text: (team.avgErrorMs == null
-            ? t('five.teamNone', { name: ref(team) })
-            : t('five.team', { name: ref(team), avg: team.avgErrorMs, n: team.validCount }))
-            + ' — ' + team.players.map((p) => p.nickname + ' ' + (p.errorMs == null ? '—' : p.errorMs + 'ms')).join(', ') }));
-        }
-      }
-      steps.append(li);
+    if (r.game && r.game.supports && r.game.supports.length && res && res.method === 'GAME') {
+      // 예전 방 안 게임 기록: 응원 수만 (지금 방에서는 새로 만들지 않는다)
+      body.push(section(t('result.game', { type: t('game.' + r.game.type) }), null,
+        el('ul', { class: 'proc-list' }, ...r.game.supports.map((c) => row(c, String(c.count))))));
     }
-    if (steps.children.length) box.append(el('h2', { text: t('result.process') }), steps);
-
-    if (r.veto) {
-      const details = el('details', { class: 'card' }, el('summary', { text: t('result.excluded') }));
-      if (!r.veto.excluded.length) details.append(el('p', { class: 'muted', text: t('result.excludedNone') }));
-      for (const x of r.veto.excluded) {
-        const reasons = Object.entries(x.reasons).filter(([, g]) => g.count > 0)
-          .map(([k, g]) => t('veto.' + k) + ' ' + g.count);
-        if (!reasons.length) continue;
-        details.append(el('p', null, el('strong', { text: ref(x) }), el('span', { class: 'muted', text: ' · ' + reasons.join(' / ') })));
-      }
-      box.append(details);
+    if (res && ['TIE_RANDOM', 'RUNOFF_RANDOM', 'MAJORITY_TIE_GAME'].includes(res.method)) {
+      body.push(section(t('result.step.random'), null, el('p', { class: 'muted small', text: t('result.randomNote') })));
     }
-    stage.append(box, more);
+    if (!body.length) return null;
+    return el('details', { class: 'process-box' }, el('summary', { text: t('result.processShow') }), ...body);
   }
 
   // ------------------------------------------------------------ 서버 통신
@@ -1332,8 +1445,8 @@
     $('csv-form').addEventListener('submit', uploadCsv);
 
     $('copy-link').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.origin + '/join/' + code); setStatus(t('copied')); }
-      catch (e) { setStatus(t('copyFailed')); }
+      try { await navigator.clipboard.writeText(location.origin + '/join/' + code); toast(t('copied')); }
+      catch (e) { toast(t('copyFailed')); }
     });
     $('claim-btn').addEventListener('click', () => act(() => Api.post(R + '/host-claims'), t('claimed')));
     $('settings-form').addEventListener('submit', (ev) => {
