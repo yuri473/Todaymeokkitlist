@@ -15,15 +15,24 @@
     return e;
   }
 
+  function chev() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'icon chev'); svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(NS, 'use'); use.setAttribute('href', '/img/icons.svg#right');
+    svg.append(use);
+    return svg;
+  }
+
   // 이어서 하기 한 줄: 방 이름과 현재 단계, 오른쪽 화살표
   function roomRow(room) {
     const li = document.createElement('li');
-    const a = node('a', 'panel-row');
+    const a = node('a', 'panel resume');
     a.href = '/rooms/' + encodeURIComponent(room.code);
     const body = node('span', 'grow');
     body.append(node('b', null, room.title),
       node('span', 'small muted', t('state.' + room.state) + (room.host ? ' · ' + t('host') : '')));
-    a.append(FoodArt.decorate(node('span', 'menu-photo thumb'), room.title), body, node('span', 'chev', '›'));
+    a.append(FoodArt.decorate(node('span', 'menu-photo thumb'), room.title), body, chev());
     li.append(a);
     return li;
   }
@@ -31,7 +40,7 @@
   // 최근 모임 한 줄: 본체는 모임 상세, 버튼은 그 모임으로 바로 방 만들기
   function groupRow(g) {
     const li = document.createElement('li');
-    const row = node('div', 'panel-row');
+    const row = node('div', 'panel group-row');
     const a = node('a', 'grow');
     a.href = '/groups/' + encodeURIComponent(g.id);
     a.append(node('b', null, g.name), node('span', 'small muted', t('home.members', { n: g.memberCount })));

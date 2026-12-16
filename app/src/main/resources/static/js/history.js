@@ -16,10 +16,22 @@
     return e;
   }
 
+  /** 공통 아이콘 스프라이트 */
+  function icon(name) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(NS, 'use'); use.setAttribute('href', '/img/icons.svg#' + name);
+    svg.append(use);
+    return svg;
+  }
+
   const ymdFormat = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
   /** Instant ISO → 'yyyy-mm-dd' (KST) */
   const kstDay = (iso) => ymdFormat.format(new Date(iso));
   const dayText = (ymd) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'short' })
+    .format(new Date(ymd + 'T00:00:00Z'));
+  const dayLong = (ymd) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'long' })
     .format(new Date(ymd + 'T00:00:00Z'));
   const monthText = (y, m) => new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'UTC', year: 'numeric', month: 'long' })
     .format(new Date(Date.UTC(y, m, 1)));
@@ -43,7 +55,8 @@
 
   /**
    * @param root   그릴 곳
-   * @param opts   { records, view: 'calendar'|'list', storageKey, actions(record) → Node[], details(record) → Node|null }
+   * @param opts   { records, view: 'calendar'|'list', storageKey, actions(record) → Node[], details(record) → Node|null,
+   *                 toggleIn: 보기 전환을 넣을 곳(없으면 root 맨 위) }
    *               record = { closedAt, items[{name,nameEn,photoName}], href, type }
    */
   function mount(root, opts) {
@@ -58,9 +71,11 @@
     let selected = latest ? latest.day : null;
     let query = '';
 
-    const toggle = el('div', { class: 'view-toggle', role: 'group', 'aria-label': t('history.view') });
+    // 시안 10: 캘린더/목록 전환은 제목 오른쪽의 작은 세그먼트
+    const toggle = el('div', { class: 'seg view-toggle', role: 'group', 'aria-label': t('history.view') });
     const body = el('div', { class: 'history-body' });
-    root.replaceChildren(toggle, body);
+    if (opts.toggleIn) { opts.toggleIn.replaceChildren(toggle); root.replaceChildren(body); }
+    else root.replaceChildren(toggle, body);
 
     function setView(v) {
       view = v;
@@ -68,24 +83,28 @@
       render();
     }
 
+    /** 기록 한 줄 (시안 10): 사진 · 메뉴 이름과 날짜·모임 · 화살표. 보조 행동(CSV·숨기기)은 오른쪽 작은 아이콘 */
     function recordRow(r) {
       const label = recordLabel(r);
-      const name = el('strong', { class: label ? '' : 'muted', text: label || t('history.undecided') });
-      const main = el('div', { class: 'record-main' },
-        r.href ? el('a', { href: r.href }, name) : name,
-        r.type === 'PARTIAL_ACCEPTED' ? el('span', { class: 'tag', text: t('history.partial') }) : null,
-        el('div', { class: 'muted small', text: r.day ? dayText(r.day) : '' }),
-        opts.details ? opts.details(r) : null);
-      const thumbs = el('div', { class: 'record-thumbs' + (r.items.length > 1 ? ' joint' : '') },
+      const name = el('b', { class: label ? '' : 'muted', text: label || t('history.undecided') });
+      const thumbs = el('span', { class: 'record-thumbs' + (r.items.length > 1 ? ' joint' : '') },
         ...(r.items.length ? r.items.slice(0, 2).map(tile) : [tile(null)]));
+      const meta = el('span', { class: 'meta small muted' }, el('span', { text: r.day ? dayText(r.day) : '' }),
+        r.type === 'PARTIAL_ACCEPTED' ? el('span', { class: 'badge', text: t('history.partial') }) : null);
+      const details = opts.details ? opts.details(r) : null;
+      const inner = [thumbs, el('span', { class: 'record-main' }, name, meta), r.href ? el('span', { class: 'chev' }, icon('right')) : null];
+      const main = r.href ? el('a', { class: 'record-link', href: r.href }, ...inner) : el('div', { class: 'record-link' }, ...inner);
       const actions = opts.actions ? opts.actions(r) : [];
-      return el('li', { class: 'record' }, thumbs, main, actions.length ? el('div', { class: 'record-actions' }, ...actions) : null);
+      // 모임 링크·참여자처럼 누를 수 있는 보조 정보는 행 링크 밖에 둔다
+      return el('li', { class: 'record' }, main,
+        details || actions.length ? el('div', { class: 'record-extra' }, details, actions.length ? el('div', { class: 'record-actions' }, ...actions) : null) : null);
     }
 
     function renderList() {
       const search = el('input', { type: 'search', class: 'history-search', placeholder: t('history.search'),
         'aria-label': t('history.search'), value: query });
       const list = el('ul', { class: 'record-list' });
+      const field = el('label', { class: 'field search' }, icon('search'), search);
       const fill = () => {
         const q = query.trim().toLowerCase();
         const shown = records.filter((r) => !q || r.items.some((i) =>
@@ -95,7 +114,7 @@
       };
       search.addEventListener('input', () => { query = search.value; fill(); });
       fill();
-      body.replaceChildren(search, list);
+      body.replaceChildren(field, list);
     }
 
     function dayCell(ymd, dayNumber, inMonth) {
@@ -118,7 +137,7 @@
         }
         cell.append(tilesBox);
         if (recs.length > 1) cell.append(el('span', { class: 'count', text: String(recs.length) }));
-        if (joint) cell.append(el('span', { class: 'joint-mark', text: '∞' }));
+        if (joint) cell.append(el('span', { class: 'joint-mark' }, icon('chain')));
         const names = recs.map((r) => recordLabel(r) || t('history.undecided')).join(', ');
         cell.setAttribute('aria-label', dayText(ymd) + ' · ' + t('history.records', { n: recs.length }) + ' · ' + names);
       } else {
@@ -130,9 +149,9 @@
 
     function renderCalendar() {
       const nav = el('div', { class: 'month-nav' },
-        el('button', { type: 'button', class: 'btn small', 'aria-label': t('history.prev'), text: '‹', onclick: () => shift(-1) }),
-        el('h3', { 'aria-live': 'polite', text: monthText(year, month) }),
-        el('button', { type: 'button', class: 'btn small', 'aria-label': t('history.next'), text: '›', onclick: () => shift(1) }));
+        el('button', { type: 'button', class: 'iconbtn', 'aria-label': t('history.prev'), onclick: () => shift(-1) }, icon('back')),
+        el('h2', { class: 'h2', 'aria-live': 'polite', text: monthText(year, month) }),
+        el('button', { type: 'button', class: 'iconbtn', 'aria-label': t('history.next'), onclick: () => shift(1) }, icon('right')));
       const grid = el('div', { class: 'calendar', role: 'grid' });
       const weekday = new Intl.DateTimeFormat(EN ? 'en' : 'ko', { timeZone: 'UTC', weekday: 'narrow' });
       for (let i = 0; i < 7; i++) grid.append(el('span', { class: 'weekday', text: weekday.format(new Date(Date.UTC(2023, 0, 1 + i))) }));
@@ -148,10 +167,13 @@
       const inMonth = records.some((r) => r.day && r.day.startsWith(monthKey));
       const detail = el('section', { class: 'day-detail', 'aria-live': 'polite' });
       const dayRecs = selected ? records.filter((r) => r.day === selected) : [];
-      if (selected) detail.append(el('h3', { text: dayText(selected) }));
+      if (selected) detail.append(el('h2', { class: 'h2', text: dayLong(selected) }));
       if (dayRecs.length) detail.append(el('ul', { class: 'record-list' }, ...dayRecs.map(recordRow)));
       else detail.append(el('p', { class: 'muted', text: t(selected ? 'history.dayEmpty' : !records.length ? 'history.empty' : inMonth ? 'history.pickDay' : 'history.monthEmpty') }));
-      body.replaceChildren(nav, grid, detail);
+      const legend = el('p', { class: 'legend' }, el('span', { class: 'count-demo', 'aria-hidden': 'true', text: '2' }),
+        el('span', { text: t('history.legendCount') }), el('span', { class: 'link-demo', 'aria-hidden': 'true' }, icon('chain')),
+        el('span', { text: t('history.legendJoint') }));
+      body.replaceChildren(el('section', { class: 'month' }, nav, grid, legend), detail);
     }
 
     function shift(delta) {
@@ -163,13 +185,14 @@
     }
 
     function render() {
-      toggle.replaceChildren(...['calendar', 'list'].map((v) => el('button', {
-        type: 'button', class: 'chip' + (view === v ? ' active' : ''), 'aria-pressed': view === v ? 'true' : 'false',
+      const order = opts.view === 'list' ? ['list', 'calendar'] : ['calendar', 'list']; // 기본 보기가 앞 (시안 10·11)
+      toggle.replaceChildren(...order.map((v) => el('button', {
+        type: 'button', 'aria-pressed': view === v ? 'true' : 'false',
         text: t('history.' + v), onclick: () => setView(v) })));
       if (view === 'list') renderList(); else renderCalendar();
     }
     render();
   }
 
-  window.HistoryView = { mount, kstDay };
+  window.HistoryView = { mount, kstDay, icon };
 })();

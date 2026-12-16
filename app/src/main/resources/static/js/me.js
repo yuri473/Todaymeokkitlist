@@ -28,17 +28,22 @@
       const records = data.past.map((p) => ({ ...p, href: '/rooms/' + encodeURIComponent(p.code), type: p.resultType }));
       HistoryView.mount(root, {
         records, view: 'calendar', storageKey: 'tmk-view-me',
+        toggleIn: document.getElementById('history-toggle'),
         details: (r) => {
           if (!r.group) return null;
-          // 모임 이름은 작게. 지금 회원이 아니면 이름만 (명세 §11.4)
-          const g = r.group.member
-            ? link('/groups/' + encodeURIComponent(r.group.id), r.group.name, 'tag group')
-            : Object.assign(document.createElement('span'), { className: 'tag group', textContent: r.group.name });
-          return g;
+          // 모임 이름은 작은 표시로. 지금 회원이 아니면 이름만 (명세 §11.4)
+          return r.group.member
+            ? link('/groups/' + encodeURIComponent(r.group.id), r.group.name, 'badge group')
+            : Object.assign(document.createElement('span'), { className: 'badge group', textContent: r.group.name });
         },
-        actions: (r) => [
-          link('/api/me/rooms/' + encodeURIComponent(r.code) + '/result.csv', 'CSV', 'btn small'),
-          button(t('history.hide'), async () => {
+        // 보조 행동: 개인 CSV와 숨기기는 작은 아이콘 버튼 (이름은 읽어 준다)
+        actions: (r) => {
+          const csv = link('/api/me/rooms/' + encodeURIComponent(r.code) + '/result.csv', '', 'iconbtn');
+          csv.setAttribute('download', '');
+          csv.setAttribute('aria-label', t('csv.download'));
+          csv.title = t('csv.download');
+          csv.append(HistoryView.icon('download'));
+          const hide = button('', async () => {
             if (!confirm(t('history.hideConfirm'))) return;
             try {
               await setHidden(r.code, true);
@@ -46,8 +51,13 @@
                 await setHidden(r.code, false); say(t('history.restored'));
               }, 'linklike'));
             } catch (e) { say(e.message); }
-          }, 'ghost'),
-        ],
+          }, 'iconbtn');
+          hide.className = 'iconbtn';
+          hide.setAttribute('aria-label', t('history.hide'));
+          hide.title = t('history.hide');
+          hide.append(HistoryView.icon('x'));
+          return [csv, hide];
+        },
       });
     } catch (e) { say(e.message || t('error')); }
   }

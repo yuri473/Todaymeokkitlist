@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{auth.login})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container form-shell">
   <h1 th:text="#{auth.login}">로그인</h1>
@@ -24,5 +24,6 @@
   <p class="muted"><span th:text="#{auth.login.noAccount}"></span>
     <a th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a></p>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('profile')}"></nav>
 </body>
 </html>
