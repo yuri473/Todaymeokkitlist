@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
@@ -33,6 +34,7 @@ public class FoodImages {
     private final Set<String> keys;
     private final Map<String, String> keyByName;
 
+    @Autowired
     public FoodImages(ObjectProvider<CatalogQuery> catalog) {
         this(catalog.getIfAvailable(), new PathMatchingResourcePatternResolver());
     }
