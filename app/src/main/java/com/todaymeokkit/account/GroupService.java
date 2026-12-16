@@ -83,7 +83,7 @@ public class GroupService {
     @Transactional
     public Summary create(Long userId, String rawName) {
         String name = TextRules.clean(rawName, 1, 40);
-        if (name == null) throw invalid("name", "목록 이름은 1–40자로 입력해 주세요.");
+        if (name == null) throw invalid("name", "모임 이름은 1–40자로 입력해 주세요.");
         MenuGroup g = groups.save(new MenuGroup(userId, name));
         members.save(new GroupMember(g.getId(), userId, Instant.now(clock))); // 소유자도 멤버로 저장
         int pos = 1;
@@ -260,7 +260,7 @@ public class GroupService {
             throw new ApiException(HttpStatus.CONFLICT, "OWNER_CANNOT_LEAVE", "소유자는 모임을 나갈 수 없어요.");
         }
         if (!target.equals(userId) && !g.isOwner(userId)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "목록 소유자만 할 수 있어요.");
+            throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "모임장만 할 수 있어요.");
         }
         GroupMember.Key key = new GroupMember.Key(g.getId(), target);
         if (!members.existsById(key)) throw new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "모임 멤버가 아니에요.");
@@ -273,7 +273,7 @@ public class GroupService {
     @Transactional(readOnly = true)
     public List<Menu> menusForRoom(Long userId, Long groupId) {
         if (userId == null || !members.existsByGroupIdAndUserId(groupId, userId)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_MEMBER_ONLY", "이 메뉴 목록의 멤버만 쓸 수 있어요.");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_MEMBER_ONLY", "이 모임의 멤버만 쓸 수 있어요.");
         }
         List<Menu> out = new ArrayList<>();
         for (GroupMenu gm : groupMenus.findByGroupIdOrderByPosition(groupId)) menus.findById(gm.getMenuId()).ifPresent(out::add);
@@ -333,7 +333,7 @@ public class GroupService {
         Long id = parseId(groupIdText, "groupId");
         MenuGroup g = (lock ? groups.findByIdForUpdate(id) : groups.findById(id)).orElseThrow(GroupService::notFound);
         if (!members.existsByGroupIdAndUserId(id, userId)) throw notFound();
-        if (!g.isOwner(userId)) throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "목록 소유자만 할 수 있어요.");
+        if (!g.isOwner(userId)) throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "모임장만 할 수 있어요.");
         return g;
     }
 
@@ -371,6 +371,6 @@ public class GroupService {
     }
 
     private static ApiException notFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "GROUP_NOT_FOUND", "메뉴 목록을 찾을 수 없어요.");
+        return new ApiException(HttpStatus.NOT_FOUND, "GROUP_NOT_FOUND", "모임을 찾을 수 없어요.");
     }
 }

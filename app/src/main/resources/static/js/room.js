@@ -269,10 +269,7 @@
           me ? el('span', { class: 'badge', text: t('you') }) : null),
         state));
     }
-    if (v.state === 'LOBBY') {
-      ul.append(el('li', { class: 'who-row waiting' }, el('span', { class: 'avatar dashed', 'aria-hidden': 'true' }),
-        el('span', { class: 'grow', text: t('people.more') })));
-    }
+    // V4 §9: '더 올 친구가 있으면 기다려도 돼요' 줄은 위 초대 안내와 겹쳐서 뺐다
   }
   /** 사람 목록 묶음. render()가 내용을 채운다. */
   const peopleBlock = (v) => el('section', { class: 'section' },

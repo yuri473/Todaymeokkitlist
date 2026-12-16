@@ -332,7 +332,7 @@ public class RoomService {
         try {
             return Long.valueOf(text);
         } catch (NumberFormatException e) {
-            throw RoomAccess.invalid("groupId", "잘못된 목록 ID예요.");
+            throw RoomAccess.invalid("groupId", "잘못된 모임 ID예요.");
         }
     }
 
