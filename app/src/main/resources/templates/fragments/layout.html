@@ -14,8 +14,8 @@
 <body>
 <header th:fragment="header" class="topbar">
   <a th:href="@{/}" class="brand" th:aria-label="#{app.title}"><span th:text="#{app.logo.pre}">오늘 뭐</span><span class="stamp-word" th:text="#{app.logo.mark}">빼</span><span th:text="#{app.logo.post}">?</span></a>
-  <a class="lang-btn" th:href="@{/(lang=#{nav.language.target})}" th:aria-label="#{nav.language}">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#globe}"/></svg><span th:text="#{nav.language}">English</span></a>
+  <a class="iconbtn lang-btn" th:href="@{/(lang=#{nav.language.target})}" th:aria-label="#{nav.language}" th:title="#{nav.language}">
+    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#globe}"/></svg><span class="sr-only" th:text="#{nav.language}">English</span></a>
 </header>
 
 <!-- 공통 하단 5탭 (U02): 탐색 화면에만 둔다. 방·게임 플레이 같은 집중 화면에는 넣지 않는다.

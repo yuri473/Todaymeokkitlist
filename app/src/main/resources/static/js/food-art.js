@@ -1,4 +1,4 @@
-// 음식 임시 그림 (디자인 v1): 실제 사진이 준비되기 전까지 이모지와 파스텔 접시 색으로 표시한다.
+// 음식 임시 그림 (디자인 v1): 실제 사진이 없을 때 쓴다. 일반 화면은 중립 접시(plate), 배틀은 이모지(decorate).
 // 사진이 로드되면 같은 자리에 <img>가 들어가고 그림은 감춰진다(app.css .menu-photo.has-img).
 (function () {
   'use strict';
@@ -36,5 +36,15 @@
     box.setAttribute('aria-hidden', 'true');
     return box;
   }
-  window.FoodArt = { emoji, tint, decorate };
+  // 사진이 없을 때 일반 서비스 화면이 쓰는 중립 접시 (UX V4 §11). 이름 낱말로 고른 이모지는
+  // 실제 음식과 어긋날 때가 있어(순대국밥 → 핫도그 등) 메뉴 결정·기록·홈에서는 쓰지 않는다. 배틀은 decorate를 그대로 쓴다.
+  function plate(box) {
+    box.textContent = '';
+    delete box.dataset.e;
+    delete box.dataset.t;
+    box.dataset.plate = '';
+    box.setAttribute('aria-hidden', 'true');
+    return box;
+  }
+  window.FoodArt = { emoji, tint, decorate, plate };
 })();

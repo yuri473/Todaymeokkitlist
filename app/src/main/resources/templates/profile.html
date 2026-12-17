@@ -2,59 +2,88 @@
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{profile.title})}"></head>
 <body class="with-tabs">
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="container page-narrow">
-  <h1 th:text="#{profile.title}">프로필</h1>
+<header th:replace="~{fragments/plain :: headerPlain}"></header>
+<!-- UX V4 §7: 큰 카드 없이 위쪽에 아바타·닉네임·아이디. 닉네임은 연필 버튼 → 시트에서 바꾼다.
+     언어는 현재 언어를 보여 주고 시트에서 고른다(?lang= 방식 그대로). 로그아웃은 가벼운 보조 행동. -->
+<main class="container page-narrow profile" th:with="ko=${#locale.language != 'en'}">
+  <h1 class="sr-only" th:text="#{profile.title}">프로필</h1>
 
   <!-- 게스트: 로그인·가입 -->
-  <section class="card profile-card" th:if="${displayName == null}">
-    <span class="avatar lg" aria-hidden="true">?</span>
+  <section class="profile-head" th:if="${displayName == null}">
+    <span class="avatar xl" aria-hidden="true"><svg class="icon"><use th:href="@{/img/icons.svg#user}"/></svg></span>
     <div class="grow">
-      <h2 th:text="#{profile.guest}">게스트로 이용 중</h2>
+      <p class="profile-name" th:text="#{profile.guest}">게스트로 이용 중</p>
       <p class="muted small" th:text="#{profile.guest.lead}">로그인하면 내 기록과 모임을 쓸 수 있어요.</p>
     </div>
   </section>
   <div class="stack-actions" th:if="${displayName == null}">
     <a class="btn primary block" th:href="@{/login}" th:text="#{auth.login}">로그인</a>
-    <a class="btn block" th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a>
+    <a class="btn secondary block" th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a>
   </div>
 
-  <!-- 회원: 계정 정보와 로그아웃 -->
-  <section class="card profile-card" th:if="${displayName != null}">
-    <span class="avatar lg me" aria-hidden="true" th:text="${#strings.substring(displayName, 0, 1)}">민</span>
+  <!-- 회원: 아바타 · 닉네임 · 아이디 · 연필 -->
+  <section class="profile-head" th:if="${displayName != null}">
+    <span class="avatar xl me" aria-hidden="true" th:text="${#strings.substring(displayName, 0, 1)}">민</span>
     <div class="grow">
-      <h2 th:text="${displayName}">민지</h2>
+      <p class="profile-name" th:text="${displayName}">민지</p>
       <p class="muted small" th:text="${username}">minji</p>
     </div>
+    <button type="button" class="iconbtn" data-sheet="nickname-sheet" th:aria-label="#{profile.nickname.edit}" th:title="#{profile.nickname.edit}">
+      <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#pencil}"/></svg></button>
   </section>
 
-  <!-- 회원: 닉네임 저장 (시안 C3, B 추가분) -->
-  <form th:if="${displayName != null}" class="auth-card" method="post" th:action="@{/profile}" novalidate>
-    <label for="displayName" th:text="#{profile.nickname}">닉네임</label>
-    <input id="displayName" name="displayName" th:value="${nickname}" required minlength="2" maxlength="20"
+  <ul class="list panel settings">
+    <li><button type="button" class="row-link" data-sheet="lang-sheet">
+      <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#globe}"/></svg>
+      <span class="grow" th:text="#{profile.language}">언어</span>
+      <span class="muted" th:text="${ko} ? '한국어' : 'English'">한국어</span>
+      <svg class="icon chev" aria-hidden="true"><use th:href="@{/img/icons.svg#right}"/></svg></button></li>
+  </ul>
+
+  <form th:if="${displayName != null}" method="post" th:action="@{/logout}" class="logout">
+    <button type="submit" class="btn quiet">
+      <svg class="icon sm" aria-hidden="true"><use th:href="@{/img/icons.svg#logout}"/></svg><span th:text="#{nav.logout}">로그아웃</span></button>
+  </form>
+</main>
+
+<!-- 닉네임 바꾸기 시트. 서버 검증 오류로 돌아오면 열린 채로 오류를 보여 준다 -->
+<th:block th:if="${displayName != null}">
+<div class="scrim" data-for="nickname-sheet" hidden></div>
+<section class="sheet" id="nickname-sheet" data-ui role="dialog" aria-modal="true" aria-labelledby="nickname-title" hidden
+         th:attr="data-open=${nicknameError != null} ? 'true' : null">
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="block-head"><h2 id="nickname-title" th:text="#{profile.nickname.edit}">닉네임 바꾸기</h2>
+    <button type="button" class="iconbtn" data-close th:aria-label="#{js.close}"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#x}"/></svg></button></div>
+  <form class="stack" method="post" th:action="@{/profile}" id="nickname-form" novalidate>
+    <label for="displayName" class="sr-only" th:text="#{profile.nickname}">닉네임</label>
+    <input id="displayName" name="displayName" th:value="${nickname}" th:data-current="${displayName}" required minlength="2" maxlength="20"
            autocomplete="nickname" aria-describedby="displayName-hint displayName-error"
            th:attr="aria-invalid=${nicknameError != null} ? 'true' : null">
     <p id="displayName-hint" class="field-hint" th:text="#{profile.nickname.hint}">새로 만드는 방부터 이 이름이 쓰여요.</p>
     <p id="displayName-error" class="field-error" role="alert" th:if="${nicknameError}" th:text="#{${nicknameError}}"></p>
-    <button type="submit" class="btn primary block" th:text="#{profile.save}">저장</button>
+    <button type="submit" class="btn primary block" id="nickname-save" th:text="#{profile.save}">저장</button>
   </form>
+</section>
+</th:block>
 
-  <section class="card">
-    <h2 class="h-small" th:text="#{profile.settings}">설정</h2>
-    <ul class="list menu-list">
-      <li><a class="row-link" th:href="@{/profile(lang=#{nav.language.target})}">
-        <span th:text="#{profile.language}">언어</span><span class="muted" th:text="#{nav.language}">English</span></a></li>
-      <li th:if="${displayName != null}"><a class="row-link" th:href="@{/me/lists}">
-        <span th:text="#{group.lists.title}">내 메뉴 목록</span><span class="chev" aria-hidden="true">›</span></a></li>
-    </ul>
-  </section>
+<!-- 언어 시트: 지금 언어에 표시, 고르면 그 언어로 다시 연다 -->
+<div class="scrim" data-for="lang-sheet" hidden></div>
+<section class="sheet" id="lang-sheet" data-ui role="dialog" aria-modal="true" aria-labelledby="lang-title" hidden
+         th:with="ko=${#locale.language != 'en'}">
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="block-head"><h2 id="lang-title" th:text="#{profile.language}">언어</h2>
+    <button type="button" class="iconbtn" data-close th:aria-label="#{js.close}"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#x}"/></svg></button></div>
+  <ul class="list choice-list">
+    <li><a class="row-link" th:href="@{/profile(lang='ko')}" lang="ko" th:attr="aria-current=${ko} ? 'true' : null">
+      <span class="grow">한국어</span><svg class="icon tick" aria-hidden="true" th:if="${ko}"><use th:href="@{/img/icons.svg#check}"/></svg></a></li>
+    <li><a class="row-link" th:href="@{/profile(lang='en')}" lang="en" th:attr="aria-current=${!ko} ? 'true' : null">
+      <span class="grow">English</span><svg class="icon tick" aria-hidden="true" th:if="${!ko}"><use th:href="@{/img/icons.svg#check}"/></svg></a></li>
+  </ul>
+</section>
 
-  <form th:if="${displayName != null}" method="post" th:action="@{/logout}">
-    <button type="submit" class="btn block" th:text="#{nav.logout}">로그아웃</button>
-  </form>
-</main>
 <p class="toast" role="status" th:if="${param.saved != null and displayName != null}" th:text="#{profile.saved}">닉네임을 저장했어요</p>
 <nav th:replace="~{fragments/layout :: tabbar('profile')}"></nav>
+<script th:src="@{/js/ui.js}" defer></script>
 <script th:src="@{/js/profile.js}" defer></script>
 </body>
 </html>

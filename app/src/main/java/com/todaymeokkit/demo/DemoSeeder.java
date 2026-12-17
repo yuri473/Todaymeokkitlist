@@ -61,7 +61,7 @@ public class DemoSeeder implements ApplicationRunner {
         Actor a = Actor.user(minji.getId()), b = Actor.user(junho.getId()), c = Actor.user(sua.getId());
 
         String groupId = groups.create(minji.getId(), "동아리용").id();
-        String token = groups.rotateInvite(minji.getId(), groupId);
+        String token = groups.rotateInvite(minji.getId(), groupId).token();
         groups.accept(junho.getId(), token);
         groups.accept(sua.getId(), token);
         groups.rotateInvite(minji.getId(), groupId); // 덤프에 쓸 수 있는 초대 토큰을 남기지 않는다

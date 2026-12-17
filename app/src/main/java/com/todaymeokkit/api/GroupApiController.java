@@ -35,7 +35,7 @@ public class GroupApiController {
 
     public record CreateRequest(String name) {}
     public record MenusRequest(List<String> menuIds) {}
-    public record InviteResponse(String token, String path) {}
+    public record InviteResponse(String token, String path, java.time.Instant expiresAt) {}
     public record AcceptRequest(String token) {}
     public record RecommendationRequest(String key, Integer position) {}
     public record CatalogItem(String id, String name, String nameEn, String category) {}
@@ -77,8 +77,9 @@ public class GroupApiController {
 
     @PostMapping("/api/groups/{id}/invites")
     public ResponseEntity<InviteResponse> invite(@AuthenticationPrincipal AccountPrincipal user, @PathVariable("id") String id) {
-        String token = groups.rotateInvite(user.getId(), id);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new InviteResponse(token, "/group-invites/" + token));
+        GroupService.IssuedInvite inv = groups.rotateInvite(user.getId(), id);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new InviteResponse(inv.token(), "/group-invites/" + inv.token(), inv.expiresAt()));
     }
 
     @PostMapping("/api/group-invites/accept")

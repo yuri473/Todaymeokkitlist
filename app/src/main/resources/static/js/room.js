@@ -47,6 +47,30 @@
     return e;
   }
   const button = (text, onclick, cls) => el('button', { type: 'button', class: 'btn ' + (cls || ''), text, onclick });
+  /** 아이콘(공통 스프라이트). 장식이므로 읽지 않는다. */
+  function icon(name, cls) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'icon' + (cls ? ' ' + cls : ''));
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '/img/icons.svg#' + name);
+    svg.append(use);
+    return svg;
+  }
+  /** 화면 머리: 큰 제목 + 회색 안내 (시안 .h1 + .lead) */
+  const stageHead = (title, lead, ...more) => el('div', { class: 'stage-head' },
+    el('h1', { class: 'h1', text: title }), lead ? el('p', { class: 'lead', text: lead }) : null, ...more);
+  /** 주 버튼 + 흐린 개수 (시안 '고르기 완료 2/3') */
+  function setLabel(btn, text, count) {
+    btn.replaceChildren(document.createTextNode(text));
+    if (count != null && count !== '') btn.append(el('span', { class: 'count', text: count }));
+  }
+  const meterEl = (ratio, id) => {
+    const fill = el('i');
+    fill.style.width = Math.round(100 * Math.max(0, Math.min(1, ratio))) + '%'; // CSP: style 속성 대신 CSSOM
+    return el('span', { class: 'meter', id, 'aria-hidden': 'true' }, fill);
+  };
   const setStatus = (msg) => { $('status').textContent = msg || ''; };
   /** 잠깐 보이는 비차단 안내 (도크 바로 위). 같은 안내를 연달아 눌러도 하나만 보인다. */
   function toast(msg) {
@@ -70,30 +94,18 @@
     if (revealHold && v.state !== 'GAME_REVEAL') { heldView = v; return; }
     view = v;
     root.dataset.state = v.state;
-    $('state-label').textContent = t('state.' + v.state);
-    // 세 단계 막대: 지난 단계는 차콜, 지금 단계는 노랑 (글자 단계 표시와 함께 쓴다)
-    const step = v.state === 'SUGGEST' ? 1 : v.state === 'VETO' ? 2 : ['LOBBY', 'CLOSED'].includes(v.state) ? 0 : 3;
-    $('steps').hidden = step === 0;
-    [...$('steps').children].forEach((s, i) => { s.className = i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''; });
     $('room-title').textContent = v.title;
     document.title = v.title;
-    $('member-count').textContent = t('members', { n: v.participantCount });
-    renderMembers(v);
+    const count = $('member-count');
+    count.lastElementChild.textContent = String(v.participantCount);
+    count.setAttribute('aria-label', t('members', { n: v.participantCount }));
     $('claim-banner').hidden = !v.self.canClaimHost;
 
     const isLobbyHost = v.state === 'LOBBY' && v.self.host;
-    $('settings').hidden = !isLobbyHost;
+    $('settings-open').hidden = !isLobbyHost;
+    if (!isLobbyHost) closeSettings();
     if (isLobbyHost && document.activeElement !== $('title-input')) $('title-input').value = v.title;
     if (isLobbyHost) { renderCsvList(v); loadGroups(v); }
-
-    const hasPhase = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state);
-    $('progress').hidden = !hasPhase;
-    if (hasPhase) {
-      const fill = el('span');
-      fill.style.width = Math.round(100 * v.submittedCount / Math.max(1, v.participantCount)) + '%'; // CSP: CSSOM
-      $('progress').replaceChildren(el('span', { text: t('progress', { done: v.submittedCount, total: v.participantCount }) }),
-        el('span', { class: 'progress-bar', 'aria-hidden': 'true' }, fill));
-    }
 
     if (draft.phaseId !== v.phaseId) {
       editing = false;
@@ -109,7 +121,14 @@
       renderStage(v);
     }
     renderActions(v);
-    if ($('wait-left')) $('wait-left').textContent = waitLeft(v); // 다른 사람 제출을 화면을 다시 그리지 않고 반영
+    renderSteps(v);
+    renderMembers(v); // 대기실·기다림 화면의 사람 목록 (있을 때만)
+    // 다른 사람 제출·입장을 화면을 다시 그리지 않고 반영
+    if ($('wait-left')) $('wait-left').textContent = waitLeft(v);
+    if ($('wait-meter')) $('wait-meter').firstChild.style.width = Math.round(100 * v.submittedCount / Math.max(1, v.participantCount)) + '%';
+    if ($('wait-count')) $('wait-count').textContent = t('progress', { done: v.submittedCount, total: v.participantCount });
+    if ($('start-note')) $('start-note').textContent = startNote(v);
+    if ($('people-count')) $('people-count').textContent = t('people.count', { n: v.participantCount });
     updateGameCounters(v);
     adjustPolling(v);
   }
@@ -189,6 +208,7 @@
     try {
       const { data } = await Api.post(R + '/menu-imports', form);
       $('csv-file').value = '';
+      $('csv-file').dispatchEvent(new Event('change'));
       csvBanner('ok', t('csv.added', { n: data.added.length }));
       stageKey = null;
       render(data.room);
@@ -203,20 +223,68 @@
     }
   }
 
+  const PHASE_STATES = ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'];
+
+  /**
+   * 방 안의 세 단계 막대와 글자 (시안 03~07): 지난 단계는 차콜, 지금 단계는 노랑.
+   * 오른쪽 글자는 제출 인원. 빼기 단계에서 고르는 중이면 '1/2'·'2/2', 이유 질문은 질문 수만큼 막대.
+   */
+  function renderSteps(v) {
+    const step = v.state === 'SUGGEST' || v.state === 'NO_SUGGESTIONS' ? 1 : v.state === 'VETO' ? 2
+      : ['LOBBY', 'CLOSED'].includes(v.state) ? 0 : 3;
+    const bar = $('steps');
+    const q = v.state === 'REASONS' && reasonSteps;
+    bar.hidden = step === 0;
+    $('step-label').hidden = step === 0 || !!q;
+    const n = q ? q.total : 3;
+    const now = q ? q.now : step;
+    if (bar.children.length !== n) bar.replaceChildren(...Array.from({ length: n }, () => el('span')));
+    bar.style.setProperty('--n', String(n)); // CSP: CSSOM
+    [...bar.children].forEach((s, i) => { s.className = i + 1 < now ? 'done' : i + 1 === now ? 'now' : ''; });
+    if (step === 0) return;
+    $('step-name').textContent = t('stepName.' + step);
+    const choosingVeto = v.state === 'VETO' && v.phase && (!v.self.submitted || editing);
+    $('step-count').textContent = choosingVeto ? (draft.vetoStep === 'EXCLUDE' ? '2/2' : '1/2')
+      : v.phase && PHASE_STATES.includes(v.state) ? t('progress', { done: v.submittedCount, total: v.participantCount }) : '';
+  }
+  let reasonSteps = null;
+
+  /** 사람 목록 (시안 02 '들어온 사람'): 이니셜·접속 점·방장/나 배지, 오른쪽에 접속 또는 제출 상태. */
   function renderMembers(v) {
+    const ul = $('people-list');
+    if (!ul) return;
     const counts = {};
     v.members.forEach((m) => { counts[m.nickname] = (counts[m.nickname] || 0) + 1; });
-    const showSubmit = !!v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state);
-    const ul = $('members');
+    const showSubmit = !!v.phase && PHASE_STATES.includes(v.state);
     ul.replaceChildren();
     for (const m of v.members) {
-      ul.append(el('li', null,
-        el('span', { class: 'dot ' + (m.online ? 'on' : 'off'), 'aria-label': m.online ? t('online') : t('offline') }),
-        el('span', { class: 'name', text: m.nickname + (counts[m.nickname] > 1 ? ' #' + m.joinOrder : '') }),
-        showSubmit ? el('span', { class: 'tag ' + (m.submitted ? 'done' : 'choosing'), text: t(m.submitted ? 'member.done' : 'member.choosing') }) : null,
-        m.host ? el('span', { class: 'tag host', text: t('host') }) : null,
-        m.id === v.self.participantId ? el('span', { class: 'tag', text: t('you') }) : null));
+      const me = m.id === v.self.participantId;
+      const state = showSubmit ? el('span', { class: 'state' + (m.submitted ? ' done' : ''), text: t(m.submitted ? 'member.done' : 'member.choosing') })
+        : el('span', { class: 'state', text: m.online ? t('online') : t('offline') });
+      ul.append(el('li', { class: 'who-row' },
+        el('span', { class: 'avatar' + (me ? ' me' : ''), 'aria-hidden': 'true', text: [...m.nickname][0] || '?' },
+          el('i', { class: 'dot' + (m.online ? '' : ' off') })),
+        el('span', { class: 'grow' }, el('b', { text: m.nickname + (counts[m.nickname] > 1 ? ' #' + m.joinOrder : '') }),
+          m.host ? el('span', { class: 'badge host', text: t('host') }) : null,
+          me ? el('span', { class: 'badge', text: t('you') }) : null),
+        state));
     }
+    // V4 §9: '더 올 친구가 있으면 기다려도 돼요' 줄은 위 초대 안내와 겹쳐서 뺐다
+  }
+  /** 사람 목록 묶음. render()가 내용을 채운다. */
+  const peopleBlock = (v) => el('section', { class: 'section' },
+    el('div', { class: 'block-head' }, el('h2', { class: 'h2', text: t('people.title') }),
+      el('span', { class: 'small muted', id: 'people-count', text: t('people.count', { n: v.participantCount }) })),
+    el('ul', { class: 'list panel people', id: 'people-list' }));
+
+  // 방 설정 시트 (방장·대기실)
+  function openSettings() {
+    $('settings').hidden = false; $('settings-scrim').hidden = false;
+    $('title-input').focus({ preventScroll: true });
+  }
+  function closeSettings() {
+    if ($('settings').hidden) return;
+    $('settings').hidden = true; $('settings-scrim').hidden = true;
   }
 
   function renderStage(v) {
@@ -238,7 +306,7 @@
   function renderActions(v) {
     const bar = $('actions');
     bar.replaceChildren(...primaryActions);
-    const canClose = v.self.host && v.phase && ['SUGGEST', 'VETO', 'CHOOSE', 'MAJORITY', 'FAILED', 'REASONS', 'RECOMMEND'].includes(v.state)
+    const canClose = v.self.host && v.phase && PHASE_STATES.includes(v.state)
       && v.submittedCount >= 1 && v.submittedCount < v.participantCount;
     if (canClose) bar.append(button(t('closeEarly'), () => confirmClose(v), 'quiet'));
   }
@@ -262,15 +330,17 @@
   }
 
   /**
-   * 제출 뒤 기다리는 화면 (UI-18): 완료 표시와 남은 인원이 먼저, 내 선택은 접어 둔 칩으로(나만 보임).
-   * groups: [{ label, items: [이름] }]. onEdit가 있으면 '내 선택 수정'.
+   * 제출 뒤 기다리는 화면 (시안 00 '제출 후 기다림' + UI-18): 완료 표시·제출 인원 막대가 먼저,
+   * 내 선택은 접어 둔 칩으로(나만 보임), 그 아래 사람별 제출 상태. groups: [{ label, items: [이름] }].
    */
   function waitScreen(stage, v, groups, onEdit, extra) {
-    stage.append(el('div', { class: 'wait-box' },
-      el('span', { class: 'wait-check', 'aria-hidden': 'true', text: '✓' }),
-      el('h2', { text: t('wait.title') }),
-      el('p', { class: 'muted', id: 'wait-left', text: waitLeft(v) })));
-    if (extra) stage.append(extra);
+    const panel = el('div', { class: 'panel wait' },
+      el('span', { class: 'seal', 'aria-hidden': 'true' }, icon('check')),
+      el('h1', { class: 'h1', text: t('wait.title') }),
+      el('p', { class: 'muted', id: 'wait-left', text: waitLeft(v) }),
+      meterEl(v.submittedCount / Math.max(1, v.participantCount), 'wait-meter'),
+      el('p', { class: 'count-line', id: 'wait-count', text: t('progress', { done: v.submittedCount, total: v.participantCount }) }));
+    if (extra) panel.append(extra);
     if (groups) {
       const box = el('details', { class: 'mine' }, el('summary', { text: t('wait.mine') }));
       const filled = groups.filter((g) => g.items.length);
@@ -279,10 +349,11 @@
         box.append(el('p', { class: 'mine-label', text: g.label }),
           el('div', { class: 'chips' }, ...g.items.map((name) => el('span', { class: 'mine-chip', text: name }))));
       }
-      stage.append(box);
+      panel.append(box);
     }
-    if (onEdit) stage.append(el('p', { class: 'muted small', text: t('lockedHint') }));
-    setActions(onEdit ? button(t('editBallot'), onEdit, 'primary block') : null);
+    if (onEdit) panel.append(el('p', { class: 'muted small', text: t('lockedHint') }));
+    stage.append(panel, peopleBlock(v));
+    setActions(onEdit ? button(t('editBallot'), onEdit, 'secondary block') : null);
   }
   function waitLeft(v) {
     const left = v.participantCount - v.submittedCount;
@@ -294,31 +365,49 @@
     renderActions(view);
   }
 
-  // ------------------------------------------------------------ 대기실
+  // ------------------------------------------------------------ 대기실 (시안 02)
+
+  function startNote(v) {
+    if (!v.self.host) return t('waitHost');
+    if (v.participantCount < minMembers) return t('startHint', { min: minMembers });
+    return t('startNote') + ' ' + t('startNow', { n: v.participantCount });
+  }
+
+  async function copy(text, ok) {
+    try { await navigator.clipboard.writeText(text); toast(ok); } catch (e) { toast(t('copyFailed')); }
+  }
 
   function stageLobby(stage, v) {
-    const canStart = v.participantCount >= minMembers;
-    const hint = !v.self.host ? t('waitHost') : canStart ? t('readyToStart') : t('startHint', { min: minMembers });
-    // 초대는 링크 복사가 먼저, 코드 원문은 접어 둔다 (UI-07)
-    const codeText = el('p', { class: 'invite-code plain', text: code });
-    const invite = el('details', { class: 'invite-details' }, el('summary', { text: t('invite.show') }), codeText,
-      button(t('invite.copyCode'), async () => {
-        try { await navigator.clipboard.writeText(code); toast(t('invite.codeCopied')); } catch (e) { toast(t('copyFailed')); }
-      }, 'small'));
-    stage.append(el('h2', { text: t('lobby.title') }), el('p', { class: 'muted', text: hint }));
-    if (v.self.host && canStart) stage.append(el('p', { class: 'muted small', text: t('startNote') }));
-    stage.append(invite);
+    // 초대: 링크 복사가 먼저, 코드는 접어 둔다 (시안 02, UI-07)
+    const summary = el('summary', null, el('span', { text: t('invite.show') }), icon('down'));
+    const codeBox = el('details', { class: 'code-toggle' }, summary,
+      el('div', { class: 'code-box' }, el('span', { class: 'small muted', text: t('invite.code') }), el('b', { class: 'code', text: code }),
+        el('button', { type: 'button', class: 'btn secondary small', onclick: () => copy(code, t('invite.codeCopied')) },
+          icon('copy', 'sm'), document.createTextNode(t('invite.copyCode')))));
+    codeBox.addEventListener('toggle', () => { summary.firstChild.textContent = t(codeBox.open ? 'invite.hide' : 'invite.show'); });
+    stage.append(el('section', { class: 'invite' },
+      el('h1', { class: 'h1', text: t('lobby.title') }), el('p', { class: 'lead', text: t('lobby.lead') }),
+      el('button', { type: 'button', class: 'btn primary block', onclick: () => copy(location.origin + '/join/' + code, t('copied')) },
+        icon('link'), document.createTextNode(t('invite.copyLink'))),
+      codeBox), peopleBlock(v));
     if (v.self.host) {
+      const csv = v.menus.filter((m) => m.origin === 'CSV').length;
+      const desc = [v.groupId ? t('lobby.menusGroup') : t('lobby.menusDefault')];
+      if (csv) desc.push(t('lobby.menusCsv', { n: csv }));
+      stage.append(el('div', { class: 'panel setting-row' },
+        el('span', { class: 'grow' }, el('b', { class: 'small', text: t('lobby.menus') }), el('span', { class: 'small muted', text: desc.join(', ') })),
+        button(t('lobby.change'), openSettings, 'quiet small')));
       const start = button(t('start'), () => act(() => Api.post(R + '/start', { stateVersion: view.stateVersion })), 'primary block');
       start.disabled = v.participantCount < minMembers;
-      setActions(start);
-    } else setActions();
+      setActions(start, el('p', { class: 'note-line', id: 'start-note', text: startNote(v) }));
+    } else setActions(el('p', { class: 'note-line', id: 'start-note', text: startNote(v) }));
   }
 
   // 사진이 준비되기 전에는 음식 이모지와 접시 색(food-art.js)으로 표시한다. 이름을 경로 세그먼트로만 인코딩한다.
   function menuPhoto(m) {
-    const placeholder = FoodArt.decorate(el('span', { class: 'menu-photo' }), m.name, m.category);
-    const img = el('img', { alt: '', loading: 'lazy' });
+    const placeholder = FoodArt.plate(el('span', { class: 'menu-photo' }));
+    // img는 불러온 뒤에야 화면에 붙으므로 loading=lazy를 쓰면 브라우저가 영영 불러오지 않는다.
+    const img = el('img', { alt: '' });
     img.addEventListener('load', () => { placeholder.replaceChildren(img); placeholder.classList.add('has-img'); });
     img.addEventListener('error', () => { img.remove(); });
     if (m.origin !== 'CUSTOM' && m.origin !== 'CSV') {
@@ -374,12 +463,11 @@
       return;
     }
     if (!GRID_TABS.includes(draft.category) && !EXTRA_TABS[draft.category]) draft.category = GRID_TABS[0];
-    stage.append(el('p', { text: t('suggest.lead') }));
 
     const total = () => draft.suggest.length + draft.custom.length;
     const dismissed = dismissedPast();
     const tabs = el('div', { class: 'chips tabs', role: 'tablist', 'aria-label': t('suggest.tabs') });
-    const grid = el('div', { class: 'menu-grid', role: 'tabpanel' });
+    const grid = el('div', { class: 'menu-grid', role: 'tabpanel', 'aria-label': t('suggest.tabs') });
     // 계열 펼치기: 화면 아래에서 올라오는 시트 (v1 시안). DOM은 카드 줄 바로 아래라 읽는 순서가 카드와 이어진다.
     const panel = el('section', { class: 'expand-panel sheet', hidden: true, role: 'dialog', 'aria-label': t('expand.title') });
     const scrim = el('div', { class: 'sheet-scrim', hidden: true, 'aria-hidden': 'true', onclick: () => closeFamily() });
@@ -392,7 +480,7 @@
       if (card) card.focus(); // 닫으면 연 카드로 포커스를 돌려준다
     }
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFamily(); });
-    const summary = el('div', { class: 'selected-summary', 'aria-live': 'polite' });
+    const summary = el('div', { class: 'picks', 'aria-live': 'polite', 'aria-label': t('wait.mySuggest') });
     const submit = button('', () => {
       const menus = draft.suggest.map((id) => ({ menuId: id })).concat(draft.custom);
       submitBallot(v, { menus });
@@ -440,14 +528,16 @@
       const picked = options.length ? pickedInFamily(m.family) : (draft.suggest.includes(m.id) ? m.id : null);
       const past = v.pastExcludedIds.includes(m.id) && !dismissed.has(m.id) && !draft.suggest.includes(m.id);
       // 내가 이 계열에서 다른 종류를 골랐으면 내 화면의 카드만 그 메뉴로 보인다 (UI-10, 서버의 기본 카드는 그대로)
+      // 시안 03: 계열 카드는 이름 그대로 두고 사진과 '물냉면 고름'으로 고른 종류를 보인다
       const shown = picked && picked !== m.id ? menuById(picked) || m : m;
+      const sub = options.length && picked ? el('span', { class: 'sub', text: t('expand.picked', { name: menuName(shown) }) })
+        : options.length ? el('span', { class: 'sub kinds' }, icon('stack', 'xs'), document.createTextNode(t('expand.kinds', { n: options.length }))) : null;
       return el('button', {
-        type: 'button', class: 'menu-card' + (past ? ' past-excluded' : '') + (extraClass ? ' ' + extraClass : ''),
+        type: 'button', class: 'menu-card' + (options.length ? ' family' : '') + (past ? ' past-excluded' : '') + (extraClass ? ' ' + extraClass : ''),
         'data-menu-id': m.id, 'aria-pressed': String(!!picked),
         'aria-expanded': options.length ? String(openFamily === m.family) : null, onclick,
-      }, menuPhoto(shown), el('span', { class: 'menu-name', text: menuName(shown) }),
-        options.length ? el('small', { class: 'expand-cue', text: t('expand.cue', { n: options.length }) }) : null,
-        past ? el('small', { class: 'past-label', text: t('pastExcluded') }) : null);
+      }, menuPhoto(shown), el('span', { class: 'menu-name', text: menuName(m) }), sub,
+        past ? el('span', { class: 'sub past-label', text: t('pastExcluded') }) : null);
     }
 
     function onCard(m) {
@@ -486,18 +576,23 @@
         }, menuPhoto(o), el('span', { class: 'menu-name', text: menuName(o) })));
       }
       panel.replaceChildren(el('span', { class: 'grabber', 'aria-hidden': 'true' }),
-        el('h3', { text: t('expand.title') }), list,
-        button(t('expand.close'), closeFamily, 'block'));
+        el('div', { class: 'block-head' }, el('h2', { class: 'h2', text: t('expand.title') }), el('span', { class: 'small muted', text: t('expand.one') })),
+        list, button(t('expand.ok'), closeFamily, 'primary block'));
       panel.hidden = false; scrim.hidden = false;
       if (sheetFor !== openFamily) { sheetFor = openFamily; panel.querySelector('button').focus({ preventScroll: true }); }
     }
 
     function renderTabs() {
-      tabs.replaceChildren(...visibleTabs().map((k) => el('button', {
-        type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(draft.category === k),
-        'aria-pressed': String(draft.category === k), text: t('tab.' + k),
-        onclick: () => { draft.category = k; refresh(); },
-      })));
+      // 탭 옆 숫자: 그 분류에서 내가 고른 개수 (시안 03 '한식 2')
+      const pickedIn = (k) => (k === 'ADDED' ? draft.custom.length : 0)
+        + draft.suggest.filter((id) => { const x = menuById(id); return x && homeOf(v, x).tab === k; }).length;
+      tabs.replaceChildren(...visibleTabs().map((k) => {
+        const n = pickedIn(k);
+        return el('button', {
+          type: 'button', class: 'chip', role: 'tab', 'aria-selected': String(draft.category === k),
+          'aria-pressed': String(draft.category === k), onclick: () => { draft.category = k; refresh(); },
+        }, document.createTextNode(t('tab.' + k)), n ? el('span', { class: 'n', text: String(n) }) : null);
+      }));
     }
 
     function renderGrid() {
@@ -506,33 +601,30 @@
       if (draft.category === 'ADDED') {
         for (const c of draft.custom) {
           cards.push(el('div', { class: 'menu-card static', 'aria-pressed': 'true' },
-            FoodArt.decorate(el('span', { class: 'menu-photo' }), c.customName), el('span', { class: 'menu-name', text: c.customName }),
-            el('small', { class: 'muted', text: t('add.customLabel') })));
+            FoodArt.plate(el('span', { class: 'menu-photo' })), el('span', { class: 'menu-name', text: c.customName }),
+            el('span', { class: 'sub', text: t('add.customLabel') })));
         }
       }
       grid.replaceChildren(...cards);
-      if (!cards.length) grid.append(el('p', { class: 'muted', text: t('suggest.emptyTab') }));
+      if (!cards.length) grid.append(el('p', { class: 'muted empty-note', text: t('suggest.emptyTab') }));
     }
 
     function renderSummary() {
-      summary.replaceChildren(el('strong', { text: t('suggest.selected', { n: total() }) }));
+      // 시안 03 하단: 고른 메뉴 칩(이름: 위치로 이동, ×: 해제) + 남은 칸 + '고르기 완료 n/3'
+      summary.replaceChildren();
+      const chip = (label, onShow, onRemove) => el('span', { class: 'pick-chip' },
+        el('button', { type: 'button', class: 'link', text: label, onclick: onShow }),
+        el('button', { type: 'button', class: 'remove', 'aria-label': t('suggest.remove', { name: label }), onclick: onRemove }, icon('x')));
       for (const id of draft.suggest) {
         const m = menuById(id);
-        if (!m) continue;
-        // 칩 이름: 위치로 이동·강조(해제 아님), ×: 해제만 (UX U06)
-        summary.append(el('span', { class: 'pick-chip' },
-          el('button', { type: 'button', class: 'link', text: menuName(m), onclick: () => reveal(m) }),
-          el('button', { type: 'button', class: 'remove', text: '×', 'aria-label': t('suggest.remove', { name: menuName(m) }),
-            onclick: () => unpick(id) })));
+        if (m) summary.append(chip(menuName(m), () => reveal(m), () => unpick(id)));
       }
-      draft.custom.forEach((choice) => {
-        summary.append(el('span', { class: 'pick-chip' },
-          el('button', { type: 'button', class: 'link', text: choice.customName,
-            onclick: () => { draft.category = 'ADDED'; refresh(); } }),
-          el('button', { type: 'button', class: 'remove', text: '×', 'aria-label': t('suggest.remove', { name: choice.customName }),
-            onclick: () => { draft.custom = draft.custom.filter((x) => x !== choice); refresh(); } })));
-      });
-      submit.textContent = total() ? t('suggest.submit', { n: total() }) : t('suggest.none');
+      draft.custom.forEach((choice) => summary.append(chip(choice.customName, () => { draft.category = 'ADDED'; refresh(); },
+        () => { draft.custom = draft.custom.filter((x) => x !== choice); refresh(); })));
+      const left = 3 - total();
+      if (left > 0 && total() > 0) summary.append(el('span', { class: 'pick-chip slot', text: t('suggest.slot', { n: left }) }));
+      summary.hidden = total() === 0;
+      if (total()) setLabel(submit, t('suggest.done'), total() + '/3'); else setLabel(submit, t('suggest.none'));
     }
 
     /** 메뉴 위치로 이동·스크롤·잠시 강조. 펼치기 후보면 그 계열 창을 연다. */
@@ -559,8 +651,8 @@
 
     // 모임 방: 지난번 선택했던 메뉴 최대 3개 (명세 §8, U05). 자동 선택 없음, 실제 기록 메뉴 그대로.
     const recentMenus = v.menus.filter((m) => m.origin === 'RECENT');
-    const recent = recentMenus.length ? el('section', { class: 'recent-strip', 'aria-label': t('recent.title') },
-      el('h3', { text: t('recent.title') }), el('div', { class: 'menu-grid three' })) : null;
+    const recent = recentMenus.length ? el('section', { class: 'recent', 'aria-label': t('recent.title') },
+      el('h2', { class: 'h2', text: t('recent.title') }), el('div', { class: 'menu-grid' })) : null;
     function renderRecent() {
       if (recent) recent.lastChild.replaceChildren(...recentMenus.map((m) => card(m, () => onCard(m))));
     }
@@ -569,8 +661,8 @@
       renderTabs(); renderGrid(); renderPanel(); renderSummary(); renderRecent();
     }
 
-    // 배치: 안내 → 검색 → 탭 → 카드 (UX U05)
-    stage.append(addMenuBox((choice) => {
+    // 배치: 제목·안내·검색 → 지난번 메뉴 → 탭 → 카드 (시안 03, UX U05)
+    const search = addMenuBox((choice) => {
       if (choice.menuId) {
         const m = menuById(choice.menuId);
         if (!m) return;
@@ -584,7 +676,9 @@
       draft.custom.push(choice);
       draft.category = 'ADDED';
       refresh();
-    }), ...(recent ? [recent] : []), tabs, grid);
+    });
+    stage.append(stageHead(t('suggest.title'), t('suggest.lead'), ...search), ...(recent ? [recent] : []),
+      el('section', { class: 'section' }, tabs, grid));
     refresh();
     // 선택 칩과 확정 버튼은 스크롤과 상관없이 하단 고정 영역에 (UX U02, U05)
     setActions(summary, submit);
@@ -593,7 +687,7 @@
   /** '다른 메뉴 추가': 카탈로그·별칭 검색 → 없으면 분류를 골라 직접 추가 */
   function addMenuBox(onPick) {
     const input = el('input', { type: 'search', maxlength: '60', placeholder: t('add.placeholder'), 'aria-label': t('add.placeholder') });
-    const results = el('ul', { class: 'list results', 'aria-live': 'polite' });
+    const results = el('ul', { class: 'add-results', 'aria-live': 'polite' });
     const category = el('select', { 'aria-label': t('add.category') },
       ...['KOREAN', 'CHINESE', 'JAPANESE', 'WESTERN', 'OTHER'].map((c) => el('option', { value: c, text: t('cat.' + c) })));
     let timer = null;
@@ -614,8 +708,8 @@
           }, 'link')));
         }
         if (!data.exactMatch) {
-          results.append(el('li', { class: 'muted small', text: t('add.noResult') }),
-            el('li', { class: 'row' }, category, button(t('add.custom', { name: q }), () => {
+          results.append(el('li', { class: 'hint', text: t('add.noResult') }),
+            el('li', { class: 'custom-row' }, category, button(t('add.custom', { name: q }), () => {
               onPick({ customName: q, category: category.value });
               input.value = ''; seq++; results.replaceChildren();
             }, 'small')));
@@ -628,13 +722,13 @@
       results.replaceChildren();
       timer = setTimeout(() => search(mySeq), 250);
     });
-    return el('details', { class: 'card', open: true }, el('summary', { text: t('add.title') }), input, results);
+    return [el('label', { class: 'field' }, icon('search'), input), results];
   }
 
   // ------------------------------------------------------------ 1차 빈 제안
 
   function stageNoSuggest(stage, v) {
-    stage.append(el('p', { text: t('noSuggest.lead') }));
+    stage.append(stageHead(t('noSuggest.lead')));
     if (v.self.host) {
       setActions(button(t('noSuggest.retry'), () => act(() => Api.post(R + '/suggestion-retries')), 'primary block'),
         button(t('noSuggest.end'), () => act(() => Api.post(R + '/end')), 'block'));
@@ -672,34 +766,37 @@
 
   function rerenderStage() { stageKey = null; render(view); window.scrollTo(0, 0); }
 
-  function opinionCard(m, pressed, label, onclick) {
-    return el('button', {
-      type: 'button', class: 'menu-card' + (pressed ? ' ' + label.cls : ''), 'data-menu-id': m.id,
-      'aria-pressed': String(pressed), onclick,
-    }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
-      el('small', { class: 'opinion-tag', text: pressed ? label.text : '' }));
+  /** 의견 카드: 별로는 흑백 + '별로' 띠, 꼭 빼기는 빨간 '빼' 도장 (시안 04·05). 상태는 모양·글자로도 알린다. */
+  function opinionCard(m, pressed, kind, onclick) {
+    const photo = menuPhoto(m);
+    const card = el('button', { type: 'button', class: 'menu-card no-sticker', 'data-menu-id': m.id, onclick },
+      photo, el('span', { class: 'menu-name', text: menuName(m) }));
+    card.setOn = (on) => {
+      card.className = 'menu-card no-sticker' + (on ? ' ' + kind : '');
+      card.setAttribute('aria-pressed', String(on));
+      photo.querySelectorAll('.meh-band, .stamp').forEach((x) => x.remove());
+      if (on && kind === 'disliked') photo.append(el('span', { class: 'meh-band', text: t('dislike.tag') }));
+      if (on && kind === 'excluded') photo.append(el('span', { class: 'stamp', 'aria-hidden': 'true' }, el('b', { text: t('exclude.stamp') })));
+    };
+    card.setOn(pressed);
+    return card;
   }
 
   function vetoDislikeStep(stage, v) {
     draft.vetoStep = 'DISLIKE';
-    stage.append(el('p', { class: 'step-label', text: t('dislike.step', { n: 1 }) }),
-      el('h2', { text: t('dislike.title') }), el('p', { class: 'muted', text: t('dislike.lead') }));
+    stage.append(stageHead(t('dislike.title'), t('dislike.lead')));
     const grid = el('div', { class: 'menu-grid opinion-grid' });
-    const label = { cls: 'disliked', text: t('dislike.tag') };
     for (const id of v.candidateIds) {
       const m = menuById(id);
-      if (v.mySuggestions.includes(id)) continue; // 내 제안은 고를 수 없으므로 보이지 않는다 (서버도 거부)
-      const card = opinionCard(m, draft.dislikes.includes(id), label, () => {
+      if (v.mySuggestions.includes(id)) continue; // 내 제안은 고를 수 없으므로 보이지 않는다 (UI-15, 서버도 거부)
+      const card = opinionCard(m, draft.dislikes.includes(id), 'disliked', () => {
         if (draft.dislikes.includes(id)) {
           draft.dislikes = draft.dislikes.filter((x) => x !== id);
           draft.excludes = draft.excludes.filter((x) => x !== id); // X ⊆ D 유지
         } else {
           draft.dislikes.push(id);
         }
-        const on = draft.dislikes.includes(id);
-        card.className = 'menu-card' + (on ? ' disliked' : '');
-        card.setAttribute('aria-pressed', String(on));
-        card.querySelector('.opinion-tag').textContent = on ? label.text : '';
+        card.setOn(draft.dislikes.includes(id));
         refresh();
       });
       grid.append(card);
@@ -712,36 +809,32 @@
     }, 'primary block');
     function refresh() {
       const n = draft.dislikes.length;
-      next.textContent = n ? t('dislike.next', { n }) : t('dislike.none');
+      // V4 §10/V2: 하나도 안 고르면 바로 제출되므로 '선택 없이 완료', 고르면 다음 단계로
+      setLabel(next, n ? t('dislike.go') : t('dislike.none'), n ? t('countN', { n }) : '');
     }
     refresh();
     setActions(next);
   }
 
   function vetoExcludeStep(stage, v) {
-    stage.append(el('p', { class: 'step-label', text: t('dislike.step', { n: 2 }) }),
-      el('h2', { text: t('exclude.title') }), el('p', { class: 'muted', text: t('exclude.lead') }),
-      el('p', { class: 'notice-box', text: t('exclude.warn') }));
+    stage.append(stageHead(t('exclude.title'), t('exclude.warn') + ' ' + t('exclude.lead')));
     const grid = el('div', { class: 'menu-grid opinion-grid' });
-    const label = { cls: 'excluded', text: t('exclude.tag') };
     for (const id of draft.dislikes) {
       const m = menuById(id);
-      const card = opinionCard(m, draft.excludes.includes(id), label, () => {
+      const card = opinionCard(m, draft.excludes.includes(id), 'excluded', () => {
         if (draft.excludes.includes(id)) draft.excludes = draft.excludes.filter((x) => x !== id);
         else draft.excludes.push(id);
-        const on = draft.excludes.includes(id);
-        card.className = 'menu-card' + (on ? ' excluded' : '');
-        card.setAttribute('aria-pressed', String(on));
-        card.querySelector('.opinion-tag').textContent = on ? label.text : '';
-        refresh();
+        card.setOn(draft.excludes.includes(id));
+        doneLabel();
       });
       grid.append(card);
     }
-    stage.append(grid);
+    stage.append(grid, el('p', { class: 'note' }, icon('info'), el('span', { text: t('veto.private') })));
 
-    const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'secondary');
-    const done = button(t('exclude.done'), () => submitVetoes(v), 'primary');
-    function refresh() { /* 0개·N개 모두 같은 '선택 완료' */ }
+    const back = button(t('exclude.back'), () => { draft.vetoStep = 'DISLIKE'; rerenderStage(); }, 'secondary back');
+    const done = button('', () => submitVetoes(v), 'primary');
+    function doneLabel() { done.textContent = t(draft.excludes.length ? 'exclude.done' : 'exclude.doneNone'); }
+    doneLabel();
     setActions(el('div', { class: 'dock-row' }, back, done));
   }
 
@@ -774,7 +867,7 @@
   }
   function familyCard(v, id, attrs) {
     const f = tiedFamily(v, id);
-    const kinds = f && f.menuIds.length > 1 ? el('small', { class: 'expand-cue', text: t('tie.kinds', { list: names(f.menuIds) }) }) : null;
+    const kinds = f && f.menuIds.length > 1 ? el('span', { class: 'sub', text: t('tie.kinds', { list: names(f.menuIds) }) }) : null;
     const tag = attrs && attrs.onclick ? 'button' : 'div';
     return el(tag, Object.assign({ class: 'menu-card' + (tag === 'div' ? ' static' : ''), 'data-menu-id': id },
       tag === 'button' ? { type: 'button' } : {}, attrs || {}),
@@ -787,9 +880,7 @@
   }
 
   function stageChoose(stage, v) {
-    stage.append(el('h2', { text: t('tie.title', { n: v.candidateIds.length }) }),
-      el('p', { class: 'muted', text: t('tie.lead') }), tiedGrid(v));
-    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
+    stage.append(stageHead(t('tie.title', { n: v.candidateIds.length }), t('tie.lead')), tiedGrid(v));
     const mine = v.myBallot && v.myBallot.method;
     const options = el('div', { class: 'method-options', role: 'group', 'aria-label': t('tie.methodLabel') });
     for (const m of ['REVOTE', 'RANDOM', 'END']) {
@@ -798,7 +889,8 @@
         onclick: () => { if (mine !== m) submitBallot(v, { method: m }); },
       }, el('strong', { text: t('tie.method.' + m) }), el('small', { text: t('tie.methodHint.' + m) })));
     }
-    stage.append(options, el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('tie.rule') }));
+    stage.append(el('section', { class: 'section' }, v.phaseDueAt ? deadlineEl(v.phaseDueAt) : null, options,
+      el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('tie.rule') })));
     setActions();
   }
 
@@ -809,8 +901,7 @@
       }, v.phaseDueAt ? deadlineEl(v.phaseDueAt) : null);
       return;
     }
-    stage.append(el('h2', { text: t('runoff.title') }), el('p', { class: 'muted', text: t('majority.lead') }));
-    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
+    stage.append(stageHead(t('runoff.title'), t('majority.lead'), v.phaseDueAt ? deadlineEl(v.phaseDueAt) : null));
     const cards = new Map();
     const grid = tiedGrid(v, (id) => ({
       'aria-pressed': String(draft.majority === id),
@@ -831,7 +922,7 @@
 
   /** 실패 화면: 실제 탈락 후보와 제안·일반 불호·절대 제외 인원, 재추천 여부 전원 투표 (30초). 이름·이유는 비공개. */
   function stageFailed(stage, v) {
-    stage.append(el('h2', { text: t('fail.title') }));
+    stage.append(stageHead(t('fail.title')));
     const list = el('div', { class: 'menu-grid fail-list' });
     stage.append(list);
     Api.get(R + '/result').then(({ data: r }) => {
@@ -845,11 +936,9 @@
         const reasons = excluded[id] || {};
         const count = (k) => (reasons[k] ? reasons[k].count : 0);
         list.append(el('div', { class: 'menu-card static' }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
-          el('small', { class: 'muted', text: t('fail.counts', { p: proposed[id] || 0, d: count('PREFERENCE'), x: count('CANNOT_EAT') }) })));
+          el('span', { class: 'sub', text: t('fail.counts', { p: proposed[id] || 0, d: count('PREFERENCE'), x: count('CANNOT_EAT') }) })));
       }
     }).catch(() => {});
-    stage.append(el('p', { class: 'lead', text: t('fail.ask') }));
-    if (v.phaseDueAt) stage.append(deadlineEl(v.phaseDueAt));
     const mine = v.myBallot && v.myBallot.method;
     const options = el('div', { class: 'method-options two', role: 'group', 'aria-label': t('fail.ask') });
     for (const m of ['RETRY', 'END']) {
@@ -858,7 +947,9 @@
         onclick: () => { if (mine !== m) submitBallot(v, { method: m }); },
       }, el('strong', { text: t('fail.method.' + m) })));
     }
-    stage.append(options, el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('fail.rule') }));
+    stage.append(el('section', { class: 'section' }, el('h2', { class: 'h2', text: t('fail.ask') }),
+      v.phaseDueAt ? deadlineEl(v.phaseDueAt) : null, options,
+      el('p', { class: 'muted small', text: mine ? t('tie.voted') : t('fail.rule') })));
     setActions();
   }
 
@@ -868,12 +959,13 @@
    */
   function stageReasons(stage, v) {
     const qs = v.reasonQuestions || [];
+    reasonSteps = null;
     if (v.self.submitted && !editing) {
       waitScreen(stage, v, null, qs.length ? () => { editing = true; stageKey = null; render(view); } : null);
       return;
     }
     if (!qs.length) {
-      stage.append(el('p', { class: 'muted', text: t('reason.none') }));
+      stage.append(stageHead(t('reason.doneTitle'), t('reason.none')));
       setActions();
       return;
     }
@@ -890,43 +982,46 @@
     const q = qs[step];
     const picked = draft.reasons[q.menuId] || (draft.reasons[q.menuId] = []);
     const strict = draft.strict[q.menuId] || (draft.strict[q.menuId] = []);
+    reasonSteps = { total: qs.length, now: step + 1 }; // 상단 막대를 질문 수만큼 (시안 06)
 
-    const bar = el('div', { class: 'segments', role: 'progressbar', 'aria-valuemin': '1', 'aria-valuemax': String(qs.length),
-      'aria-valuenow': String(step + 1), 'aria-label': t('reason.progress', { n: step + 1, total: qs.length }) });
-    qs.forEach((_, i) => bar.append(el('span', { class: i <= step ? 'on' : '' })));
     const m = menuById(q.menuId) || q;
-    stage.append(bar, el('p', { class: 'opinion-kind' }, el('span', { class: 'opinion-tag ' + q.opinion.toLowerCase(), text: t('reason.kind.' + q.opinion) })),
-      menuPhoto(m), el('h2', { class: 'reason-menu', text: menuName(q) }),
-      el('p', { class: 'muted small', text: t('reason.lead') }));
+    stage.append(el('section', { class: 'question', role: 'group', 'aria-label': t('reason.progress', { n: step + 1, total: qs.length }) },
+      el('span', { class: 'kind ' + q.opinion, text: t('reason.kind.' + q.opinion) }),
+      menuPhoto(m), el('h1', { class: 'h1', text: menuName(q) }),
+      el('p', { class: 'small muted', text: t('reason.lead') })));
 
-    const list = el('div', { class: 'reason-list', role: 'group', 'aria-label': menuName(q) });
+    const list = el('fieldset', { class: 'checks' }, el('legend', { class: 'sr-only', text: menuName(q) }));
     const next = button('', () => {
       if (step < qs.length - 1) { draft.reasonStep = step + 1; rerenderStage(); return; }
       const answers = qs.map((x) => ({ menuId: x.menuId, reasons: draft.reasons[x.menuId] || [], strict: draft.strict[x.menuId] || [] }))
         .filter((a) => a.reasons.length);
       draft.reasons = null;
+      reasonSteps = null;
       submitBallot(v, { answers });
-    }, 'primary block');
+    }, 'primary');
     const updateNext = () => {
       const last = step === qs.length - 1;
-      next.textContent = picked.length ? t(last ? 'reason.submitN' : 'reason.nextN', { n: picked.length }) : t(last ? 'reason.skipSubmit' : 'reason.skip');
+      if (picked.length) setLabel(next, t(last ? 'reason.send' : 'reason.next'), String(picked.length));
+      else next.textContent = t(last ? 'reason.skipSubmit' : 'reason.skip');
+    };
+    const check = (checked, text, cls) => {
+      const box = el('input', { type: 'checkbox', checked });
+      return [el('label', { class: 'check' + (cls ? ' ' + cls : '') }, box, el('span', { class: 'box', 'aria-hidden': 'true' }), el('span', { text })), box];
     };
     for (const o of q.options) {
-      const label = (EN && o.labelEn) ? o.labelEn : o.label;
-      const box = el('input', { type: 'checkbox', checked: picked.includes(o.reasonId) });
-      const row = el('label', { class: 'check-row' }, box, el('span', { text: label }));
-      const item = el('div', { class: 'reason-item' }, row);
+      const [row, box] = check(picked.includes(o.reasonId), (EN && o.labelEn) ? o.labelEn : o.label);
+      list.append(row);
       let sub = null;
       if (o.strictLabel) {
-        const subBox = el('input', { type: 'checkbox', checked: strict.includes(o.reasonId) });
-        sub = el('label', { class: 'check-row sub' }, subBox, el('span', { text: (EN && o.strictLabelEn) ? o.strictLabelEn : o.strictLabel }));
+        const [subRow, subBox] = check(strict.includes(o.reasonId), (EN && o.strictLabelEn) ? o.strictLabelEn : o.strictLabel, 'sub');
+        sub = subRow;
         sub.hidden = !picked.includes(o.reasonId);
         subBox.addEventListener('change', () => {
           const i = strict.indexOf(o.reasonId);
           if (subBox.checked && i < 0) strict.push(o.reasonId);
           if (!subBox.checked && i >= 0) strict.splice(i, 1);
         });
-        item.append(sub);
+        list.append(sub);
       }
       box.addEventListener('change', () => {
         const i = picked.indexOf(o.reasonId);
@@ -940,12 +1035,11 @@
         if (sub) sub.hidden = !box.checked;
         updateNext();
       });
-      list.append(item);
     }
     stage.append(list);
     updateNext();
-    const prev = step > 0 ? button(t('reason.prev'), () => { draft.reasonStep = step - 1; rerenderStage(); }, 'block') : null;
-    setActions(next, prev);
+    const prev = step > 0 ? button(t('reason.prev'), () => { draft.reasonStep = step - 1; rerenderStage(); }, 'secondary back') : null;
+    setActions(el('div', { class: 'dock-row' }, prev, next));
   }
 
   /** 그룹 제목: 한국어는 계산 시점 문구, 영어는 같은 근거로 만든 문장. */
@@ -977,35 +1071,38 @@
     const update = () => {
       cards.forEach((c, id) => c.setAttribute('aria-pressed', String(draft.suggest.includes(id))));
       allBox.checked = all.length > 0 && all.every((id) => draft.suggest.includes(id));
-      submit.textContent = t('recommend.submit', { n: draft.suggest.length });
+      setLabel(submit, t('recommend.done'), draft.suggest.length ? t('countN', { n: draft.suggest.length }) : '');
       submit.disabled = !draft.suggest.length;
     };
     allBox.addEventListener('change', () => { draft.suggest = allBox.checked ? [...all] : []; update(); });
-    stage.append(el('h2', { text: t('recommend.title') }), el('p', { text: t('recommend.lead') }),
-      el('div', { class: 'rec-head' }, el('p', { class: 'muted', text: t('recommend.pick') }),
-        el('label', { class: 'check-row' }, allBox, el('span', { text: t('recommend.all') }))));
+    // 시안 07: 제목·안내 → 전체 선택(오른쪽) → 이유 문장별 카드 묶음 → 확인 필요 안내
+    stage.append(stageHead(t('recommend.title'), t('recommend.lead') + ' ' + t('recommend.pick'),
+      el('label', { class: 'check select-all' }, allBox, el('span', { class: 'box', 'aria-hidden': 'true' }), el('span', { text: t('recommend.all') }))));
+    let anyCheck = false;
     for (const g of rec.groups) {
-      const grid = el('div', { class: 'menu-grid three' });
+      const grid = el('div', { class: 'menu-grid' });
       for (const c of g.cards) {
         const m = menuById(c.menuId);
         if (!m) continue;
         const unconfirmed = (EN ? c.unconfirmedEn : c.unconfirmed) || [];
+        if (unconfirmed.length) anyCheck = true;
         const card = el('button', { type: 'button', class: 'menu-card', 'aria-pressed': 'false', 'data-menu-id': c.menuId,
           onclick: () => {
             const i = draft.suggest.indexOf(c.menuId);
             if (i >= 0) draft.suggest.splice(i, 1); else draft.suggest.push(c.menuId);
             update();
-          } }, menuPhoto(m), el('strong', { text: menuName(m) }),
-        unconfirmed.length ? el('small', { class: 'confirm-note', text: t('recommend.confirm', { list: unconfirmed.join(', ') }) }) : null);
+          } }, menuPhoto(m), el('span', { class: 'menu-name', text: menuName(m) }),
+        unconfirmed.length ? el('span', { class: 'sub confirm-note', text: t('recommend.check', { list: unconfirmed.join(', ') }) }) : null);
         cards.set(c.menuId, card);
         grid.append(card);
       }
-      stage.append(el('section', { class: 'rec-group' }, el('h3', { text: groupTitle(g) }),
-        el('p', { class: 'muted small', text: groupExplanation(g) }), grid));
+      stage.append(el('section', { class: 'rec-group' }, el('h2', { class: 'h2', text: groupTitle(g) }),
+        el('p', { class: 'small muted', text: groupExplanation(g) }), grid));
     }
-    stage.append(el('p', { class: 'notice-box small', text: t('recommend.caution') }));
+    if (anyCheck) stage.append(el('p', { class: 'note' }, icon('info'), el('span', { text: t('recommend.note') })));
+    stage.append(el('p', { class: 'note' }, icon('info'), el('span', { text: t('recommend.caution') })));
     update();
-    setActions(submit, button(t('recommend.none'), () => { draft.suggest = []; submitBallot(v, { recommendationIds: [] }); }, 'block'));
+    setActions(submit, button(t('recommend.none'), () => { draft.suggest = []; submitBallot(v, { recommendationIds: [] }); }, 'quiet'));
   }
 
   // ------------------------------------------------------------ 3차 게임
@@ -1146,7 +1243,7 @@
     const count = el('p', { class: 'reveal-count', 'aria-live': 'assertive' });
     const canvas = el('canvas', { class: 'game-canvas', 'aria-label': winnerName, hidden: true });
     const result = el('p', { class: 'final-menu reveal-winner', hidden: true, text: t('reveal.winner', { name: winnerName }) });
-    stage.append(head, count, canvas, result);
+    stage.append(el('section', { class: 'reveal' }, head, count, canvas, result));
     setActions();
     const slices = r.wheel.map((x) => ({ label: label(x.menuId), weight: x.weight }));
     const idx = r.wheel.findIndex((x) => x.menuId === r.winnerId);
@@ -1213,15 +1310,20 @@
   // ------------------------------------------------------------ 결과
 
   async function stageClosed(stage, v) {
-    // 결과 행동 (U11, UI-26): 하단에는 '모임에 저장'(또는 '모임 보기')과 '홈으로'를 같은 크기로.
-    // 새 방은 홈에서 만들고, CSV는 결정 과정 아래 보조 행동으로 둔다.
+    // 결과 (시안 08·09): 위에는 결정된 메뉴가 주인공, 아래 dock에 저장·홈 행동. CSV는 결정 과정 아래 보조 링크.
     const account = root.dataset.account === 'true';
-    const save = v.self.host && !v.groupId
-      ? el('a', { class: 'btn primary', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') })
-      : v.self.host && v.groupId && account
-        ? el('a', { class: 'btn secondary', href: '/groups/' + encodeURIComponent(v.groupId), text: t('result.viewGroup') }) : null;
-    setActions(el('div', { class: 'dock-row' }, save,
-      el('a', { class: 'btn' + (save && save.classList.contains('primary') ? ' secondary' : ' primary'), href: '/', text: t('result.home') })));
+    const home = (cls) => el('a', { class: 'btn ' + cls, href: '/', text: t('result.home') });
+    if (v.self.host && !v.groupId) {
+      setActions(account ? el('p', { class: 'note-line', text: t('result.autoSaved') }) : null,
+        el('a', { class: 'btn primary block', href: '/me/rooms/' + encodeURIComponent(code) + '/save', text: t('saveMeetup') }),
+        home('quiet block'));
+    } else if (v.self.host && v.groupId && account) {
+      setActions(el('p', { class: 'saved' }, icon('check'), el('span', { text: t('result.savedGroup') })),
+        el('div', { class: 'dock-row' },
+          el('a', { class: 'btn secondary', href: '/groups/' + encodeURIComponent(v.groupId), text: t('result.viewGroup') }), home('primary')));
+    } else {
+      setActions(home('primary block'));
+    }
     const csvHref = account ? '/api/me/rooms/' + encodeURIComponent(code) + '/result.csv'
       : v.self.host ? R + '/result.csv' : null;
     let r;
@@ -1230,71 +1332,87 @@
       stage.append(button(t('retry'), () => { stage.replaceChildren(); stageClosed(stage, v); }, 'block'));
       return;
     }
-    const box = el('div', { class: 'result' });
+    const box = el('section', { class: 'result' });
     // 통합 결과 (RoomResults): 단독·공동 종료·전원/공동/부분 수용·미결정 (명세 §11)
     const res = r.result;
     const accepted = res && ['ALL_ACCEPTED', 'JOINT_ACCEPTED', 'PARTIAL_ACCEPTED'].includes(res.type);
     const itemName = (it) => (EN && it.nameEn) ? it.nameEn : it.name;
-    const photoOf = (it) => menuPhoto(menuById(it.menuId) || { name: it.photoName });
-    // 재추천 수용 인원 / 고정 N과 얇은 비율 막대 (U11 A안 정보 구조). 무응답은 수용이 아니다.
-    const share = (it) => {
-      const fill = el('span');
-      fill.style.width = Math.round(100 * it.accepted / Math.max(1, res.members)) + '%'; // CSP: style 속성 대신 CSSOM
-      return el('div', { class: 'share' },
-        el('p', { class: 'small', text: t('result.share', { n: it.accepted, total: res.members }) }),
-        el('span', { class: 'share-bar', role: 'img', 'aria-label': t('result.share', { n: it.accepted, total: res.members }) }, fill));
+    const photoOf = (it, cls) => {
+      const p = menuPhoto(menuById(it.menuId) || { name: it.photoName });
+      if (cls) p.classList.add(cls);
+      return p;
     };
-    if (res && res.type === 'ALL_ACCEPTED') {
+    const proposed = {};
+    for (const c of ((r.suggest && r.suggest.candidates) || [])) proposed[c.id] = c.count;
+    const votes = {};
+    for (const c of ((r.majority && r.majority.counts) || [])) votes[c.id] = c.count;
+    const sum = (ids, map) => ids.reduce((n, id) => n + (map[id] || 0), 0);
+    const idsOf = (it) => (it.menuIds && it.menuIds.length ? it.menuIds : [it.menuId]);
+    // 계열 결과: 고른 종류와 제안한 사람 수 (시안 08의 '물냉면 2명 · 비빔냉면 1명')
+    const variants = (it) => {
+      if (!it.family || !it.menuIds || it.menuIds.length < 2) return null;
+      const items = it.menuIds.filter((id) => proposed[id]).map((id) => el('li', null, el('b', { text: label(id) }),
+        document.createTextNode(' ' + t('people.count', { n: proposed[id] }))));
+      return items.length ? el('ul', { class: 'variants', 'aria-label': t('tie.kinds', { list: names(it.menuIds) }) }, ...items) : null;
+    };
+    // 숫자 요약: 실제로 저장된 값만 쓴다 (제안 수, 최종 투표 수, 함께 정한 사람)
+    const tally = (it) => {
+      const ids = idsOf(it);
+      const cells = [[sum(ids, proposed), t('tally.want')]];
+      if (r.majority) cells.push([sum(ids, votes), t('tally.votes')]);
+      cells.push([res.members || (r.suggest && r.suggest.members) || 0, t('tally.members')]);
+      const d = el('div', { class: 'tally', 'aria-label': itemName(it) }, ...cells.map(([n, l]) => el('div', null, el('b', { text: String(n) }), el('span', { text: l }))));
+      d.style.setProperty('--n', String(cells.length));
+      return d;
+    };
+    const choice = (it, withShare) => el('figure', { class: 'choice' }, photoOf(it),
+      el('figcaption', null, el('b', { text: itemName(it) }),
+        withShare ? el('span', { class: 'small muted', text: t('result.of', { n: it.accepted, total: res.members }) }) : null,
+        withShare ? meterEl(it.accepted / Math.max(1, res.members)) : null,
+        !withShare && it.family && it.menuIds.length > 1 ? el('span', { class: 'small muted', text: t('tie.kinds', { list: names(it.menuIds) }) }) : null));
+    if (res && (res.type === 'ALL_ACCEPTED' || (!accepted && res.items.length === 1))) {
+      // 단독 결정: '오늘의 메뉴' + 사진 + 이름이 화면의 주인공. 판정 방식은 결정 과정 안에서만 (UI-24)
       const it = res.items[0];
-      box.append(el('div', { class: 'result-hero' }, el('p', { class: 'kicker', text: t('result.decided') }), photoOf(it),
-        el('p', { class: 'final-menu', text: itemName(it) }),
-        el('p', { class: 'all-picked' }, el('span', { class: 'check-badge', 'aria-hidden': 'true', text: '✓' }),
-          document.createTextNode(t('result.allPicked', { n: res.members })))));
+      box.append(el('p', { class: 'kicker', text: t('result.decided') }), photoOf(it, 'hero-photo'),
+        el('h1', { class: 'dish', text: itemName(it) }));
+      const vs = variants(it);
+      if (vs) box.append(vs);
+      if (res.type === 'ALL_ACCEPTED') {
+        box.append(el('p', { class: 'saved' }, icon('check'), el('span', { text: t('result.allPicked', { n: res.members }) })));
+      } else if (it.accepted != null) {
+        box.append(el('p', { class: 'muted', text: t('result.accepted', { n: it.accepted, total: res.members }) }));
+      } else {
+        box.append(tally(it));
+      }
     } else if (accepted) {
       const two = res.items.length === 2;
       const unanimous = ((r.recommendation && r.recommendation.counts) || []).filter((c) => c.count === res.members).length;
-      box.append(el('h2', { class: 'result-title', text: t(two ? 'result.twoTitle' : 'result.type.PARTIAL_ACCEPTED') }));
+      box.append(el('h1', { class: 'h1', text: t(two ? 'result.twoTitle' : 'result.type.PARTIAL_ACCEPTED') }));
       if (two) {
-        box.append(el('p', { class: 'muted', text: res.type === 'JOINT_ACCEPTED'
+        box.append(el('p', { class: 'lead', text: res.type === 'JOINT_ACCEPTED'
           ? t(unanimous > 2 ? 'result.jointOfMany' : 'result.joint') : t('result.partial') }));
       }
-      const list = el('div', { class: 'result-items' + (two ? ' multi' : '') });
-      for (const it of res.items) {
-        list.append(el('div', { class: 'result-item accepted' }, photoOf(it), el('p', { class: 'final-menu', text: itemName(it) }), share(it)));
-      }
-      box.append(list);
-    } else if (res && res.items.length === 1) {
-      // 단독 결정: '오늘의 메뉴' + 사진 + 이름이 화면의 주인공. 판정 방식은 결정 과정 안에서만 (UI-24)
-      const it = res.items[0];
-      const hero = el('div', { class: 'result-hero' }, el('p', { class: 'kicker', text: t('result.decided') }), photoOf(it),
-        el('p', { class: 'final-menu', text: itemName(it) }));
-      if (it.family && it.menuIds.length > 1) hero.append(el('p', { class: 'muted small', text: t('tie.kinds', { list: names(it.menuIds) }) }));
-      if (it.accepted != null) hero.append(el('p', { class: 'muted', text: t('result.accepted', { n: it.accepted, total: res.members }) }));
-      box.append(hero);
+      box.append(el('div', { class: 'pair' + (two ? '' : ' many') }, ...res.items.map((it) => choice(it, true))));
     } else if (res && res.items.length) {
       // 공동 종료 등 여러 후보: 단독으로 만들지 않는다
-      box.append(el('h2', { class: 'result-title', text: t('result.type.' + res.type) }));
-      const list = el('div', { class: 'result-items multi' });
-      for (const it of res.items) {
-        const card = el('div', { class: 'result-item' }, photoOf(it), el('p', { class: 'final-menu', text: itemName(it) }));
-        if (it.family && it.menuIds.length > 1) card.append(el('p', { class: 'muted small', text: t('tie.kinds', { list: names(it.menuIds) }) }));
-        list.append(card);
-      }
-      box.append(list);
+      box.append(el('h1', { class: 'h1', text: t('result.type.' + res.type) }),
+        el('div', { class: 'pair' + (res.items.length === 2 ? '' : ' many') }, ...res.items.map((it) => choice(it, false))));
     } else {
       // 미결정: 중립 식기 표시, 가짜 음식 없음 (U11)
-      box.append(el('div', { class: 'undecided' }, el('span', { class: 'undecided-icon', 'aria-hidden': 'true', text: '🍽' }),
-        el('h2', { text: t('result.undecided') })),
-      el('p', { class: 'final-reason muted', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
+      box.classList.add('undecided');
+      box.append(el('span', { class: 'plate', 'aria-hidden': 'true' }, icon('plate')),
+        el('h1', { class: 'h1', text: t('result.undecided') }),
+        el('p', { class: 'lead', text: t('result.reason.' + (r.closeReason || 'NO_SUGGESTIONS')) }));
     }
     if (r.closeReason === 'RECOMMENDATION_FAILED' || r.closeReason === 'ALL_VETOED') {
-      box.append(el('p', { class: 'notice-box', text: t('recommend.alternative') }));
+      box.append(el('p', { class: 'note' }, icon('info'), el('span', { text: t('recommend.alternative') })));
     }
     stage.append(box);
     const process = processDetails(r, res);
     if (process) stage.append(process);
     if (csvHref) {
-      stage.append(el('p', { class: 'result-more' }, el('a', { href: csvHref, download: '', class: 'csv-link', text: t('csv.download') })));
+      stage.append(el('p', { class: 'result-more' }, el('a', { href: csvHref, download: '', class: 'csv-link' },
+        icon('download'), el('span', { text: t('csv.download') }))));
     }
   }
 
@@ -1310,11 +1428,7 @@
       const photo = menuPhoto(m || { name: x.name });
       photo.classList.add('thumb');
       const name = el('span', { class: 'grow' }, el('b', { text: ref(x) }));
-      if (bar != null) {
-        const fill = el('span');
-        fill.style.width = Math.round(100 * bar) + '%'; // CSP: CSSOM
-        name.append(el('span', { class: 'share-bar', 'aria-hidden': 'true' }, fill));
-      }
+      if (bar != null) name.append(meterEl(bar));
       return el('li', { class: 'proc-row' }, photo, name, el('span', { class: 'proc-count', text: right }));
     };
     const section = (title, meta, ...content) => el('section', { class: 'proc-step' },
@@ -1430,10 +1544,12 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     watchDock();
-    $('copy-link').textContent = t('copyLink');
+    $('back-home').setAttribute('aria-label', t('result.home'));
+    $('settings-open').setAttribute('aria-label', t('settings'));
+    $('settings-close').setAttribute('aria-label', t('close'));
+    $('settings-title').textContent = t('settings');
     $('claim-lead').textContent = t('claimLead');
     $('claim-btn').textContent = t('claim');
-    $('settings-summary').textContent = t('settings');
     $('title-label').textContent = t('titleLabel');
     $('settings-save').textContent = t('save');
     $('group-label').textContent = t('room.group');
@@ -1442,12 +1558,20 @@
     $('csv-sample').textContent = t('csv.sample');
     $('csv-file-label').textContent = t('csv.file');
     $('csv-upload').textContent = t('csv.upload');
+    $('csv-help-title').textContent = t('csv.help');
+    const showFile = () => {
+      const f = $('csv-file').files[0];
+      $('csv-file-name').textContent = f ? f.name : t('csv.noFile');
+      $('csv-upload').disabled = !f;
+    };
+    $('csv-file').addEventListener('change', showFile);
+    showFile();
     $('csv-form').addEventListener('submit', uploadCsv);
 
-    $('copy-link').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.origin + '/join/' + code); toast(t('copied')); }
-      catch (e) { toast(t('copyFailed')); }
-    });
+    $('settings-open').addEventListener('click', openSettings);
+    $('settings-close').addEventListener('click', closeSettings);
+    $('settings-scrim').addEventListener('click', closeSettings);
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeSettings(); });
     $('claim-btn').addEventListener('click', () => act(() => Api.post(R + '/host-claims'), t('claimed')));
     $('settings-form').addEventListener('submit', (ev) => {
       ev.preventDefault();
