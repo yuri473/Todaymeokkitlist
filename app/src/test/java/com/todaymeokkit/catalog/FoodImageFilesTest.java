@@ -41,14 +41,16 @@ class FoodImageFilesTest {
         List<Row> rows = worklist();
         assertThat(rows).hasSize(223);
         Set<String> files = files();
-        Set<String> approved = rows.stream().filter(r -> r.status().equals("APPROVED")).map(r -> r.key() + ".webp").collect(Collectors.toSet());
-        assertThat(files).isEqualTo(approved); // 권리 확인된 사진만, 메뉴마다 하나씩
+        Set<String> withPhoto = rows.stream().filter(r -> !r.status().equals("UNSECURED")).map(r -> r.key() + ".webp").collect(Collectors.toSet());
+        assertThat(files).isEqualTo(withPhoto); // 목록에 기록된 사진만, 메뉴마다 하나씩
         for (Row r : rows) {
-            assertThat(r.status()).as(r.key()).isIn("APPROVED", "UNSECURED");
+            assertThat(r.status()).as(r.key()).isIn("APPROVED", "USER_PROVIDED", "UNSECURED");
             if (r.status().equals("APPROVED")) {
                 assertThat(r.sourceUrl()).as(r.key()).startsWith("https://");
                 assertThat(r.license()).as(r.key()).isIn("CC BY 2.0", "CC BY-SA 2.0", "CC0 1.0"); // NC·ND 금지
                 assertThat(r.attribution()).as(r.key()).isNotBlank();
+            } else if (r.status().equals("USER_PROVIDED")) { // 팀원이 직접 모은 사진: 출처 확인 전까지 표시를 남긴다
+                assertThat(r.attribution()).as(r.key()).startsWith("사용자 제공 사진");
             } else {
                 assertThat(r.sourceUrl() + r.license() + r.attribution()).as(r.key()).isEmpty();
             }
