@@ -1,30 +1,84 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
-<head th:replace="~{fragments/layout :: head(#{duel.title})}"></head>
-<body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="container page-narrow" id="duel-entry">
-  <div class="page-head"><p class="kicker" th:text="#{tab.game}">게임</p><h1 th:text="#{duel.title}">메뉴 배틀</h1>
-    <p class="muted" th:text="#{duel.lead}">고민 중인 메뉴를 하나씩 응원하고, 실력 게임으로 대결해요. 이긴 사람이 응원한 메뉴로 정해요.</p></div>
-  <div class="home-tray" aria-hidden="true"><span class="menu-photo" data-food="버거"></span><span class="menu-photo stamped" data-food="피자"></span><span class="menu-photo" data-food="치킨"></span><span class="menu-photo" data-food="타코"></span></div>
-  <div class="stack-actions">
-    <form id="create-form" class="stack" novalidate>
-      <label for="nickname" th:text="#{duel.nickname}">닉네임</label>
-      <input id="nickname" name="nickname" th:value="${defaultNickname}" minlength="2" maxlength="20" autocomplete="nickname" required
-             aria-describedby="nickname-error">
+<head th:replace="~{fragments/arcade :: head(#{duel.title})}"></head>
+<body class="arcade">
+<div th:replace="~{fragments/arcade :: bg}"></div>
+<!-- 메뉴 배틀 시작: 제목 → 방법 고르기 → 플레이어 준비. 단계는 주소의 #mode·#ready로 바꿔 뒤로 가기가 통한다. -->
+<main class="ac-app" id="duel-entry">
+
+  <!-- 제목 화면 -->
+  <section class="ac-screen title-screen" id="step-title">
+    <div class="title-top">
+      <a class="lang-link" th:href="@{/(lang=#{nav.language.target})}" th:data-lang="#{nav.language.target}" th:text="#{nav.language}">English</a>
+    </div>
+    <h1 class="ac-logo" th:aria-label="#{arcade.logo.label}">
+      <span th:text="#{arcade.logo.top}">MENU</span><span th:text="#{arcade.logo.bottom}">BATTLE</span>
+      <small th:text="#{arcade.logo.sub}">오늘 뭐 먹지 한 판 승부</small>
+    </h1>
+    <div class="title-scene" aria-hidden="true">
+      <div class="hero left"><svg class="spr"><use th:href="@{/img/arcade/sprites.svg#chicken}"/></svg></div>
+      <div class="vs-burst">VS</div>
+      <div class="hero right"><svg class="spr"><use th:href="@{/img/arcade/sprites.svg#pizza}"/></svg></div>
+    </div>
+    <div class="title-actions">
+      <a class="ac-btn big block" href="#mode" id="play-btn" th:text="#{arcade.play}">PLAY</a>
+      <a class="text-btn center" th:href="@{/}" th:text="#{duel.home}">홈으로</a>
+    </div>
+  </section>
+
+  <!-- 방법 고르기 -->
+  <section class="ac-screen" id="step-mode" hidden>
+    <header class="ac-hud">
+      <a class="ac-btn dark icon-btn" href="#" th:aria-label="#{arcade.back}"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-back}"/></svg></a>
+      <p class="hud-title" th:text="#{duel.title}">메뉴 배틀</p><span class="hud-spacer"></span>
+    </header>
+    <h2 class="display center" th:text="#{arcade.mode.title}">어떻게 시작할까요?</h2>
+    <div class="mode-list">
+      <a class="ac-btn mode-card" href="#ready" id="mode-create">
+        <span class="mode-icon"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#crown}"/></svg></span>
+        <span><b th:text="#{arcade.mode.create}">새 배틀방 만들기</b><small th:text="#{arcade.mode.createSub}">내가 방장이 되어 친구를 초대해요</small></span>
+      </a>
+      <div class="px join-box">
+        <button type="button" class="ac-btn purple mode-card" id="mode-join" aria-expanded="false" aria-controls="join-form">
+          <span class="mode-icon"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-link}"/></svg></span>
+          <span><b th:text="#{arcade.mode.join}">친구 방 들어가기</b><small th:text="#{arcade.mode.joinSub}">받은 초대 링크나 코드를 넣어요</small></span>
+        </button>
+        <form class="join-row" id="join-form" method="get" th:action="@{/duels/join}" hidden>
+          <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
+          <input class="ac-input" id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off" required aria-describedby="code-error">
+          <button type="submit" class="ac-btn small" th:text="#{home.join}">입장</button>
+        </form>
+        <p class="ac-error" id="code-error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
+      </div>
+    </div>
+    <p class="note center" th:text="#{duel.noRecord}">게임 결과는 내 기록이나 모임 기록에 남지 않아요.</p>
+  </section>
+
+  <!-- 플레이어 준비 -->
+  <section class="ac-screen" id="step-ready" hidden>
+    <header class="ac-hud">
+      <a class="ac-btn dark icon-btn" href="#mode" th:aria-label="#{arcade.back}"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-back}"/></svg></a>
+      <p class="hud-title" th:text="#{arcade.mode.create}">새 배틀방 만들기</p><span class="hud-spacer"></span>
+    </header>
+    <form id="create-form" class="px ready-hero" novalidate>
+      <h2 class="ready-title" th:text="#{arcade.ready.title}">PLAYER READY?</h2>
+      <span class="avatar-big" id="ready-avatar"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#avatar}"/></svg></span>
+      <div id="name-fixed" th:hidden="${#strings.isEmpty(defaultNickname)}">
+        <p class="name-plate" id="name-show" th:text="${defaultNickname}"></p>
+        <button type="button" class="text-btn" id="name-change" th:text="#{arcade.ready.change}">이름 바꾸기</button>
+      </div>
+      <div class="field" id="name-edit" th:hidden="${not #strings.isEmpty(defaultNickname)}">
+        <label for="nickname" th:text="#{duel.nickname}">닉네임</label>
+        <input class="ac-input" id="nickname" name="nickname" th:value="${defaultNickname}" minlength="2" maxlength="20" autocomplete="nickname" required
+               aria-describedby="nickname-rule nickname-error">
+        <p class="note" id="nickname-rule" th:text="#{arcade.ready.rule}">이름은 2~20자</p>
+      </div>
       <p class="field-error" id="nickname-error" role="alert" hidden></p>
-      <button type="submit" class="btn primary block" th:text="#{duel.create}">배틀방 만들기</button>
+      <p class="lead" th:text="#{arcade.ready.lead}">배틀에서 보일 이름이에요</p>
+      <button type="submit" class="ac-btn big block" th:text="#{duel.create}">배틀방 만들기</button>
     </form>
-    <form class="join" method="get" th:action="@{/duels/join}">
-      <label for="code" class="sr-only" th:text="#{home.join.placeholder}">초대 링크 또는 코드</label>
-      <input id="code" name="code" th:placeholder="#{home.join.placeholder}" maxlength="200" autocomplete="off" required>
-      <button type="submit" class="btn" th:text="#{home.join}">입장</button>
-    </form>
-    <p class="error" role="alert" th:if="${param.joinError}" th:text="#{home.join.error}"></p>
-  </div>
-  <p class="muted small" th:text="#{duel.noRecord}">게임 결과는 내 기록이나 모임 기록에 남지 않아요.</p>
+  </section>
 </main>
-<nav th:replace="~{fragments/layout :: tabbar('game')}"></nav>
 <script th:src="@{/js/duel.js}" defer></script>
 </body>
 </html>
