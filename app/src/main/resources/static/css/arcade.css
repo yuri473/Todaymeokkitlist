@@ -286,6 +286,9 @@ body.arcade {
 .pl-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
 .pl-name b { font: 700 15px/1.25 var(--display); overflow-wrap: anywhere; }
 .pl-menu { display: block; width: 100%; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-menu .spr { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; color: var(--green); }
+.pl-menu.picking { color: var(--gold); }
+.pl-menu.picking::after { content: '…'; animation: blink 1s steps(1, end) infinite; }
 .tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; font: 700 11px/1.2 var(--display); color: #2b1400; background: var(--gold); }
 .tag.me { background: var(--cyan); color: #00222c; }
 .tag .spr { width: 11px; height: 11px; }
@@ -299,12 +302,14 @@ body.arcade {
 .chip.off::before { content: ''; width: 8px; height: 8px; background: var(--red); }
 .chip.live { color: var(--cyan); }
 .chip.live::before { content: ''; width: 8px; height: 8px; background: var(--cyan); animation: blink .5s steps(1, end) infinite; }
-.invite-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 12px; }
+.invite-row { display: grid; gap: 4px; margin-top: 12px; }
 .invite-row .ac-btn { white-space: nowrap; }
-.code-box { display: grid; gap: 2px; padding: 6px 10px; background: #0f0726;
-  box-shadow: 0 -2px 0 var(--line), 0 2px 0 var(--line), -2px 0 0 var(--line), 2px 0 0 var(--line); }
-.code-box span { font: 700 11px/1.2 var(--display); color: var(--ink-3); }
-.code-box b { font: 700 17px/1.2 var(--display); color: var(--cyan); letter-spacing: .08em; }
+/* 방 코드: 작은 한 줄, 눌러서 복사 */
+.code-line { display: flex; justify-content: center; align-items: baseline; gap: 6px; min-height: 36px; padding: 6px 4px; background: none; border: 0;
+  cursor: pointer; white-space: nowrap; font: 700 12px/1.2 var(--display); color: var(--ink-3); }
+.code-line b { font: 700 13px/1.2 var(--display); color: var(--ink-2); letter-spacing: .06em; }
+.code-line .copy { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+.code-line:hover b, .code-line:hover .copy { color: var(--cyan); }
 
 /* ------------------------------------------------------------ 하단 행동 영역 */
 .ac-dock { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
@@ -312,6 +317,11 @@ body.arcade {
 .ac-dock-inner { max-width: calc(var(--col) - 28px); margin: 0 auto; display: grid; gap: 10px; }
 .dock-reason { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--ink); line-height: 1.45; }
 .dock-reason .spr { width: 16px; height: 16px; margin-top: 3px; color: var(--gold); }
+/* 참가자의 대기 판: 누를 수 없는 버튼 대신 상태만 보인다 */
+.dock-reason.plate { align-items: center; justify-content: center; min-height: 64px; padding: 12px 14px; text-align: center; background: #120830;
+  font: 700 14px/1.4 var(--display); box-shadow: 0 -3px 0 var(--line), 0 3px 0 var(--line), -3px 0 0 var(--line), 3px 0 0 var(--line); }
+.dock-reason.plate .spr { margin-top: 0; }
+.dock-reason.plate .loader { flex: none; }
 .dock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .dock-row.wide { grid-template-columns: auto 1fr; }
 
