@@ -119,7 +119,7 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
 - [x] 4. 게임: 룰렛·자동 핀볼·사다리타기·5초 맞추기 + 독립 모드 (T10–T12, T15 게임)
 - [x] 5. 평가 기능 (T13–T16)
   - [x] CSV 후보 업로드·결과 CSV 다운로드 (T14)
-  - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전, 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
+  - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전(발급 후 24시간 유효), 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
   - [x] Menu Data Builder: 식약처 통합식품영양성분정보 354,831행 → 메뉴 723개, MySQL 반영·재실행 변경 0 (T16) — [data-builder/README.md](data-builder/README.md), [data/sources.md](data/sources.md)
   - [x] 영어 UI 최종 점검: 서버 오류·폼·CSV 행 오류까지 번역(i18n/server-en.tsv), 독립 게임도 앱 언어를 따름
   - [x] 보안 마무리: 방 만들기·입장 IP당 1분 20회 제한, 없는 경로는 404 오류 화면(오류 ID), 로그에 초대 토큰 가림

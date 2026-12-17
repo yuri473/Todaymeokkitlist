@@ -32,7 +32,7 @@
     const body = node('span', 'grow');
     body.append(node('b', null, room.title),
       node('span', 'small muted', t('state.' + room.state) + (room.host ? ' · ' + t('host') : '')));
-    a.append(FoodArt.decorate(node('span', 'menu-photo thumb'), room.title), body, chev());
+    a.append(FoodArt.plate(node('span', 'menu-photo thumb')), body, chev());
     li.append(a);
     return li;
   }

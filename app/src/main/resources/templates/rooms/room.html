@@ -45,14 +45,16 @@
   <section class="csv-box" aria-labelledby="csv-title">
     <h3 id="csv-title"></h3>
     <form id="csv-form" class="stack">
-      <!-- 시안 C4: 고르기 칸 · 줄별 오류와 전체 롤백 안내 · 성공 띠 -->
-      <div class="upload-box">
-        <label for="csv-file"><b id="csv-file-label"></b></label>
-        <input type="file" id="csv-file" name="file" accept=".csv,text/csv">
-        <p class="small" id="csv-hint"></p>
-        <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a>
+      <!-- 시안 C4 + UX V4 §10: 파일 고르기 버튼과 고른 파일 이름 · 샘플 · 접힌 형식 안내 · 올리기 -->
+      <div class="file-pick">
+        <input type="file" id="csv-file" name="file" class="file-input" accept=".csv,text/csv" aria-describedby="csv-file-name">
+        <label for="csv-file" class="btn secondary small"><b id="csv-file-label"></b></label>
+        <span class="small muted" id="csv-file-name"></span>
       </div>
-      <button type="submit" class="btn block" id="csv-upload"></button>
+      <details class="csv-help"><summary class="small" id="csv-help-title"></summary>
+        <p class="small muted" id="csv-hint"></p>
+        <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a></details>
+      <button type="submit" class="btn primary block" id="csv-upload" disabled></button>
     </form>
     <div id="csv-result" aria-live="polite">
       <p class="banner" id="csv-banner" hidden></p>
