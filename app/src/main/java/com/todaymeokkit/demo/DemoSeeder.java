@@ -61,7 +61,7 @@ public class DemoSeeder implements ApplicationRunner {
         Actor a = Actor.user(minji.getId()), b = Actor.user(junho.getId()), c = Actor.user(sua.getId());
 
         String groupId = groups.create(minji.getId(), "동아리용").id();
-        String token = groups.rotateInvite(minji.getId(), groupId);
+        String token = groups.rotateInvite(minji.getId(), groupId).token();
         groups.accept(junho.getId(), token);
         groups.accept(sua.getId(), token);
         groups.rotateInvite(minji.getId(), groupId); // 덤프에 쓸 수 있는 초대 토큰을 남기지 않는다
@@ -105,17 +105,21 @@ public class DemoSeeder implements ApplicationRunner {
         voting.submit(b, code, v.phaseId(), new BallotInput(null, List.of(), null));
         v = voting.submit(c, code, v.phaseId(), new BallotInput(null, List.of(), null)).room();
         if ("CLOSED".equals(v.state())) return;
-        if ("FAILED".equals(v.state()) || majority.isEmpty()) {
-            voting.chooseMethod(a, code, "END");
+        if ("FAILED".equals(v.state())) {         // 재추천 여부도 전원 투표 (명세 §9.4)
+            for (Actor p : new Actor[] {a, b, c}) v = voting.submit(p, code, v.phaseId(), new BallotInput(null, null, null, null, null, "END")).room();
             return;
         }
-        v = voting.chooseMethod(a, code, "MAJORITY");
-        Map<String, String> after = names(v);
+        // 공동 최고 계열: 세 명 모두 방식 투표 (명세 §9.3). 결선 표가 없으면 공동 종료.
         Actor[] people = {a, b, c};
+        String method = majority.isEmpty() ? "END" : "REVOTE";
+        for (Actor p : people) {
+            v = voting.submit(p, code, v.phaseId(), new BallotInput(null, null, null, null, null, method)).room();
+        }
+        if (!"MAJORITY".equals(v.state())) return;
+        Map<String, String> after = names(v);
         for (int i = 0; i < people.length; i++) {
             v = voting.submit(people[i], code, v.phaseId(), new BallotInput(null, null, v.candidateIds().contains(after.get(majority.get(i))) ? after.get(majority.get(i)) : v.candidateIds().get(0))).room();
         }
-        if ("CHOOSE".equals(v.state())) voting.chooseMethod(a, code, "END");
     }
 
     private static BallotInput suggest(RoomView v, List<String> picks) {

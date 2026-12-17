@@ -45,7 +45,7 @@ class MenuCatalogTest {
         for (int i = 0; i < found.size(); i++) {
             CatalogSnapshot.Menu m = expected.get(i);
             assertThat(found.get(i)).isEqualTo(
-                    new MenuCatalog.Found(m.canonicalKey(), m.nameKo(), m.nameEn(), m.legacyCategory(), null));
+                    new MenuCatalog.Found(m.canonicalKey(), m.nameKo(), m.nameEn(), m.legacyCategory(), null, m.familyKey()));
         }
         assertThat(found.get(0).name()).isEqualTo("떡볶이"); // 정확히 일치가 먼저
     }
@@ -62,7 +62,7 @@ class MenuCatalogTest {
     void resolveUsesNamesAndAliasesIgnoringSpaces() {
         MenuCatalog finder = finder();
         assertThat(finder.resolve("돈까스")).contains(
-                new MenuCatalog.Found("돈가스", "돈가스", "Pork cutlet", MenuCategory.JAPANESE, null));
+                new MenuCatalog.Found("돈가스", "돈가스", "Pork cutlet", MenuCategory.JAPANESE, null, "tonkatsu"));
         assertThat(finder.resolve("마라 샹궈")).get().extracting(MenuCatalog.Found::canonicalKey).isEqualTo("마라샹궈");
         assertThat(finder.resolve("우리집특제비빔국수")).isEmpty();
         assertThat(finder.resolve(" ")).isEmpty();

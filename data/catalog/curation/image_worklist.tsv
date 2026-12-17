@@ -1,0 +1,224 @@
+menu_key	name_ko	family_id	display_category	priority	proposed_path	status	source_url	license	attribution
+pork-belly-01	삼겹살	pork-belly	한식	P1_FIXED	images/foods/pork-belly-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+galbi-01	갈비	galbi	한식	P3_SEARCH	images/foods/galbi-01.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/17769167963	CC BY 2.0	"""•양념 갈비• Yangnyeom Galbi | Marinated Galbi Korean Grilled Beef Ribs"" by debbietingzon is licensed under CC BY 2.0."
+galbi-02	돼지갈비	galbi	한식	P2_FAMILY	images/foods/galbi-02.webp	APPROVED	https://www.flickr.com/photos/35468144810@N01/4493553778	CC BY 2.0	"""Spicy Korean Pork Spare Ribs (Dwaeji Galbi)"" by Girl Interrupted Eating is licensed under CC BY 2.0."
+galbi-03	소갈비	galbi	한식	P2_FAMILY	images/foods/galbi-03.webp	APPROVED	https://www.flickr.com/photos/30760976@N04/7370384782	CC BY-SA 2.0	"""Kalbi ―Korean BBQ Short Ribs 🐮 🍚 🐄"" by anokarina is licensed under CC BY-SA 2.0."
+jeyuk-01	제육볶음	jeyuk	한식	P2_FAMILY	images/foods/jeyuk-01.webp	APPROVED	https://www.flickr.com/photos/51035729853@N01/4630695299	CC BY 2.0	"""Jeyuk bokkeum"" by Kimtaro is licensed under CC BY 2.0."
+bulgogi-01	불고기	bulgogi	한식	P2_FAMILY	images/foods/bulgogi-01.webp	APPROVED	https://www.flickr.com/photos/13518023@N03/5442852728	CC BY-SA 2.0	"""Korean bulgogi (불고기) and assorted side dishes (반찬)"" by michaelseangallagher is licensed under CC BY-SA 2.0."
+dakgalbi-01	닭갈비	dakgalbi	한식	P2_FAMILY	images/foods/dakgalbi-01.webp	APPROVED	https://www.flickr.com/photos/7765825@N03/4334283388	CC BY 2.0	"""닭갈비"" by bigbirdz is licensed under CC BY 2.0."
+bossam-01	보쌈	bossam	한식	P2_FAMILY	images/foods/bossam-01.webp	APPROVED	https://www.flickr.com/photos/42438955@N05/4618280268	CC BY-SA 2.0	"""BOSSAM, napa wraps with pork"" by KOREA.NET - Official page of the Republic of Korea is licensed under CC BY-SA 2.0."
+jokbal-01	족발	jokbal	한식	P2_FAMILY	images/foods/jokbal-01.webp	APPROVED	https://www.flickr.com/photos/73479994@N00/52931123306	CC BY 2.0	"""geumeum jokbal"" by lazy fri13th is licensed under CC BY 2.0."
+gopchang-01	곱창구이	gopchang	한식	P2_FAMILY	images/foods/gopchang-01.webp	APPROVED	https://www.flickr.com/photos/73479994@N00/52129322795	CC BY 2.0	"""sonukjung gopchang"" by lazy fri13th is licensed under CC BY 2.0."
+gopchang-02	곱창볶음	gopchang	한식	P2_FAMILY	images/foods/gopchang-02.webp	UNSECURED			
+duck-01	오리구이	duck	한식	P2_FAMILY	images/foods/duck-01.webp	UNSECURED			
+gukbap-01	국밥	gukbap	한식	P3_SEARCH	images/foods/gukbap-01.webp	APPROVED	https://www.flickr.com/photos/73479994@N00/46154170224	CC BY 2.0	"""yeongjin gukbap"" by lazy fri13th is licensed under CC BY 2.0."
+gukbap-02	돼지국밥	gukbap	한식	P1_FIXED	images/foods/gukbap-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+gukbap-03	순대국밥	gukbap	한식	P1_FIXED	images/foods/gukbap-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+gukbap-04	콩나물국밥	gukbap	한식	P3_SEARCH	images/foods/gukbap-04.webp	APPROVED	https://www.rawpixel.com/image/3337769/free-photo-image-bean-sprout-cc0-creative-commons	CC0 1.0	"""Kongnamul-gukbap (soybean sprout soup rice)"" is marked with CC0 1.0."
+kimchi-stew-01	김치찌개	kimchi-stew	한식	P1_FIXED	images/foods/kimchi-stew-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+doenjang-01	된장찌개	doenjang	한식	P2_FAMILY	images/foods/doenjang-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3327400231	CC BY-SA 2.0	"""된장 찌개 Doenjang jigae - Hello Cook AUD9"" by avlxyz is licensed under CC BY-SA 2.0."
+sundubu-01	순두부찌개	sundubu	한식	P2_FAMILY	images/foods/sundubu-01.webp	APPROVED	https://www.flickr.com/photos/55254782@N00/4617714761	CC BY 2.0	"""Soondubu"" by madmarv00 is licensed under CC BY 2.0."
+gamjatang-01	감자탕	gamjatang	한식	P2_FAMILY	images/foods/gamjatang-01.webp	APPROVED	https://www.flickr.com/photos/99958070@N02/11251558963	CC BY-SA 2.0	"""Gamjatang (pork bone soup)"" by travel oriented is licensed under CC BY-SA 2.0."
+budae-01	부대찌개	budae	한식	P2_FAMILY	images/foods/budae-01.webp	APPROVED	https://www.flickr.com/photos/32201475@N07/3171482115	CC BY 2.0	"""부대찌개 (Budae Jjigae)"" by iGELig is licensed under CC BY 2.0."
+samgyetang-01	삼계탕	samgyetang	한식	P2_FAMILY	images/foods/samgyetang-01.webp	APPROVED	https://www.flickr.com/photos/14671121@N03/15748456820	CC BY-SA 2.0	"""Samgyetang"" by knittymarie is licensed under CC BY-SA 2.0."
+yukgaejang-01	육개장	yukgaejang	한식	P2_FAMILY	images/foods/yukgaejang-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/2195051360	CC BY-SA 2.0	"""Yuk Gae Jang - Oriental Spoon"" by avlxyz is licensed under CC BY-SA 2.0."
+galbitang-01	갈비탕	galbitang	한식	P2_FAMILY	images/foods/galbitang-01.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/20210922920	CC BY 2.0	"""•갈비탕 | Galbitang• Korean beef short rib stew"" by debbietingzon is licensed under CC BY 2.0."
+seolleongtang-01	설렁탕	seolleongtang	한식	P2_FAMILY	images/foods/seolleongtang-01.webp	APPROVED	https://www.rawpixel.com/image/6024352/photo-image-public-domain-hand-person	CC0 1.0	"""Seolleongtang beef bone soup, food"" is marked with CC0 1.0."
+gomtang-01	곰탕	seolleongtang	한식	P2_FAMILY	images/foods/gomtang-01.webp	APPROVED	https://www.flickr.com/photos/58876504@N02/6245268966	CC BY-SA 2.0	"""Gomtang"" by Rowan Peter is licensed under CC BY-SA 2.0."
+bibimbap-01	비빔밥	bibimbap	한식	P3_SEARCH	images/foods/bibimbap-01.webp	APPROVED	https://www.flickr.com/photos/61056459@N05/7862312676	CC BY 2.0	"""Bibimbap"" by KFoodaddict is licensed under CC BY 2.0."
+bibimbap-02	육회비빔밥	bibimbap	한식	P2_FAMILY	images/foods/bibimbap-02.webp	APPROVED	https://www.flickr.com/photos/49399018@N00/15004166875	CC BY 2.0	"""Bibimbap with raw beef and seongiguk beef blood soup at restaurant that has been around since 1927 Jinju Korea"" by amanderson2 is licensed under CC BY 2.0."
+bibimbap-03	돌솥비빔밥	bibimbap	한식	P3_SEARCH	images/foods/bibimbap-03.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/543866063	CC BY-SA 2.0	"""Dolsot Bibimbap - Stone Bowl Bibimbap - Kimchi and Bab"" by avlxyz is licensed under CC BY-SA 2.0."
+ssambap-01	쌈밥	ssambap	한식	P2_FAMILY	images/foods/ssambap-01.webp	APPROVED	https://www.flickr.com/photos/27284887@N03/7104658995	CC BY 2.0	"""Ssambap for linner"" by seafaringwoman is licensed under CC BY 2.0."
+baekban-01	백반	baekban	한식	P2_FAMILY	images/foods/baekban-01.webp	APPROVED	https://www.flickr.com/photos/13518023@N03/6408629667	CC BY-SA 2.0	"""생선구의 백반 Lunch set"" by michaelseangallagher is licensed under CC BY-SA 2.0."
+pot-rice-01	솥밥	pot-rice	한식	P2_FAMILY	images/foods/pot-rice-01.webp	APPROVED	https://www.flickr.com/photos/42438955@N05/25705650592	CC BY-SA 2.0	"""Yeongyang_Dolsotbap_2016_07"" by KOREA.NET - Official page of the Republic of Korea is licensed under CC BY-SA 2.0."
+naengmyeon-01	냉면	naengmyeon	한식	P3_SEARCH	images/foods/naengmyeon-01.webp	APPROVED	https://www.flickr.com/photos/42438955@N05/4437642578	CC BY-SA 2.0	"""mul-naengmyeon, Chilled Buckwheat Noodle Soup"" by KOREA.NET - Official page of the Republic of Korea is licensed under CC BY-SA 2.0."
+naengmyeon-02	물냉면	naengmyeon	한식	P2_FAMILY	images/foods/naengmyeon-02.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4194232237	CC BY-SA 2.0	"""Mul Naengmyeon - Holmes Korea AUD13.50"" by avlxyz is licensed under CC BY-SA 2.0."
+naengmyeon-03	비빔냉면	naengmyeon	한식	P2_FAMILY	images/foods/naengmyeon-03.webp	APPROVED	https://www.flickr.com/photos/42438955@N05/4594769498	CC BY-SA 2.0	"""Bibim-naengmyeon Spicy Mixed Buckwheat Noodles"" by KOREA.NET - Official page of the Republic of Korea is licensed under CC BY-SA 2.0."
+naengmyeon-04	회냉면	naengmyeon	한식	P3_SEARCH	images/foods/naengmyeon-04.webp	APPROVED	https://www.flickr.com/photos/63669472@N00/5153166517	CC BY 2.0	"""회냉면"" by eekim is licensed under CC BY 2.0."
+kalguksu-01	칼국수	kalguksu	한식	P2_FAMILY	images/foods/kalguksu-01.webp	APPROVED	https://www.flickr.com/photos/66172503@N00/8647027285	CC BY 2.0	"""오늘 저녁 만찬은 칼국수 한 그릇 김치 두 접시 #Seoul #Kalguksu #Korean #Style #Handmade #Knife-cut #Noodles #Kimchi #Food"" by IchStyle is licensed under CC BY 2.0."
+guksu-01	잔치국수	guksu	한식	P2_FAMILY	images/foods/guksu-01.webp	APPROVED	https://www.flickr.com/photos/61056459@N05/7603859406	CC BY 2.0	"""Janchi Guksu [잔치 국수]"" by KFoodaddict is licensed under CC BY 2.0."
+bibimguksu-01	비빔국수	bibimguksu	한식	P2_FAMILY	images/foods/bibimguksu-01.webp	APPROVED	https://www.flickr.com/photos/68147320@N02/48060011972	CC BY 2.0	"""Kimchi bibim guksu with pork belly"" by T.Tseng is licensed under CC BY 2.0."
+makguksu-01	막국수	makguksu	한식	P2_FAMILY	images/foods/makguksu-01.webp	UNSECURED			
+sujebi-01	수제비	sujebi	한식	P2_FAMILY	images/foods/sujebi-01.webp	APPROVED	https://www.flickr.com/photos/13518023@N03/6337292480	CC BY-SA 2.0	"""Samchungdong Sujaebi"" by michaelseangallagher is licensed under CC BY-SA 2.0."
+jjimdak-01	찜닭	jjimdak	한식	P2_FAMILY	images/foods/jjimdak-01.webp	APPROVED	https://www.flickr.com/photos/20081689@N00/5385657048	CC BY 2.0	"""Andong Jjimdak"" by OriginalJo is licensed under CC BY 2.0."
+nakgopsae-01	낙곱새	nakgopsae	한식	P2_FAMILY	images/foods/nakgopsae-01.webp	UNSECURED			
+gejang-01	간장게장	gejang	한식	P2_FAMILY	images/foods/gejang-01.webp	APPROVED	https://www.flickr.com/photos/68147320@N02/11763196895	CC BY 2.0	"""Ganjang gejang"" by T.Tseng is licensed under CC BY 2.0."
+gejang-02	양념게장	gejang	한식	P2_FAMILY	images/foods/gejang-02.webp	APPROVED	https://www.flickr.com/photos/68147320@N02/30357019030	CC BY 2.0	"""Yangnyeom gejang (spicy raw marinated crab)"" by T.Tseng is licensed under CC BY 2.0."
+dakbokkeumtang-01	닭볶음탕	dakbokkeumtang	한식	P2_FAMILY	images/foods/dakbokkeumtang-01.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/9358818052	CC BY 2.0	"""닭볶음탕 (Spicy Braised Chicken)"" by debbietingzon is licensed under CC BY 2.0."
+seafood-jjim-01	해물찜	seafood-jjim	한식	P2_FAMILY	images/foods/seafood-jjim-01.webp	UNSECURED			
+seafood-jjim-02	아귀찜	seafood-jjim	한식	P2_FAMILY	images/foods/seafood-jjim-02.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/520127897	CC BY-SA 2.0	"""agu jim"" by stu_spivack is licensed under CC BY-SA 2.0."
+galbijjim-01	갈비찜	galbijjim	한식	P2_FAMILY	images/foods/galbijjim-01.webp	APPROVED	https://www.flickr.com/photos/68147320@N02/11763939446	CC BY 2.0	"""Galbi Jjim"" by T.Tseng is licensed under CC BY 2.0."
+jajangmyeon-01	짜장면	jajangmyeon	중식	P1_FIXED	images/foods/jajangmyeon-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+jajangmyeon-02	간짜장	jajangmyeon	중식	P1_FIXED	images/foods/jajangmyeon-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+jajangmyeon-03	쟁반짜장	jajangmyeon	중식	P3_SEARCH	images/foods/jajangmyeon-03.webp	UNSECURED			
+jjamppong-01	짬뽕	jjamppong	중식	P2_FAMILY	images/foods/jjamppong-01.webp	APPROVED	https://www.flickr.com/photos/15853051@N00/4628114277	CC BY-SA 2.0	"""짬뽕."" by dalcrose is licensed under CC BY-SA 2.0."
+tantan-01	탄탄면	tantan	중식	P2_FAMILY	images/foods/tantan-01.webp	APPROVED	https://www.flickr.com/photos/68029429@N00/2585682779	CC BY 2.0	"""Dan Dan Noodles 20080617"" by tkudo is licensed under CC BY 2.0."
+chinese-fried-noodle-01	중식볶음면	chinese-fried-noodle	중식	P2_FAMILY	images/foods/chinese-fried-noodle-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3946211423	CC BY-SA 2.0	"""上海粗炒面 Shanghai Fried Noodle - Shanghai Noodle AUD8"" by avlxyz is licensed under CC BY-SA 2.0."
+chinese-fried-rice-01	중식볶음밥	chinese-fried-rice	중식	P2_FAMILY	images/foods/chinese-fried-rice-01.webp	APPROVED	https://www.flickr.com/photos/36217063@N00/3299070653	CC BY-SA 2.0	"""chinese fried rice"" by bvalium is licensed under CC BY-SA 2.0."
+japchaebap-01	잡채밥	japchaebap	중식	P2_FAMILY	images/foods/japchaebap-01.webp	UNSECURED			
+jajangbap-01	짜장밥	jajangbap	중식	P2_FAMILY	images/foods/jajangbap-01.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/9065865732	CC BY 2.0	"""First try cooking 짜장밥, 성공! ㅎㅎ"" by debbietingzon is licensed under CC BY 2.0."
+tangsuyuk-01	탕수육	tangsuyuk	중식	P1_FIXED	images/foods/tangsuyuk-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+tangsuyuk-02	꿔바로우	tangsuyuk	중식	P1_FIXED	images/foods/tangsuyuk-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+kkanpunggi-01	깐풍기	kkanpunggi	중식	P2_FAMILY	images/foods/kkanpunggi-01.webp	UNSECURED			
+shrimp-chinese-01	깐쇼새우	shrimp-chinese	중식	P2_FAMILY	images/foods/shrimp-chinese-01.webp	UNSECURED			
+shrimp-chinese-02	크림새우	shrimp-chinese	중식	P3_SEARCH	images/foods/shrimp-chinese-02.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/2159730410	CC BY-SA 2.0	"""mayonnaise shrimp"" by stu_spivack is licensed under CC BY-SA 2.0."
+shrimp-chinese-03	깐풍새우	shrimp-chinese	중식	P3_SEARCH	images/foods/shrimp-chinese-03.webp	UNSECURED			
+menbosha-01	멘보샤	menbosha	중식	P3_SEARCH	images/foods/menbosha-01.webp	APPROVED	https://www.flickr.com/photos/38102750@N06/14091402056	CC BY 2.0	"""Chef Ming Tsai Shrimp Toast Recipe"" by Breville USA is licensed under CC BY 2.0."
+malatang-01	마라탕	malatang	중식	P1_FIXED	images/foods/malatang-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+hotpot-01	훠궈	hotpot	중식	P2_FAMILY	images/foods/hotpot-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4119028293	CC BY-SA 2.0	"""Spicy and Plain Soup, Lamb, Beef - Little Lamb Hot Pot"" by avlxyz is licensed under CC BY-SA 2.0."
+wonton-01	완탕	wonton	중식	P3_SEARCH	images/foods/wonton-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/521426140	CC BY-SA 2.0	"""Wonton Soup - David and Camy Noodle Restaurant"" by avlxyz is licensed under CC BY-SA 2.0."
+malaxiangguo-01	마라샹궈	malaxiangguo	중식	P2_FAMILY	images/foods/malaxiangguo-01.webp	APPROVED	https://www.flickr.com/photos/47096663@N06/9346740703	CC BY-SA 2.0	"""麻辣香锅"" by RRRRRRLee is licensed under CC BY-SA 2.0."
+mapo-01	마파두부	mapo	중식	P2_FAMILY	images/foods/mapo-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3881397682	CC BY-SA 2.0	"""麻婆豆腐饭 Mapo Tofu - Sichuan House AUD8.50"" by avlxyz is licensed under CC BY-SA 2.0."
+mapo-02	마파두부덮밥	mapo	중식	P2_FAMILY	images/foods/mapo-02.webp	APPROVED	https://www.flickr.com/photos/81497476@N00/30349132355	CC BY-SA 2.0	"""Mapo tofu rice bowl at Matsuya, Mitaka"" by nakashi is licensed under CC BY-SA 2.0."
+gochujapchae-01	고추잡채	gochujapchae	중식	P3_SEARCH	images/foods/gochujapchae-01.webp	UNSECURED			
+lamb-skewer-01	양꼬치	lamb-skewer	중식	P2_FAMILY	images/foods/lamb-skewer-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4407962091	CC BY-SA 2.0	"""Xinjiang Lamb Skewers - Ayiguli 323 Fast Food AUD2 each"" by avlxyz is licensed under CC BY-SA 2.0."
+dim-sum-01	딤섬	dim-sum	중식	P2_FAMILY	images/foods/dim-sum-01.webp	APPROVED	https://www.flickr.com/photos/40057528@N00/2299493370	CC BY-SA 2.0	"""Dim Sum in Atlanta"" by Clevergrrl is licensed under CC BY-SA 2.0."
+dim-sum-02	샤오롱바오	dim-sum	중식	P3_SEARCH	images/foods/dim-sum-02.webp	APPROVED	https://www.flickr.com/photos/99958070@N02/9892065666	CC BY-SA 2.0	"""Tin Tai Fung Xiaolongbao"" by travel oriented is licensed under CC BY-SA 2.0."
+dongpo-01	동파육	dongpo	중식	P2_FAMILY	images/foods/dongpo-01.webp	APPROVED	https://www.flickr.com/photos/87117631@N00/14245314571	CC BY 2.0	"""Su Dongpo pork appetizer at Bund Shanghai"" by Gary Soup is licensed under CC BY 2.0."
+yusansul-01	유산슬	yusansul	중식	P3_SEARCH	images/foods/yusansul-01.webp	UNSECURED			
+sushi-01	초밥	sushi	일식	P1_FIXED	images/foods/sushi-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+sushi-02	연어초밥	sushi	일식	P1_FIXED	images/foods/sushi-02.webp	APPROVED	https://www.flickr.com/photos/74105777@N00/30956824	CC BY 2.0	"""Salmon sushi"" by adactio is licensed under CC BY 2.0."
+sushi-03	모둠초밥	sushi	일식	P1_FIXED	images/foods/sushi-03.webp	APPROVED	https://www.flickr.com/photos/91188380@N05/16030426923	CC BY 2.0	"""Oka Sushi - Assorted Sushi"" by elsie.hui is licensed under CC BY 2.0."
+sashimi-01	사시미	sashimi	일식	P2_FAMILY	images/foods/sashimi-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/14883328479	CC BY-SA 2.0	"""sashimi"" by stu_spivack is licensed under CC BY-SA 2.0."
+seafood-bowl-01	연어덮밥	seafood-bowl	일식	P2_FAMILY	images/foods/seafood-bowl-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3822793096	CC BY-SA 2.0	"""Soy marinated salmon on rice - Zuke don and mini udon lunch set - Jugemu + Shimbashi AUD20"" by avlxyz is licensed under CC BY-SA 2.0."
+seafood-bowl-02	카이센동	seafood-bowl	일식	P2_FAMILY	images/foods/seafood-bowl-02.webp	APPROVED	https://www.flickr.com/photos/78564745@N05/21498068162	CC0 1.0	"""Japanese food, Sashimi, Kaisendon"" by tppay is marked with CC0 1.0."
+gyudon-01	규동	gyudon	일식	P2_FAMILY	images/foods/gyudon-01.webp	APPROVED	https://www.flickr.com/photos/22539273@N00/9493194182	CC BY 2.0	"""Gyudon @ Yoshinoya @ Shimbashi"" by *_* is licensed under CC BY 2.0."
+oyakodon-01	오야코동	oyakodon	일식	P2_FAMILY	images/foods/oyakodon-01.webp	APPROVED	https://www.flickr.com/photos/59820460@N07/31258542004	CC BY-SA 2.0	"""親子丼 Oyakodon in japan"" by sese_87 is licensed under CC BY-SA 2.0."
+katsudon-01	가츠동	katsudon	일식	P2_FAMILY	images/foods/katsudon-01.webp	APPROVED	https://www.flickr.com/photos/22539273@N00/13641384573	CC BY 2.0	"""Katsudon @ Katsuya @ Ikebukuro"" by *_* is licensed under CC BY 2.0."
+japanese-curry-01	일본식 카레	japanese-curry	일식	P2_FAMILY	images/foods/japanese-curry-01.webp	APPROVED	https://www.flickr.com/photos/71284893@N00/3266411532	CC BY 2.0	"""japanese curry rice"" by boo_licious is licensed under CC BY 2.0."
+japanese-curry-02	돈가스카레	japanese-curry	일식	P2_FAMILY	images/foods/japanese-curry-02.webp	APPROVED	https://www.flickr.com/photos/76758469@N00/9838859654	CC BY 2.0	"""katsu curry"" by Yuya Tamai is licensed under CC BY 2.0."
+unadon-01	장어덮밥	unadon	일식	P2_FAMILY	images/foods/unadon-01.webp	APPROVED	https://www.flickr.com/photos/59496030@N02/48263115007	CC BY 2.0	"""Unagi don"" by G.A.I.N is licensed under CC BY 2.0."
+ramen-01	라멘	ramen	일식	P1_FIXED	images/foods/ramen-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+ramen-02	돈코츠라멘	ramen	일식	P1_FIXED	images/foods/ramen-02.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4391449593	CC BY-SA 2.0	"""Tonkotsu Ramen - close-up - Momotaro Rahmen AUD11"" by avlxyz is licensed under CC BY-SA 2.0."
+ramen-03	미소라멘	ramen	일식	P3_SEARCH	images/foods/ramen-03.webp	APPROVED	https://www.flickr.com/photos/82962172@N07/7647964640	CC BY 2.0	"""Momotaro Ramen - negi miso ramen"" by thatwelike is licensed under CC BY 2.0."
+ramen-04	쇼유라멘	ramen	일식	P3_SEARCH	images/foods/ramen-04.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4204650075	CC BY-SA 2.0	"""Charsiu Shoyu Ramen - Shimadaya Shoyu Ramen - Suzuran AUD5.60"" by avlxyz is licensed under CC BY-SA 2.0."
+udon-01	우동	udon	일식	P2_FAMILY	images/foods/udon-01.webp	APPROVED	https://www.flickr.com/photos/85936780@N00/2223059600	CC BY-SA 2.0	"""Sanuki udon noodle"" by pelican is licensed under CC BY-SA 2.0."
+udon-02	카레우동	udon	일식	P2_FAMILY	images/foods/udon-02.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3427267057	CC BY-SA 2.0	"""Curry Udon with Chicken - Satsuki AUD13"" by avlxyz is licensed under CC BY-SA 2.0."
+udon-03	어묵우동	udon	일식	P3_SEARCH	images/foods/udon-03.webp	UNSECURED			
+soba-01	메밀소바	soba	일식	P2_FAMILY	images/foods/soba-01.webp	APPROVED	https://www.flickr.com/photos/72396314@N00/2494827386	CC BY 2.0	"""Zaru-Soba"" by OiMax is licensed under CC BY 2.0."
+yakisoba-01	야키소바	yakisoba	일식	P2_FAMILY	images/foods/yakisoba-01.webp	APPROVED	https://www.flickr.com/photos/74105777@N00/49134100	CC BY 2.0	"""Yakisoba"" by adactio is licensed under CC BY 2.0."
+mazesoba-01	마제소바	mazesoba	일식	P2_FAMILY	images/foods/mazesoba-01.webp	APPROVED	https://www.flickr.com/photos/81497476@N00/52345911392	CC BY-SA 2.0	"""black mazesoba super spicy at gekiikara gourmet matsuri"" by nakashi is licensed under CC BY-SA 2.0."
+tsukemen-01	츠케멘	tsukemen	일식	P2_FAMILY	images/foods/tsukemen-01.webp	APPROVED	https://www.flickr.com/photos/22539273@N00/49107838542	CC BY 2.0	"""Noodles @ Tsukemen Spicy @ Ramen Bar Akira @ Turin"" by *_* is licensed under CC BY 2.0."
+tonkatsu-01	돈가스	tonkatsu	일식	P1_FIXED	images/foods/tonkatsu-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+tonkatsu-02	치즈돈가스	tonkatsu	일식	P1_FIXED	images/foods/tonkatsu-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+tonkatsu-03	등심돈가스	tonkatsu	일식	P3_SEARCH	images/foods/tonkatsu-03.webp	APPROVED	https://www.flickr.com/photos/92203585@N00/2710476852	CC BY 2.0	"""Rosu-katsu(pork cutlet) 上ロースかつ定食(とんき, 築地)"" by jetalone is licensed under CC BY 2.0."
+tonkatsu-04	안심돈가스	tonkatsu	일식	P3_SEARCH	images/foods/tonkatsu-04.webp	APPROVED	https://www.flickr.com/photos/22539273@N00/32289062365	CC BY 2.0	"""Hire Tonkatsu @ Tonkatsu Tombo @ Montparnasse @ Paris"" by *_* is licensed under CC BY 2.0."
+tendon-01	텐동	tendon	일식	P2_FAMILY	images/foods/tendon-01.webp	APPROVED	https://www.flickr.com/photos/76758469@N00/8163593300	CC BY 2.0	"""Tendon"" by Yuya Tamai is licensed under CC BY 2.0."
+karaage-01	가라아게	karaage	일식	P3_SEARCH	images/foods/karaage-01.webp	APPROVED	https://www.flickr.com/photos/95142644@N00/6274391175	CC BY 2.0	"""Chicken karaage with a side of lotus root"" by Ruth and Dave is licensed under CC BY 2.0."
+yakitori-01	야키토리	yakitori	일식	P3_SEARCH	images/foods/yakitori-01.webp	APPROVED	https://www.flickr.com/photos/95142644@N00/10147421045	CC BY 2.0	"""Yakitori at Shiro"" by Ruth and Dave is licensed under CC BY 2.0."
+nabe-01	나베	nabe	일식	P2_FAMILY	images/foods/nabe-01.webp	APPROVED	https://www.flickr.com/photos/72859063@N00/3351212838	CC BY 2.0	"""Japanese cuisine; steamboat dishes, hot pot, duck meat; Kamo nabe; 鴨鍋"" by Nullumayulife is licensed under CC BY 2.0."
+nabe-02	밀푀유나베	nabe	일식	P2_FAMILY	images/foods/nabe-02.webp	UNSECURED			
+okonomiyaki-01	오코노미야키	okonomiyaki	일식	P2_FAMILY	images/foods/okonomiyaki-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3723766476	CC BY-SA 2.0	"""Ebi Okonomiyaki + Modern (noodles) - Jugemu and Shimbashi AUD13+6"" by avlxyz is licensed under CC BY-SA 2.0."
+takoyaki-01	타코야키	takoyaki	일식	P3_SEARCH	images/foods/takoyaki-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/4466536700	CC BY-SA 2.0	"""Takoyaki with wasabi mayonaise - Cafe Uzu AUD5 for 6"" by avlxyz is licensed under CC BY-SA 2.0."
+pasta-01	파스타	pasta	양식	P3_SEARCH	images/foods/pasta-01.webp	APPROVED	https://www.flickr.com/photos/38142119@N00/12178241673	CC BY 2.0	"""Pasta Dish"" by The Marmot is licensed under CC BY 2.0."
+pasta-02	토마토파스타	pasta	양식	P1_FIXED	images/foods/pasta-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pasta-03	크림파스타	pasta	양식	P1_FIXED	images/foods/pasta-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pasta-04	알리오올리오	pasta	양식	P3_SEARCH	images/foods/pasta-04.webp	APPROVED	https://www.flickr.com/photos/42741557@N05/11422999135	CC BY-SA 2.0	"""Spaghetti aglio e olio"" by Vassilis Online is licensed under CC BY-SA 2.0."
+pasta-05	스파게티	pasta	양식	P3_SEARCH	images/foods/pasta-05.webp	APPROVED	https://www.flickr.com/photos/10424788@N07/4699302559	CC BY 2.0	"""spaghetti"" by gotosira is licensed under CC BY 2.0."
+lasagna-01	라자냐	lasagna	양식	P2_FAMILY	images/foods/lasagna-01.webp	APPROVED	https://www.flickr.com/photos/31474531@N00/5413268570	CC BY-SA 2.0	"""lasagna"" by plasticrevolver is licensed under CC BY-SA 2.0."
+gnocchi-01	뇨키	gnocchi	양식	P2_FAMILY	images/foods/gnocchi-01.webp	APPROVED	https://www.flickr.com/photos/75467868@N07/6864270056	CC BY 2.0	"""gnocchi with sage pesto"" by Cooking etc. is licensed under CC BY 2.0."
+pizza-01	피자	pizza	양식	P3_SEARCH	images/foods/pizza-01.webp	APPROVED	https://www.flickr.com/photos/12173213@N00/14064528334	CC BY-SA 2.0	"""Pizza"" by matsuyuki is licensed under CC BY-SA 2.0."
+pizza-02	고구마피자	pizza	양식	P1_FIXED	images/foods/pizza-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pizza-03	페퍼로니피자	pizza	양식	P1_FIXED	images/foods/pizza-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pizza-04	마르게리타피자	pizza	양식	P3_SEARCH	images/foods/pizza-04.webp	APPROVED	https://www.flickr.com/photos/95268887@N00/281406925	CC BY-SA 2.0	"""Brandi Pizza Margherita"" by Ozchin is licensed under CC BY-SA 2.0."
+pizza-05	고르곤졸라피자	pizza	양식	P3_SEARCH	images/foods/pizza-05.webp	APPROVED	https://www.flickr.com/photos/127772394@N03/15480777156	CC BY 2.0	"""Gorgonzola Pizza 고르곤졸라 피자"" by Gachi_value is licensed under CC BY 2.0."
+steak-01	스테이크	steak	양식	P1_FIXED	images/foods/steak-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+steak-02	소등심스테이크	steak	양식	P3_SEARCH	images/foods/steak-02.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3899677545	CC BY-SA 2.0	"""Premium Wagyu Beef Sirloin steak with Garlic Soy Sauce - Azuma Chifley AUD38"" by avlxyz is licensed under CC BY-SA 2.0."
+steak-03	소안심스테이크	steak	양식	P3_SEARCH	images/foods/steak-03.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3646086909	CC BY-SA 2.0	"""Beef Tenderloin - Guillaume at Bennelong - By Julia"" by avlxyz is licensed under CC BY-SA 2.0."
+ribs-01	폭립	ribs	양식	P2_FAMILY	images/foods/ribs-01.webp	APPROVED	https://www.flickr.com/photos/47038415@N00/223729056	CC BY 2.0	"""蒜香骨 Garlic Fried Pork Ribs"" by Augapfel is licensed under CC BY 2.0."
+hamburg-steak-01	함박스테이크	hamburg-steak	양식	P2_FAMILY	images/foods/hamburg-steak-01.webp	APPROVED	https://www.flickr.com/photos/72396314@N00/110796186	CC BY 2.0	"""hamburg steak"" by OiMax is licensed under CC BY 2.0."
+roast-chicken-01	로스트치킨	roast-chicken	양식	P2_FAMILY	images/foods/roast-chicken-01.webp	APPROVED	https://www.flickr.com/photos/74105777@N00/2207273101	CC BY 2.0	"""Roast chicken"" by adactio is licensed under CC BY 2.0."
+pork-chop-01	폭찹	pork-chop	양식	P3_SEARCH	images/foods/pork-chop-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/2279580602	CC BY-SA 2.0	"""Pork Chops - Ishikai"" by avlxyz is licensed under CC BY-SA 2.0."
+risotto-01	리조또	risotto	양식	P2_FAMILY	images/foods/risotto-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3242824038	CC BY-SA 2.0	"""Risotto of pancetta, leek, Taleggio cheese and pear - Solarino AUD19.90"" by avlxyz is licensed under CC BY-SA 2.0."
+risotto-02	버섯리조또	risotto	양식	P3_SEARCH	images/foods/risotto-02.webp	APPROVED	https://www.flickr.com/photos/67238971@N04/6703097183	CC BY 2.0	"""Wild mushroom risotto with Greek oregano & Parmigiano cheese"" by SaucyGlo is licensed under CC BY 2.0."
+paella-01	빠에야	paella	양식	P2_FAMILY	images/foods/paella-01.webp	APPROVED	https://www.flickr.com/photos/70626035@N00/8418480180	CC BY-SA 2.0	"""El domingo paella"" by jacilluch is licensed under CC BY-SA 2.0."
+pilaf-01	필라프	pilaf	양식	P2_FAMILY	images/foods/pilaf-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3061206332	CC BY-SA 2.0	"""Turkish Pilaf Rice - degustation - Ottoman Cuisine"" by avlxyz is licensed under CC BY-SA 2.0."
+salad-01	샐러드	salad	양식	P2_FAMILY	images/foods/salad-01.webp	APPROVED	https://www.flickr.com/photos/73344268@N00/5022035719	CC BY 2.0	"""Salad"" by junyaogura is licensed under CC BY 2.0."
+salad-02	닭가슴살 샐러드	salad	양식	P2_FAMILY	images/foods/salad-02.webp	APPROVED	https://www.flickr.com/photos/98178986@N00/4228866143	CC BY 2.0	"""Grilled chicken salad"" by @joefoodie is licensed under CC BY 2.0."
+soup-01	수프	soup	양식	P3_SEARCH	images/foods/soup-01.webp	APPROVED	https://www.flickr.com/photos/89292944@N05/8182668947	CC BY 2.0	"""Pumpkin soup bowl"" by Le living and co. is licensed under CC BY 2.0."
+brunch-01	브런치	brunch	양식	P2_FAMILY	images/foods/brunch-01.webp	APPROVED	https://www.flickr.com/photos/32112542@N00/500570946	CC BY 2.0	"""Brunch"" by Librarian Avenger is licensed under CC BY 2.0."
+brunch-02	프렌치토스트	brunch	양식	P2_FAMILY	images/foods/brunch-02.webp	APPROVED	https://www.flickr.com/photos/97321205@N00/485750003	CC BY-SA 2.0	"""Stuffed French Toast (Ear Wax Cafe)"" by Kim Scarborough is licensed under CC BY-SA 2.0."
+quiche-01	키쉬	quiche	양식	P3_SEARCH	images/foods/quiche-01.webp	APPROVED	https://www.flickr.com/photos/24311648@N00/3001807496	CC BY-SA 2.0	"""Quiche"" by mastermaq is licensed under CC BY-SA 2.0."
+gratin-01	그라탱	gratin	양식	P3_SEARCH	images/foods/gratin-01.webp	APPROVED	https://www.flickr.com/photos/85936780@N00/379175770	CC BY-SA 2.0	"""Potato gratin with shrimp and broccoli"" by pelican is licensed under CC BY-SA 2.0."
+omelette-rice-01	오므라이스	omelette-rice	양식	P2_FAMILY	images/foods/omelette-rice-01.webp	APPROVED	https://www.flickr.com/photos/9186550@N08/10546977636	CC BY 2.0	"""Omu Rice - Omu Japanese omurice & cafe"" by Honou is licensed under CC BY 2.0."
+gambas-01	감바스	gambas	양식	P2_FAMILY	images/foods/gambas-01.webp	APPROVED	https://www.flickr.com/photos/14058263@N06/14163798971	CC BY-SA 2.0	"""Gambas al ajillo"" by juantiagues is licensed under CC BY-SA 2.0."
+tteokbokki-01	떡볶이	tteokbokki	분식	P3_SEARCH	images/foods/tteokbokki-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/3242611133	CC BY-SA 2.0	"""떡볶이 Tteokbokki - Hello Cook AUD7"" by avlxyz is licensed under CC BY-SA 2.0."
+tteokbokki-02	로제떡볶이	tteokbokki	분식	P1_FIXED	images/foods/tteokbokki-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+tteokbokki-03	즉석떡볶이	tteokbokki	분식	P3_SEARCH	images/foods/tteokbokki-03.webp	UNSECURED			
+tteokbokki-04	라볶이	tteokbokki	분식	P3_SEARCH	images/foods/tteokbokki-04.webp	APPROVED	https://www.flickr.com/photos/28021450@N05/4444885064	CC BY-SA 2.0	"""학교 식당에서 파는 라볶이..."" by TFurban is licensed under CC BY-SA 2.0."
+tteokbokki-05	국물떡볶이	tteokbokki	분식	P3_SEARCH	images/foods/tteokbokki-05.webp	UNSECURED			
+gimbap-01	김밥	gimbap	분식	P1_FIXED	images/foods/gimbap-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+gimbap-02	참치김밥	gimbap	분식	P1_FIXED	images/foods/gimbap-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+gimbap-03	치즈김밥	gimbap	분식	P1_FIXED	images/foods/gimbap-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+gimbap-04	충무김밥	gimbap	분식	P3_SEARCH	images/foods/gimbap-04.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/9404689724	CC BY 2.0	"""충무김밥 (chungmu kimbap)"" by debbietingzon is licensed under CC BY 2.0."
+cupbap-01	컵밥	cupbap	분식	P2_FAMILY	images/foods/cupbap-01.webp	APPROVED	https://www.flickr.com/photos/42438955@N05/16294118383	CC BY-SA 2.0	"""Noryangjin_20150324_06"" by KOREA.NET - Official page of the Republic of Korea is licensed under CC BY-SA 2.0."
+riceball-01	주먹밥	riceball	분식	P3_SEARCH	images/foods/riceball-01.webp	APPROVED	https://www.flickr.com/photos/97844767@N00/2690993472	CC BY 2.0	"""Onigiri"" by WordRidden is licensed under CC BY 2.0."
+ramyeon-01	라면	ramyeon	분식	P1_FIXED	images/foods/ramyeon-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+ramyeon-02	치즈라면	ramyeon	분식	P1_FIXED	images/foods/ramyeon-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+ramyeon-03	떡라면	ramyeon	분식	P3_SEARCH	images/foods/ramyeon-03.webp	UNSECURED			
+jjolmyeon-01	쫄면	jjolmyeon	분식	P2_FAMILY	images/foods/jjolmyeon-01.webp	APPROVED	https://www.flickr.com/photos/66172503@N00/8668341896	CC BY 2.0	"""매콤 새콤 달콤 쫄면 #Korean #Food #Jjolmyeon #Spicy #Chewy #Noodles"" by IchStyle is licensed under CC BY 2.0."
+sundae-01	순대	sundae	분식	P2_FAMILY	images/foods/sundae-01.webp	APPROVED	https://www.flickr.com/photos/23203692@N03/4728134105	CC BY 2.0	"""Kyedong Blood Sausages (Soondae)"" by Chun's Pictures is licensed under CC BY 2.0."
+fishcake-01	어묵	fishcake	분식	P3_SEARCH	images/foods/fishcake-01.webp	APPROVED	https://www.flickr.com/photos/99958070@N02/10585854544	CC BY-SA 2.0	"""Street Food - odeng/oemuk (fishcake)"" by travel oriented is licensed under CC BY-SA 2.0."
+bunsik-fried-01	분식튀김	bunsik-fried	분식	P3_SEARCH	images/foods/bunsik-fried-01.webp	UNSECURED			
+mandu-01	만두	mandu	분식	P2_FAMILY	images/foods/mandu-01.webp	APPROVED	https://www.flickr.com/photos/61056459@N05/7682228954	CC BY 2.0	"""Clear Mandu(Korean-style dumplings) soup [만둣국]"" by KFoodaddict is licensed under CC BY 2.0."
+mandu-02	군만두	mandu	분식	P2_FAMILY	images/foods/mandu-02.webp	APPROVED	https://www.flickr.com/photos/97451431@N00/6513820051	CC BY 2.0	"""Pan fried dumplings"" by Allerina & Glen MacLarty is licensed under CC BY 2.0."
+mandu-03	김치만두	mandu	분식	P2_FAMILY	images/foods/mandu-03.webp	APPROVED	https://www.flickr.com/photos/71896629@N00/8505763568	CC BY-SA 2.0	"""kimchi mandu (more plz!) #eatqueens #vayable"" by aimeeorleans is licensed under CC BY-SA 2.0."
+mandu-04	고기만두	mandu	분식	P3_SEARCH	images/foods/mandu-04.webp	UNSECURED			
+tteok-skewer-01	떡꼬치	tteok-skewer	분식	P3_SEARCH	images/foods/tteok-skewer-01.webp	APPROVED	https://www.flickr.com/photos/61056459@N05/9656164568	CC BY 2.0	"""Korean Spicy Rice Cake skewers [Ddukochi]"" by KFoodaddict is licensed under CC BY 2.0."
+chicken-01	치킨	chicken	치킨·버거	P3_SEARCH	images/foods/chicken-01.webp	APPROVED	https://www.flickr.com/photos/44124401641@N01/409217776	CC BY 2.0	"""korean fried chicken"" by istolethetv is licensed under CC BY 2.0."
+chicken-02	후라이드치킨	chicken	치킨·버거	P1_FIXED	images/foods/chicken-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+chicken-03	양념치킨	chicken	치킨·버거	P1_FIXED	images/foods/chicken-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+chicken-04	간장치킨	chicken	치킨·버거	P1_FIXED	images/foods/chicken-04.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+chicken-05	오븐구이치킨	chicken	치킨·버거	P3_SEARCH	images/foods/chicken-05.webp	UNSECURED			
+dakgangjeong-01	닭강정	dakgangjeong	치킨·버거	P2_FAMILY	images/foods/dakgangjeong-01.webp	APPROVED	https://www.flickr.com/photos/32031278@N03/25949664903	CC BY 2.0	"""•닭강정 | Sweet and Crispy Chicken• This is one of my top 3 dishes at Tofu House! Sliced chicken bits cooked crispy to perfection (yum!) and tossed into their sweet chili (고추장) sauce."" by debbietingzon is licensed under CC BY 2.0."
+burger-01	햄버거	burger	치킨·버거	P1_FIXED	images/foods/burger-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+burger-02	치즈버거	burger	치킨·버거	P1_FIXED	images/foods/burger-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+burger-03	치킨버거	burger	치킨·버거	P1_FIXED	images/foods/burger-03.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+burger-04	새우버거	burger	치킨·버거	P3_SEARCH	images/foods/burger-04.webp	APPROVED	https://www.flickr.com/photos/49399018@N00/16796133934	CC BY 2.0	"""Shrimp Burger my favorite thing to eat Norwegian Sun"" by amanderson2 is licensed under CC BY 2.0."
+burger-05	수제버거	burger	치킨·버거	P3_SEARCH	images/foods/burger-05.webp	APPROVED	https://www.flickr.com/photos/27202949@N00/5185159100	CC BY 2.0	"""Gourmet burger"" by barry.pousman is licensed under CC BY 2.0."
+sandwich-01	샌드위치	sandwich	치킨·버거	P3_SEARCH	images/foods/sandwich-01.webp	APPROVED	https://www.flickr.com/photos/74105777@N00/78755315	CC BY 2.0	"""Club sandwich"" by adactio is licensed under CC BY 2.0."
+sandwich-02	햄샌드위치	sandwich	치킨·버거	P3_SEARCH	images/foods/sandwich-02.webp	APPROVED	https://www.flickr.com/photos/54151899@N00/4959928258	CC BY 2.0	"""Barbecue Ham Sandwich"" by Kate C Hopkins is licensed under CC BY 2.0."
+sandwich-03	베이글샌드위치	sandwich	치킨·버거	P3_SEARCH	images/foods/sandwich-03.webp	APPROVED	https://www.flickr.com/photos/91188380@N05/15792908956	CC BY 2.0	"""Lungomare - Bagel Sandwich"" by elsie.hui is licensed under CC BY 2.0."
+sandwich-04	파니니	sandwich	치킨·버거	P3_SEARCH	images/foods/sandwich-04.webp	APPROVED	https://www.flickr.com/photos/98178986@N00/378574804	CC BY 2.0	"""Breakfast Panini"" by @joefoodie is licensed under CC BY 2.0."
+wrap-01	치킨랩	wrap	치킨·버거	P2_FAMILY	images/foods/wrap-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/154761523	CC BY-SA 2.0	"""chicken wrap"" by stu_spivack is licensed under CC BY-SA 2.0."
+hotdog-01	핫도그	hotdog	치킨·버거	P2_FAMILY	images/foods/hotdog-01.webp	APPROVED	https://www.flickr.com/photos/72949902@N00/5076302395	CC BY 2.0	"""Hot Dog"" by TheCulinaryGeek is licensed under CC BY 2.0."
+toast-01	토스트	toast	치킨·버거	P2_FAMILY	images/foods/toast-01.webp	APPROVED	https://www.flickr.com/photos/156111741@N07/53623252330	CC BY-SA 2.0	"""Korean sandwich / Gilgeori toast"" by pablo em is licensed under CC BY-SA 2.0."
+toast-02	햄치즈토스트	toast	치킨·버거	P2_FAMILY	images/foods/toast-02.webp	APPROVED	https://www.flickr.com/photos/51048785@N00/2659216670	CC BY-SA 2.0	"""Ham & Cheese Toasted Sandwich"" by Chris Bloom is licensed under CC BY-SA 2.0."
+pho-01	쌀국수	pho	기타	P1_FIXED	images/foods/pho-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pho-02	소고기쌀국수	pho	기타	P1_FIXED	images/foods/pho-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+bun-cha-01	분짜	bun-cha	기타	P2_FAMILY	images/foods/bun-cha-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/3853098028	CC BY-SA 2.0	"""bun cha hanoi"" by stu_spivack is licensed under CC BY-SA 2.0."
+pad-thai-01	팟타이	pad-thai	기타	P2_FAMILY	images/foods/pad-thai-01.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/2448169497	CC BY-SA 2.0	"""Pad Thai Noodles with prawn - Pawan Thai"" by avlxyz is licensed under CC BY-SA 2.0."
+banh-mi-01	반미	banh-mi	기타	P2_FAMILY	images/foods/banh-mi-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/152788004	CC BY-SA 2.0	"""banh mi"" by stu_spivack is licensed under CC BY-SA 2.0."
+nasi-goreng-01	나시고렝	nasi-goreng	기타	P2_FAMILY	images/foods/nasi-goreng-01.webp	APPROVED	https://www.flickr.com/photos/73082817@N03/9598345367	CC BY 2.0	"""Nasi Goreng"" by BPPrice is licensed under CC BY 2.0."
+spring-roll-01	월남쌈	spring-roll	기타	P2_FAMILY	images/foods/spring-roll-01.webp	APPROVED	https://www.flickr.com/photos/30743641@N00/6913645428	CC BY-SA 2.0	"""Fresh Spring Rolls @ Madame Ching"" by le chevre intrigant is licensed under CC BY-SA 2.0."
+tom-yum-01	똠얌꿍	tom-yum	기타	P2_FAMILY	images/foods/tom-yum-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/2261539	CC BY-SA 2.0	"""Tom yum goong"" by stu_spivack is licensed under CC BY-SA 2.0."
+thai-curry-01	태국식 카레	thai-curry	기타	P2_FAMILY	images/foods/thai-curry-01.webp	APPROVED	https://www.flickr.com/photos/91188380@N05/16074413431	CC BY 2.0	"""Rose Garden Thai - Thai Curry Yellow Chicken"" by elsie.hui is licensed under CC BY 2.0."
+thai-curry-02	그린커리	thai-curry	기타	P2_FAMILY	images/foods/thai-curry-02.webp	APPROVED	https://www.flickr.com/photos/10559879@N00/2756748732	CC BY-SA 2.0	"""Green Curry Chicken, Beef with Basil - Simply Thai, Doncaster Shoppingtown"" by avlxyz is licensed under CC BY-SA 2.0."
+taco-01	타코	taco	기타	P2_FAMILY	images/foods/taco-01.webp	APPROVED	https://www.flickr.com/photos/36093266@N06/4401140214	CC BY 2.0	"""Tacos al Pastor"" by Ari Helminen is licensed under CC BY 2.0."
+burrito-01	부리토	burrito	기타	P2_FAMILY	images/foods/burrito-01.webp	APPROVED	https://www.flickr.com/photos/7927684@N03/8628568071	CC BY 2.0	"""Mmm... beef and bean burritos"" by jeffreyw is licensed under CC BY 2.0."
+quesadilla-01	퀘사디아	quesadilla	기타	P2_FAMILY	images/foods/quesadilla-01.webp	APPROVED	https://www.flickr.com/photos/7390466@N06/7205464648	CC BY-SA 2.0	"""Quesadillas with Pollo Asado"" by Mike Saechang is licensed under CC BY-SA 2.0."
+fajita-01	파히타	fajita	기타	P3_SEARCH	images/foods/fajita-01.webp	APPROVED	https://www.flickr.com/photos/58246614@N00/724169891	CC BY 2.0	"""Fajitas de Pollo"" by mdid is licensed under CC BY 2.0."
+indian-curry-01	인도식 카레	indian-curry	기타	P2_FAMILY	images/foods/indian-curry-01.webp	APPROVED	https://www.flickr.com/photos/71912190@N00/86713207	CC BY 2.0	"""indian curry"" by yajico is licensed under CC BY 2.0."
+indian-curry-02	버터치킨커리	indian-curry	기타	P2_FAMILY	images/foods/indian-curry-02.webp	APPROVED	https://www.flickr.com/photos/58246614@N00/2951742240	CC BY 2.0	"""Butter Chicken Curry"" by mdid is licensed under CC BY 2.0."
+tandoori-01	탄두리치킨	tandoori	기타	P2_FAMILY	images/foods/tandoori-01.webp	APPROVED	https://www.flickr.com/photos/35034346243@N01/4878835899	CC BY-SA 2.0	"""tandoori chicken"" by stu_spivack is licensed under CC BY-SA 2.0."
+kebab-01	케밥	kebab	기타	P2_FAMILY	images/foods/kebab-01.webp	APPROVED	https://www.flickr.com/photos/92203585@N00/2931481052	CC BY 2.0	"""Doner kebab @ Ameyoko"" by jetalone is licensed under CC BY 2.0."
+falafel-01	팔라펠	falafel	기타	P3_SEARCH	images/foods/falafel-01.webp	APPROVED	https://www.flickr.com/photos/9751325@N02/3933231871	CC BY 2.0	"""Falafel"" by kudumomo is licensed under CC BY 2.0."
+shabu-01	샤브샤브	shabu	기타	P1_FIXED	images/foods/shabu-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+shabu-02	소고기샤브샤브	shabu	기타	P1_FIXED	images/foods/shabu-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+shabu-03	버섯샤브샤브	shabu	기타	P3_SEARCH	images/foods/shabu-03.webp	UNSECURED			
+poke-01	포케	poke	기타	P1_FIXED	images/foods/poke-01.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+poke-02	연어포케	poke	기타	P1_FIXED	images/foods/poke-02.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+buddha-bowl-01	비건볼	buddha-bowl	기타	P2_FAMILY	images/foods/buddha-bowl-01.webp	APPROVED	https://www.flickr.com/photos/188303370@N04/49859044118	CC BY-SA 2.0	"""Healthy Vegan Buddha Bowl"" by FitTasteTic is licensed under CC BY-SA 2.0."
+pasta-06	까르보나라	pasta	양식	P1_FIXED	images/foods/pasta-06.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pasta-07	로제파스타	pasta	양식	P1_FIXED	images/foods/pasta-07.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pasta-08	봉골레파스타	pasta	양식	P3_SEARCH	images/foods/pasta-08.webp	APPROVED	https://www.flickr.com/photos/92203585@N00/5170787838	CC BY 2.0	"""spaghetti alle vongole"" by jetalone is licensed under CC BY 2.0."
+pizza-06	불고기피자	pizza	양식	P1_FIXED	images/foods/pizza-06.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+pizza-07	하와이안피자	pizza	양식	P3_SEARCH	images/foods/pizza-07.webp	APPROVED	https://www.flickr.com/photos/91188380@N05/15452035777	CC BY 2.0	"""Athena Pizza - Hawaiian Pizza"" by elsie.hui is licensed under CC BY 2.0."
+korean-fried-rice-01	김치볶음밥	korean-fried-rice	한식	P2_FAMILY	images/foods/korean-fried-rice-01.webp	APPROVED	https://www.flickr.com/photos/34003965@N00/12299659176	CC BY 2.0	"""Korean Kimchi Fried Rice"" by Azchael is licensed under CC BY 2.0."
+korean-rice-bowl-01	오징어덮밥	korean-rice-bowl	한식	P2_FAMILY	images/foods/korean-rice-bowl-01.webp	APPROVED	https://www.flickr.com/photos/61056459@N05/6880030177	CC BY 2.0	"""Korean spicy stir-fried squid"" by KFoodaddict is licensed under CC BY 2.0."
+sushi-04	유부초밥	sushi	일식	P3_SEARCH	images/foods/sushi-04.webp	APPROVED	https://www.flickr.com/photos/48662797@N00/7367516810	CC BY-SA 2.0	"""Inari Sushi at Mt. Inari"" by john.gillespie is licensed under CC BY-SA 2.0."
+mandu-05	물만두	mandu	분식	P3_SEARCH	images/foods/mandu-05.webp	APPROVED	https://www.flickr.com/photos/68147320@N02/35368210943	CC BY 2.0	"""Mul mandu (boiled dumplings)"" by T.Tseng is licensed under CC BY 2.0."
+chicken-06	순살치킨	chicken	치킨·버거	P3_SEARCH	images/foods/chicken-06.webp	UNSECURED			
+tteokbokki-06	엽떡	tteokbokki	분식	P1_FIXED	images/foods/tteokbokki-06.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)
+jjimdak-02	로제찜닭	jjimdak	한식	P2_FAMILY	images/foods/jjimdak-02.webp	UNSECURED			
+sandwich-05	서브웨이	sandwich	치킨·버거	P1_FIXED	images/foods/sandwich-05.webp	USER_PROVIDED			사용자 제공 사진(출처·사용 권한 확인 필요)

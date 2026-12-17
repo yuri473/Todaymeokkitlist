@@ -86,17 +86,18 @@ class CatalogSearchFlowTest extends MySqlIntegrationTest {
         void catalogMenuWithoutDbRowIsFoundAndBecomesCatalogCandidate() throws Exception {
             Room r = started();
             int before = menuRows();
-            JsonNode found = search(r, "마라");
-            assertThat(names(found.get("items"))).contains("마라샹궈");
-            JsonNode exact = search(r, "마라샹궈");
-            assertThat(exact.get("items").get(0).get("name").asText()).isEqualTo("마라샹궈");
+            // 완탕: 검색 전용(그리드에 나오지 않는다)이고 카탈로그 신규 메뉴라 DB 행이 없다
+            JsonNode found = search(r, "완");
+            assertThat(names(found.get("items"))).contains("완탕");
+            JsonNode exact = search(r, "완탕");
+            assertThat(exact.get("items").get(0).get("name").asText()).isEqualTo("완탕");
             assertThat(exact.get("items").get(0).get("inRoom").asBoolean()).isFalse();
             assertThat(exact.get("items").get(0).get("category").asText()).isEqualTo("CHINESE");
             assertThat(exact.get("exactMatch").asBoolean()).isTrue();
 
             // 분류 없이 제안해도 카탈로그 분류로 들어간다
-            suggest(r, r.host(), "{\"customName\":\"마라샹궈\"}").andExpect(status().isCreated());
-            Map<String, Object> row = roomMenu("마라샹궈");
+            suggest(r, r.host(), "{\"customName\":\"완탕\"}").andExpect(status().isCreated());
+            Map<String, Object> row = roomMenu("완탕");
             assertThat(row.get("origin")).isEqualTo("CATALOG");
             assertThat(row.get("catalog_menu_id")).isNull(); // 카탈로그 반영 전: canonical_key로만 연결
             assertThat(menuRows()).isEqualTo(before);
@@ -147,14 +148,14 @@ class CatalogSearchFlowTest extends MySqlIntegrationTest {
         @Test
         void catalogMenuWithDbRowLinksByCanonicalKey() throws Exception {
             Room r = started();
-            // 대표 메뉴는 방에 이미 있다: 검색 결과는 방 메뉴로
-            JsonNode found = search(r, "짜장");
-            assertThat(found.get("items").get(0).get("name").asText()).isEqualTo("짜장면");
+            // 삼겹살은 DB 대표 메뉴이고 매 방 고정 계열 카드다: 검색 결과는 방 메뉴로
+            JsonNode found = search(r, "삼겹");
+            assertThat(found.get("items").get(0).get("name").asText()).isEqualTo("삼겹살");
             assertThat(found.get("items").get(0).get("inRoom").asBoolean()).isTrue();
-            // 별칭 '자장면'으로 제안해도 방의 짜장면 하나
-            String jajang = found.get("items").get(0).get("roomMenuId").asText();
-            suggest(r, r.host(), "{\"customName\":\"자장면\"}").andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.myBallot.menuIds[0]").value(jajang));
+            // 띄어 써서 제안해도 방의 삼겹살 하나 (공백 무시 연결)
+            String pork = found.get("items").get(0).get("roomMenuId").asText();
+            suggest(r, r.host(), "{\"customName\":\"삼 겹살\"}").andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.myBallot.menuIds[0]").value(pork));
         }
     }
 
@@ -173,19 +174,20 @@ class CatalogSearchFlowTest extends MySqlIntegrationTest {
             Browser host = new Browser();
             String code = createRoom(host, "민지");
             int before = menuRows();
-            String csv = "name,category\n치즈돈까스,JAPANESE\n막창구이,KOREAN\n동네분식특선,OTHER\n";
+            // 돌솥비빔밥은 검색 전용(그리드에 나오지 않는다)
+            String csv = "name,category\n돌솥 비빔밥,KOREAN\n막창구이,KOREAN\n동네분식특선,OTHER\n";
             upload(host, code, csv).andExpect(status().isCreated());
             // 카탈로그 별칭: canonical_key로 묶고 이름은 CSV 원문, DB 행이 없으니 외래키 없음
-            Map<String, Object> cheese = roomMenu("치즈돈가스");
-            assertThat(cheese.get("origin")).isEqualTo("CSV");
-            assertThat(cheese.get("name")).isEqualTo("치즈돈까스");
-            assertThat(cheese.get("catalog_menu_id")).isNull();
+            Map<String, Object> dolsot = roomMenu("돌솥비빔밥");
+            assertThat(dolsot.get("origin")).isEqualTo("CSV");
+            assertThat(dolsot.get("name")).isEqualTo("돌솥 비빔밥");
+            assertThat(dolsot.get("catalog_menu_id")).isNull();
             // 카탈로그 밖 menu 행과 이름이 같아도 연결하지 않는다
             assertThat(roomMenu("막창구이").get("catalog_menu_id")).isNull();
             assertThat(roomMenu("동네분식특선").get("catalog_menu_id")).isNull();
             assertThat(menuRows()).isEqualTo(before);
-            // 별칭으로 이미 있는 대표 메뉴와 같으면 중복 오류 (자장면 → 짜장면)
-            upload(host, code, "name,category\n자장면,CHINESE\n").andExpect(status().isBadRequest());
+            // 별칭으로 이미 있는 그리드 카드와 같으면 중복 오류 (써브웨이 → 서브웨이, 매 방 고정 계열)
+            upload(host, code, "name,category\n써브웨이,OTHER\n").andExpect(status().isBadRequest());
         }
 
         @Test
@@ -208,11 +210,11 @@ class CatalogSearchFlowTest extends MySqlIntegrationTest {
     class Records {
         @Test
         void deactivatedMenuRowKeepsExistingRoomSnapshot() throws Exception {
-            Room r = started();
-            jdbc.update("UPDATE menu SET active = FALSE WHERE canonical_key = '떡볶이'");
+            Room r = started(); // 삼겹살은 매 방 고정 계열 카드(명세 §6.4)
+            jdbc.update("UPDATE menu SET active = FALSE WHERE canonical_key = '삼겹살'");
             JsonNode room = json(getAs(r.host(), "/api/rooms/" + r.code()));
-            assertThat(names(room.get("menus"))).contains("떡볶이");
-            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM menu WHERE canonical_key = '떡볶이'", Integer.class))
+            assertThat(names(room.get("menus"))).contains("삼겹살");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM menu WHERE canonical_key = '삼겹살'", Integer.class))
                     .isEqualTo(1);
         }
     }

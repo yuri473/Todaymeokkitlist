@@ -80,6 +80,7 @@
   function renderChrome() {
     document.documentElement.lang = lang;
     $('brand').textContent = t('brand');
+    document.title = t('brand'); // 탭 제목도 언어를 따른다 (B3 영어 모드 QA)
     $('game-heading').textContent = t(type);
     $('game-description').textContent = t('description');
     $('lang-toggle').textContent = t('toggle');

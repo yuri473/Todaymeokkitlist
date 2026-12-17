@@ -3,10 +3,18 @@
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
-<main class="container">
-  <p class="notice" role="status" th:text="#{${noticeKey}}">안내</p>
-  <a class="btn" th:href="@{/}" th:text="#{common.home}">홈으로</a>
-  <a class="btn primary" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+<main class="container page-narrow">
+  <!-- 시안 E3: 방·모임에 들어갈 수 없을 때 (없음·끝남·시작함·초대 링크) -->
+  <section class="error-page">
+    <span class="error-plate" aria-hidden="true"
+          th:text="${noticeKey == 'notice.notFound'} ? '🍽️' : (${#strings.startsWith(noticeKey, 'group.')} ? '🔒' : '🚪')">🚪</span>
+    <h1 th:text="#{${noticeKey + '.title'}}">이미 시작한 방이에요</h1>
+    <p class="muted" role="status" th:text="#{${noticeKey}}">안내</p>
+    <div class="stack-actions">
+      <a class="btn primary block" th:href="@{/rooms/new}" th:text="#{home.create}">방 만들기</a>
+      <a class="btn block" th:href="@{/}" th:text="#{common.home}">홈으로</a>
+    </div>
+  </section>
 </main>
 </body>
 </html>

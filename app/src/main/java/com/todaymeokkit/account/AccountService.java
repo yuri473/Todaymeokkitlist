@@ -71,6 +71,20 @@ public class AccountService implements UserDetailsService {
         }
     }
 
+    /**
+     * 프로필에서 닉네임(표시 이름)을 바꾼다 (UX C3). 규칙은 가입과 같다(2–20자).
+     * 이미 만든 방의 닉네임은 그대로 두고, 새로 만들거나 들어가는 방부터 쓰인다.
+     * @return 바뀐 계정. 형식이 틀리면 SignupException(displayName)
+     */
+    @Transactional
+    public AppUser rename(Long userId, String displayName) {
+        String clean = TextRules.clean(displayName, TextRules.NICKNAME_MIN, TextRules.NICKNAME_MAX);
+        if (clean == null) throw new SignupException(Map.of("displayName", "signup.error.displayName"));
+        AppUser user = users.findById(userId).orElseThrow(() -> new UsernameNotFoundException("not found"));
+        user.rename(clean);
+        return user;
+    }
+
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {

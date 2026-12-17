@@ -31,13 +31,19 @@ public class RoomService {
     private final RoomViewAssembler views;
     private final Payloads payloads;
     private final GroupService groups;
+    private final RoomGridService grid;
+    private final MenuCatalog menuCatalog;
     private final Clock clock;
     private final AppProperties props;
+    private final GroupTop groupTop;
 
     public RoomService(BattleRoomRepository rooms, ParticipantRepository participants, MenuRepository menus,
                        RoomMenuRepository roomMenus, RoomPhaseRepository phases, GuestService guestService,
                        RoomAccess access, RoomViewAssembler views, Payloads payloads, GroupService groups,
-                       Clock clock, AppProperties props) {
+                       RoomGridService grid, Clock clock, AppProperties props, MenuCatalog menuCatalog, GroupTop groupTop) {
+        this.groupTop = groupTop;
+        this.menuCatalog = menuCatalog;
+        this.grid = grid;
         this.groups = groups;
         this.rooms = rooms;
         this.participants = participants;
@@ -74,14 +80,8 @@ public class RoomService {
         room.assignHost(host.getId());
 
         Long groupId = parseGroupId(groupIdText);
-        if (groupId != null) {
-            applyGroup(room, actor, groupId);
-        } else {
-            int position = 1;
-            for (Menu menu : menus.findByDefaultPositionNotNullOrderByDefaultPosition()) {
-                roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, MenuOrigin.DEFAULT, position++));
-            }
-        }
+        if (groupId == null) grid.seed(room);
+        else rebuildForGroup(room, actor, groupId);
         guestService.touch(actor.guestId());
         participants.flush();
         return views.build(room, host, now);
@@ -242,7 +242,7 @@ public class RoomService {
             Long groupId = parseGroupId(groupIdText);
             if (!java.util.Objects.equals(groupId, room.getGroupId())) {
                 if (groupId == null) restoreDefaults(room);
-                else applyGroup(room, actor, groupId);
+                else rebuildForGroup(room, actor, groupId);
             }
         }
         room.touchActivity(now);
@@ -252,8 +252,9 @@ public class RoomService {
     }
 
     /**
-     * 대기실에서 메뉴 목록 선택: 대표/이전 목록 메뉴를 그 목록의 20개로 바꾼다. CSV 후보는 유지하고,
-     * CSV와 이름이 같은 목록 메뉴는 건너뛴다. 시작 후에는 목록 편집의 영향을 받지 않는다(복사본).
+     * 대기실에서 메뉴 목록 선택. 카탈로그 그리드가 있으면 그리드는 그대로 두고 모임 메뉴(GROUP)만 바꾼다
+     * (명세 §7.1: 모임 메뉴는 별도 탭, 기본 그리드를 교체하지 않는다). 카탈로그가 없으면(source=none) 기존처럼
+     * 대표 메뉴를 그 목록으로 바꾼다. 방에 이미 있는 이름(그리드·CSV)은 건너뛴다. 시작 후에는 목록 편집의 영향을 받지 않는다.
      */
     private void applyGroup(BattleRoom room, Actor actor, Long groupId) {
         List<Menu> list = groups.menusForRoom(actor.userId(), groupId);
@@ -261,13 +262,54 @@ public class RoomService {
         room.useGroup(groupId);
     }
 
+    /**
+     * 모임 방의 기본 구성 (명세 §8): 직전 완료 방 상위 최대 3개(RECENT) + 그 계열 전체를 뺀 기본 그리드 + 모임 메뉴.
+     * 대기실에서 모임을 바꿀 때도 같은 순서로 다시 만든다. 방장 CSV·직접 추가 메뉴는 그대로 둔다.
+     */
+    private void rebuildForGroup(BattleRoom room, Actor actor, Long groupId) {
+        groups.menusForRoom(actor.userId(), groupId);   // 모임을 쓸 수 있는 사람인지 먼저 확인
+        List<RoomMenu> top = groupTop.top(groupId);
+        roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP, MenuOrigin.RECENT));
+        if (grid.usesCatalog()) {
+            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.DEFAULT));
+            roomMenus.flush();
+            java.util.Set<String> families = new java.util.HashSet<>();
+            for (RoomMenu m : top) if (m.getFamilyKey() != null) families.add(m.getFamilyKey());
+            grid.seed(room, families);
+        }
+        roomMenus.flush();
+        java.util.Set<Integer> used = new java.util.HashSet<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (RoomMenu m : roomMenus.findByRoomIdOrderByPosition(room.getId())) {
+            used.add((int) m.getPosition());
+            names.add(m.getNameKey());
+        }
+        int position = 1;
+        for (RoomMenu m : top) {
+            if (!names.add(m.getNameKey())) continue;
+            while (used.contains(position)) position++;
+            roomMenus.save(RoomMenu.recent(room.getId(), m, position));
+            used.add(position);
+        }
+        roomMenus.flush();
+        applyGroup(room, actor, groupId);
+    }
+
     private void restoreDefaults(BattleRoom room) {
+        if (grid.usesCatalog()) {
+            roomMenus.deleteByRoomAndOrigins(room.getId(), List.of(MenuOrigin.GROUP, MenuOrigin.RECENT, MenuOrigin.DEFAULT));
+            roomMenus.flush();
+            grid.seed(room);
+            room.useGroup(null);
+            return;
+        }
         replaceBaseMenus(room, menus.findByDefaultPositionNotNullOrderByDefaultPosition(), MenuOrigin.DEFAULT);
         room.useGroup(null);
     }
 
     private void replaceBaseMenus(BattleRoom room, List<Menu> list, MenuOrigin origin) {
-        roomMenus.deleteByRoomAndOrigins(room.getId(), java.util.List.of(MenuOrigin.DEFAULT, MenuOrigin.GROUP));
+        roomMenus.deleteByRoomAndOrigins(room.getId(), grid.usesCatalog()
+                ? List.of(MenuOrigin.GROUP) : List.of(MenuOrigin.DEFAULT, MenuOrigin.GROUP));
         roomMenus.flush();
         java.util.Set<String> kept = new java.util.HashSet<>();
         java.util.Set<Integer> usedPositions = new java.util.HashSet<>();
@@ -279,7 +321,8 @@ public class RoomService {
         for (Menu menu : list) {
             if (kept.contains(menu.getCanonicalKey())) continue;
             while (usedPositions.contains(position)) position++;
-            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, origin, position));
+            roomMenus.save(RoomMenu.fromCatalog(room.getId(), menu, origin, position,
+                    menuCatalog.familyKey(menu.getCanonicalKey())));
             usedPositions.add(position);
         }
     }
@@ -289,7 +332,7 @@ public class RoomService {
         try {
             return Long.valueOf(text);
         } catch (NumberFormatException e) {
-            throw RoomAccess.invalid("groupId", "잘못된 목록 ID예요.");
+            throw RoomAccess.invalid("groupId", "잘못된 모임 ID예요.");
         }
     }
 

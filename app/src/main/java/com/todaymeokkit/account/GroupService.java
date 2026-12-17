@@ -10,6 +10,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,14 +29,20 @@ public class GroupService {
     public static final int SIZE = 20;
     private static final int RECENT = 5, MIN_ROOMS = 2;
     private static final SecureRandom RANDOM = new SecureRandom();
+    /** 모임 초대 링크 유효 시간. 일반 방·배틀 초대와는 별개다. */
+    public static final Duration INVITE_TTL = Duration.ofHours(24);
 
     public record Summary(String id, String name, boolean owner, int memberCount) {}
     public record MenuItem(int position, String menuId, String name, String nameEn, String category) {}
     public record Member(String userId, String displayName, boolean owner, Instant joinedAt) {}
-    public record History(Instant closedAt, String finalMenu, String finalMenuEn, String code, boolean participated) {}
+    /** finalMenu: 결과 한 줄 이름(복수 결과는 " · "로 연결, 미결정은 null). resultType: RoomResults.Type. */
+    public record History(Instant closedAt, String finalMenu, String finalMenuEn, String code, boolean participated,
+                          String resultType, List<com.todaymeokkit.service.RoomResults.Item> items,
+                          List<String> people, int guests) {}
     public record Recommendation(String key, String name, String nameEn, String category, int rooms) {}
     public record Detail(String id, String name, boolean owner, List<MenuItem> menus, List<Member> members,
                          List<History> history, List<Recommendation> recommendations) {}
+    public record IssuedInvite(String token, Instant expiresAt) {}
     public record InvitePreview(String groupId, String name, String ownerName, int memberCount, boolean member) {}
 
     private final MenuGroupRepository groups;
@@ -45,7 +52,7 @@ public class GroupService {
     private final MenuCatalog menuCatalog;
     private final AppUserRepository users;
     private final BattleRoomRepository rooms;
-    private final RoomDecisionRepository decisions;
+    private final com.todaymeokkit.service.RoomResults results;
     private final RoomMenuRepository roomMenus;
     private final RoomPhaseRepository phases;
     private final ParticipantRepository participants;
@@ -54,7 +61,7 @@ public class GroupService {
 
     public GroupService(MenuGroupRepository groups, GroupMemberRepository members, GroupMenuRepository groupMenus,
                         MenuRepository menus, MenuCatalog menuCatalog, AppUserRepository users, BattleRoomRepository rooms,
-                        RoomDecisionRepository decisions, RoomMenuRepository roomMenus, RoomPhaseRepository phases,
+                        com.todaymeokkit.service.RoomResults results, RoomMenuRepository roomMenus, RoomPhaseRepository phases,
                         ParticipantRepository participants, Payloads payloads, Clock clock) {
         this.groups = groups;
         this.members = members;
@@ -63,7 +70,7 @@ public class GroupService {
         this.menuCatalog = menuCatalog;
         this.users = users;
         this.rooms = rooms;
-        this.decisions = decisions;
+        this.results = results;
         this.roomMenus = roomMenus;
         this.phases = phases;
         this.participants = participants;
@@ -76,7 +83,7 @@ public class GroupService {
     @Transactional
     public Summary create(Long userId, String rawName) {
         String name = TextRules.clean(rawName, 1, 40);
-        if (name == null) throw invalid("name", "목록 이름은 1–40자로 입력해 주세요.");
+        if (name == null) throw invalid("name", "모임 이름은 1–40자로 입력해 주세요.");
         MenuGroup g = groups.save(new MenuGroup(userId, name));
         members.save(new GroupMember(g.getId(), userId, Instant.now(clock))); // 소유자도 멤버로 저장
         int pos = 1;
@@ -105,11 +112,18 @@ public class GroupService {
                 .toList();
         List<History> history = new ArrayList<>();
         for (BattleRoom r : rooms.findClosedByGroup(g.getId(), RoomState.CLOSED)) {
-            var menu = decisions.findById(r.getId()).flatMap(d -> roomMenus.findById(d.getRoomMenuId()));
+            var result = results.of(r).orElseThrow();
             boolean participated = participants.findByRoomIdAndUserId(r.getId(), userId).filter(Participant::isActive).isPresent();
             // 날짜·최종 메뉴만. 방 코드는 당시 참여자에게만(상세는 참여자 전용)
-            history.add(new History(r.getClosedAt(), menu.map(RoomMenu::getName).orElse(null),
-                    menu.map(RoomMenu::getNameEn).orElse(null), participated ? r.getCode() : null, participated));
+            // 실제 참여한 회원(방 닉네임)과 게스트 수. 지금 모임 회원 전체를 과거 참가자로 보이지 않는다 (§11.3)
+            List<String> people = new ArrayList<>();
+            int guests = 0;
+            for (Participant p : participants.findByRoomIdOrderById(r.getId())) {
+                if (!p.isActive()) continue;
+                if (p.getUserId() != null) people.add(p.getNickname()); else guests++;
+            }
+            history.add(new History(r.getClosedAt(), result.label(false), result.label(true),
+                    participated ? r.getCode() : null, participated, result.type().name(), result.items(), people, guests));
         }
         return new Detail(g.getId().toString(), g.getName(), owner, items, memberList, history,
                 owner ? recommendations(g.getId(), items) : List.of());
@@ -197,20 +211,26 @@ public class GroupService {
 
     // ---------------------------------------------------------------- 초대·가입·탈퇴
 
-    /** 초대 토큰 발급/회전. 원문은 이번 응답에서만 보이고 DB에는 해시만 남는다. */
+    /**
+     * 초대 토큰 발급/회전. 원문은 이번 응답에서만 보이고 DB에는 해시만 남는다.
+     * 발급 후 24시간 유효하고, 새로 발급하면 이전 링크는 바로 무효가 된다(이미 가입한 멤버는 그대로).
+     */
     @Transactional
-    public String rotateInvite(Long userId, String groupIdText) {
+    public IssuedInvite rotateInvite(Long userId, String groupIdText) {
         MenuGroup g = requireOwner(userId, groupIdText, true);
         byte[] raw = new byte[32];
         RANDOM.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        g.rotateInvite(hash(token));
-        return token;
+        Instant expiresAt = Instant.now(clock).plus(INVITE_TTL);
+        g.rotateInvite(hash(token), expiresAt);
+        return new IssuedInvite(token, expiresAt);
     }
 
+    /** 이미 멤버면 만료된 링크여도 모임으로 보낸다. 멤버가 아니면 만료 여부를 검사한다. */
     @Transactional(readOnly = true)
     public InvitePreview preview(Long userId, String token) {
         MenuGroup g = byToken(token);
+        if (!members.existsByGroupIdAndUserId(g.getId(), userId)) requireUsable(g);
         String owner = users.findById(g.getOwnerId()).map(AppUser::getDisplayName).orElse("?");
         return new InvitePreview(g.getId().toString(), g.getName(), owner, members.countByGroupId(g.getId()),
                 members.existsByGroupIdAndUserId(g.getId(), userId));
@@ -222,6 +242,7 @@ public class GroupService {
     public AcceptResult accept(Long userId, String token) {
         MenuGroup g = byToken(token);
         if (members.existsByGroupIdAndUserId(g.getId(), userId)) return new AcceptResult(g.getId().toString(), false);
+        requireUsable(g);
         try {
             members.saveAndFlush(new GroupMember(g.getId(), userId, Instant.now(clock)));
         } catch (DataIntegrityViolationException e) { // 동시 가입
@@ -239,7 +260,7 @@ public class GroupService {
             throw new ApiException(HttpStatus.CONFLICT, "OWNER_CANNOT_LEAVE", "소유자는 모임을 나갈 수 없어요.");
         }
         if (!target.equals(userId) && !g.isOwner(userId)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "목록 소유자만 할 수 있어요.");
+            throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "모임장만 할 수 있어요.");
         }
         GroupMember.Key key = new GroupMember.Key(g.getId(), target);
         if (!members.existsById(key)) throw new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "모임 멤버가 아니에요.");
@@ -252,7 +273,7 @@ public class GroupService {
     @Transactional(readOnly = true)
     public List<Menu> menusForRoom(Long userId, Long groupId) {
         if (userId == null || !members.existsByGroupIdAndUserId(groupId, userId)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_MEMBER_ONLY", "이 메뉴 목록의 멤버만 쓸 수 있어요.");
+            throw new ApiException(HttpStatus.FORBIDDEN, "GROUP_MEMBER_ONLY", "이 모임의 멤버만 쓸 수 있어요.");
         }
         List<Menu> out = new ArrayList<>();
         for (GroupMenu gm : groupMenus.findByGroupIdOrderByPosition(groupId)) menus.findById(gm.getMenuId()).ifPresent(out::add);
@@ -312,7 +333,7 @@ public class GroupService {
         Long id = parseId(groupIdText, "groupId");
         MenuGroup g = (lock ? groups.findByIdForUpdate(id) : groups.findById(id)).orElseThrow(GroupService::notFound);
         if (!members.existsByGroupIdAndUserId(id, userId)) throw notFound();
-        if (!g.isOwner(userId)) throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "목록 소유자만 할 수 있어요.");
+        if (!g.isOwner(userId)) throw new ApiException(HttpStatus.FORBIDDEN, "OWNER_ONLY", "모임장만 할 수 있어요.");
         return g;
     }
 
@@ -321,6 +342,12 @@ public class GroupService {
         if (h == null) throw new ApiException(HttpStatus.NOT_FOUND, "INVITE_NOT_FOUND", "초대 링크가 올바르지 않거나 새로 바뀌었어요.");
         return groups.findByInviteHash(h)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "INVITE_NOT_FOUND", "초대 링크가 올바르지 않거나 새로 바뀌었어요."));
+    }
+
+    private void requireUsable(MenuGroup g) {
+        if (!g.inviteUsableAt(Instant.now(clock))) {
+            throw new ApiException(HttpStatus.GONE, "INVITE_EXPIRED", "초대 링크가 만료됐어요. 모임장에게 새 링크를 받아 주세요.");
+        }
     }
 
     private static byte[] hash(String token) {
@@ -344,6 +371,6 @@ public class GroupService {
     }
 
     private static ApiException notFound() {
-        return new ApiException(HttpStatus.NOT_FOUND, "GROUP_NOT_FOUND", "메뉴 목록을 찾을 수 없어요.");
+        return new ApiException(HttpStatus.NOT_FOUND, "GROUP_NOT_FOUND", "모임을 찾을 수 없어요.");
     }
 }

@@ -1,0 +1,14 @@
+/* 시안 보드 전용: 휴대폰 틀. 제품 CSS가 아니다. */
+html { background: #cfd6d4; }
+body.board { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; margin: 0; background: #cfd6d4; align-items: flex-start; }
+.phone { width: 390px; height: 844px; position: relative; overflow: auto; transform: translateZ(0); background: var(--tray); border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); flex: none; scrollbar-width: none; }
+.frame-wrap > .cap { position: absolute; top: -24px; left: 4px; font: 700 13px/1 var(--body); color: #3d4a44; }
+.frame-wrap { position: relative; padding-top: 24px; }
+.phone .tabbar, .phone .sheet-scrim, .phone .expand-panel.sheet, .phone .toast { position: absolute; }
+.phone .tabbar { max-width: none; }
+.phone .bottom-bar { position: sticky; }
+.phone dialog.confirm[open] { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; }
+.phone .backdrop { position: absolute; inset: 0; background: rgba(20, 28, 24, .45); z-index: 9; }
+.phone dialog { z-index: 10; }
+.note-b { font-size: 11px; color: var(--ink-3); border-top: 1px dashed var(--line); margin-top: 16px; padding-top: 8px; }

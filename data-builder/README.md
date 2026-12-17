@@ -144,6 +144,14 @@ DB_URL='jdbc:mysql://localhost:3306/menu_battle' DB_USERNAME=menu_app DB_PASSWOR
 
 카탈로그 TSV를 바꿔 다시 반영했을 때도 4~6을 반복한다(`db` 구현은 시작할 때만 읽으므로 재시작 필요).
 
+**제출용 덤프 다시 만들기**: `db/rebuild-dump.sh`가 격리 DB(`WORK_DB`, 기본 `menu_battle_rebuild`)에서
+기존 덤프 복원 → 앱 기동(Flyway, 스케줄러 끔) → `catalog --apply` 2회(두 번째 변경 0 확인) → `mysqldump`를 한 번에 한다.
+마이그레이션이 추가되면(제출 직전 포함) 다시 돌리고 복원·기동을 확인한다.
+
+```bash
+DB_USERNAME=menu_app DB_PASSWORD='<비밀번호>' ADMIN_USER=root ADMIN_PASSWORD='<관리자 비밀번호>' db/rebuild-dump.sh
+```
+
 ## 규칙 바꾸기 (`data/rules`)
 
 | 파일 | 형식 | 용도 |

@@ -1,26 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{auth.login})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container form-shell">
   <h1 th:text="#{auth.login}">로그인</h1>
   <p class="muted" th:text="#{auth.login.lead}"></p>
   <p class="status" role="status" th:if="${param.signedUp}" th:text="#{auth.login.signedUp}"></p>
-  <p class="error" role="alert" th:if="${param.error}" th:text="#{auth.login.error}"></p>
-  <p class="error" role="alert" th:if="${param.locked}" th:text="#{auth.login.locked}"></p>
-  <form method="post" th:action="@{/login}" class="stack form-card">
+  <p class="banner error" role="alert" th:if="${param.error}" th:text="#{auth.login.error}"></p>
+  <p class="banner error" role="alert" th:if="${param.locked}" th:text="#{auth.login.locked}"></p>
+  <form method="post" th:action="@{/login}" class="form-card auth-card" th:with="failed=${param.error != null}">
     <label for="username" th:text="#{auth.username}">아이디</label>
     <input id="username" name="username" required maxlength="24" autocomplete="username"
-           autocapitalize="none" spellcheck="false" th:value="${param.username}">
+           autocapitalize="none" spellcheck="false" th:value="${param.username}"
+           th:attr="aria-invalid=${failed} ? 'true' : null">
     <label for="password" th:text="#{auth.password}">비밀번호</label>
-    <input id="password" name="password" type="password" required autocomplete="current-password">
-    <div class="bottom-bar">
+    <div class="field pw">
+      <input id="password" name="password" type="password" required autocomplete="current-password"
+             th:attr="aria-invalid=${failed} ? 'true' : null">
+      <button type="button" class="iconbtn pw-toggle" aria-controls="password" aria-pressed="false"
+              th:aria-label="#{auth.pw.show}" th:data-show="#{auth.pw.show}" th:data-hide="#{auth.pw.hide}">
+        <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#eye}"/></svg></button>
+    </div>
+    <div class="stack-actions">
       <button type="submit" class="btn primary block" th:text="#{auth.login}">로그인</button>
     </div>
   </form>
-  <p class="muted"><span th:text="#{auth.login.noAccount}"></span>
+  <p class="auth-switch"><span th:text="#{auth.login.noAccount}"></span>
     <a th:href="@{/signup}" th:text="#{auth.signup}">회원가입</a></p>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('profile')}"></nav>
+<script th:src="@{/js/auth.js}" defer></script>
 </body>
 </html>

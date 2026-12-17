@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/arcade :: head(#{duel.title})}"></head>
+<body class="arcade">
+<div th:replace="~{fragments/arcade :: bg}"></div>
+<!-- 메뉴 배틀 방. 화면 내용은 duel.js가 서버 상태로 채운다(사용자 입력은 textContent만 사용). -->
+<main class="ac-app" id="duel" th:data-code="${code}" th:data-sprites="@{/img/arcade/sprites.svg}">
+  <p class="ac-banner" id="offline" role="status" hidden><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-wifi}"/></svg><span th:text="#{duel.offline}">연결이 끊겼어요. 다시 연결하는 중이에요.</span></p>
+
+  <header class="ac-hud" id="hud" hidden>
+    <button type="button" class="ac-btn dark icon-btn" id="hud-back" th:aria-label="#{arcade.back}"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-back}"/></svg></button>
+    <p class="hud-title" id="hud-title"></p>
+    <span class="hud-chip" id="hud-people"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-people}"/></svg><span id="hud-count"></span></span>
+  </header>
+
+  <!-- 처음 불러오는 중 -->
+  <section class="loading-screen" id="loading-view" role="status">
+    <span class="loader" aria-hidden="true"><i></i><i></i><i></i></span>
+    <b th:text="#{arcade.loading}">배틀방에 연결하는 중이에요</b>
+  </section>
+
+  <!-- 초대 링크로 바로 들어온 사람: 플레이어 준비 -->
+  <section class="ac-screen" id="join-view" hidden>
+    <div class="title-top"><a class="lang-link" th:href="@{/(lang=#{nav.language.target})}" th:data-lang="#{nav.language.target}" th:text="#{nav.language}">English</a></div>
+    <h1 class="ac-logo" th:aria-label="#{arcade.logo.label}"><span th:text="#{arcade.logo.top}">MENU</span><span th:text="#{arcade.logo.bottom}">BATTLE</span></h1>
+    <form id="join-form" class="px ready-hero" novalidate>
+      <h2 class="ready-title" th:text="#{arcade.ready.title}">PLAYER READY?</h2>
+      <p class="lead" id="join-title"></p>
+      <span class="avatar-big" id="join-avatar"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#avatar}"/></svg></span>
+      <div id="join-fixed" th:hidden="${#strings.isEmpty(defaultNickname)}">
+        <p class="name-plate" id="join-show" th:text="${defaultNickname}"></p>
+        <button type="button" class="text-btn" id="join-change" th:text="#{arcade.ready.change}">이름 바꾸기</button>
+      </div>
+      <div class="field" id="join-edit" th:hidden="${not #strings.isEmpty(defaultNickname)}">
+        <label for="join-nickname" th:text="#{duel.nickname}">닉네임</label>
+        <input class="ac-input" id="join-nickname" th:value="${defaultNickname}" minlength="2" maxlength="20" autocomplete="nickname" required
+               aria-describedby="join-rule join-error">
+        <p class="note" id="join-rule" th:text="#{arcade.ready.rule}">이름은 2~20자</p>
+      </div>
+      <p class="field-error" id="join-error" role="alert" hidden></p>
+      <button type="submit" class="ac-btn big block" th:text="#{duel.join}">배틀 참여하기</button>
+    </form>
+  </section>
+
+  <!-- 입장 불가·없음 -->
+  <section class="ac-screen px gone-screen" id="gone-view" hidden>
+    <svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#plate}"/></svg>
+    <h1 id="gone-title"></h1>
+    <p class="lead" id="gone-lead"></p>
+    <a class="ac-btn block" th:href="@{/duels}" th:text="#{duel.newBattle}">새 배틀 만들기</a>
+    <a class="text-btn" th:href="@{/}" th:text="#{duel.home}">홈으로</a>
+  </section>
+
+  <!-- 대기실 -->
+  <div class="ac-screen" id="lobby-view" hidden>
+    <section class="px arena" id="arena" aria-labelledby="arena-title">
+      <div class="arena-head">
+        <h2 class="panel-title" id="arena-title"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#star}"/></svg><span th:text="#{arcade.arena}">메뉴 대결</span></h2>
+        <span class="note" id="arena-count"></span>
+      </div>
+      <div class="arena-stage" id="cheer-grid"></div>
+      <p class="hint" id="cheer-hint"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#star}"/></svg><span th:text="#{duel.oneCheer}">하나만 고를 수 있어요. 시작 전까지는 바꿔도 돼요.</span></p>
+    </section>
+    <button type="button" class="ac-btn purple block" id="add-open"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-cart}"/></svg><span id="add-open-label" th:text="#{arcade.addMenu}">메뉴 고르기</span></button>
+
+    <section class="px panel" aria-labelledby="players-title">
+      <div class="panel-head">
+        <h2 class="panel-title" id="players-title"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-people}"/></svg><span th:text="#{arcade.players}">플레이어</span></h2>
+      </div>
+      <ul class="players" id="ready-list"></ul>
+      <!-- 초대: 링크 복사가 주 행동, 방 코드는 작게(눌러서 복사) -->
+      <div class="invite-row">
+        <button class="ac-btn block" type="button" id="copy-link"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-link}"/></svg><span th:text="#{duel.copyLink}">초대 링크 복사</span></button>
+        <button class="code-line" type="button" id="copy-code" th:title="#{arcade.codeCopy}"><span th:text="#{arcade.code}">방 코드</span><b id="invite-code"></b><span class="copy" th:text="#{arcade.copy}">복사</span></button>
+      </div>
+    </section>
+
+    <div class="ac-dock" id="lobby-dock"><div class="ac-dock-inner">
+      <p class="dock-reason" id="ready-summary"></p>
+      <button class="ac-btn big block" type="button" id="start-btn"></button>
+    </div></div>
+  </div>
+
+  <!-- 메뉴 상점 -->
+  <div class="ac-screen" id="shop-view" hidden>
+    <section class="px shop" aria-labelledby="add-title">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="shop-sign"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-cart}"/></svg><b id="add-title" th:text="#{arcade.shop.title}">MENU SHOP</b></div>
+      <div class="shop-body">
+        <p class="lead center" th:text="#{duel.addQuestion}">뭐 먹을래요?</p>
+        <form id="add-form" class="search-row" novalidate>
+          <div class="search-wrap"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-search}"/></svg>
+            <input class="ac-input" type="search" id="add-name" maxlength="40" required th:placeholder="#{arcade.shop.search}" th:aria-label="#{duel.menuName}" aria-describedby="add-error" autocomplete="off"></div>
+          <p class="field-error" id="add-error" role="alert" hidden></p>
+          <p class="shop-state" id="shop-empty" role="status" hidden></p>
+          <!-- 직접 추가: 사진 고르기(선택). 검색 키가 없거나 실패해도 추가 버튼은 항상 쓸 수 있다 -->
+          <div class="px panel" id="direct-box" hidden>
+            <p class="shelf-title" th:text="#{arcade.shop.direct}">직접 추가</p>
+            <div id="photo-box" hidden>
+              <p class="note" id="photo-label" th:text="#{duel.photo.pick}">사진 고르기 (선택 사항)</p>
+              <div class="photo-picker" id="photo-picker" role="radiogroup" aria-labelledby="photo-label"></div>
+              <p class="photo-source" id="photo-source"></p>
+              <p class="shop-state" id="photo-empty" role="status" hidden th:text="#{duel.photo.none}">사진을 찾지 못했어요. 사진 없이 추가할 수 있어요.</p>
+            </div>
+            <button class="ac-btn block" type="submit" id="add-submit" th:text="#{duel.addAndCheer}">이 메뉴로 할래요</button>
+          </div>
+        </form>
+        <div id="room-shelf-box">
+          <p class="shelf-title" th:text="#{arcade.shop.room}">이 방의 후보</p>
+          <div class="shelf" id="room-shelf"></div>
+        </div>
+        <div id="quick-shelf-box">
+          <p class="shelf-title" th:text="#{arcade.shop.quick}">인기 메뉴</p>
+          <div class="shelf" id="quick-shelf"></div>
+        </div>
+        <button class="ac-btn dark block" type="button" id="add-cancel" th:text="#{arcade.shop.back}">대기실로 돌아가기</button>
+      </div>
+    </section>
+  </div>
+
+  <dialog class="ac-dialog" id="early-dialog" aria-labelledby="early-title">
+    <svg class="spr dlg-icon" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-people}"/></svg>
+    <h2 id="early-title"></h2>
+    <p id="early-lead"></p>
+    <div class="dock-row"><button class="ac-btn dark" type="button" id="early-wait" th:text="#{duel.wait}">기다리기</button>
+      <button class="ac-btn" type="button" id="early-go" th:text="#{duel.start}">시작하기</button></div>
+  </dialog>
+  <dialog class="ac-dialog" id="leave-dialog" aria-labelledby="leave-title">
+    <svg class="spr dlg-icon" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-back}"/></svg>
+    <h2 id="leave-title" th:text="#{arcade.leave.title}">배틀방에서 나갈까요?</h2>
+    <p th:text="#{arcade.leave.lead}">내가 고른 메뉴도 같이 빠져요.</p>
+    <div class="dock-row"><button class="ac-btn dark" type="button" id="leave-stay" th:text="#{arcade.stay}">계속 있기</button>
+      <button class="ac-btn pink" type="button" id="leave-btn" th:text="#{duel.leave}">나가기</button></div>
+  </dialog>
+  <dialog class="ac-dialog" id="lock-dialog" aria-labelledby="lock-title">
+    <svg class="spr dlg-icon" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-lock}"/></svg>
+    <h2 id="lock-title" th:text="#{arcade.lock.title}">지금은 나갈 수 없어요</h2>
+    <p th:text="#{arcade.lock.lead}">이번 판이 끝나면 나갈 수 있어요.</p>
+    <button class="ac-btn block" type="button" id="lock-stay" th:text="#{arcade.lock.stay}">게임으로 돌아가기</button>
+    <a class="text-btn center" th:href="@{/}" th:text="#{arcade.lock.exit}">그래도 나가기</a>
+  </dialog>
+
+  <!-- 종목 뽑기·카운트다운·플레이·제출 대기·재대결 -->
+  <div class="ac-screen" id="stage-view" hidden>
+    <section class="px stage" id="stage" aria-live="polite">
+      <p class="kicker" id="stage-kicker"></p>
+      <div class="slot" id="slot" aria-hidden="true" hidden><div class="reel" id="reel"></div></div>
+      <div class="slot-light" id="slot-light" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="game-badge" id="game-badge" aria-hidden="true" hidden><svg class="spr"><use id="game-badge-use" href=""/></svg></span>
+      <div class="reveal-text" id="reveal-text">
+        <h1 class="game-name" id="stage-name"></h1>
+        <p class="game-rule" id="stage-rule"></p>
+        <div class="my-pick" id="my-cheer" hidden><span class="dish" id="my-cheer-photo" aria-hidden="true"></span><span><small th:text="#{duel.myCheer}">내 메뉴</small><b id="my-cheer-name"></b></span></div>
+      </div>
+      <div class="play" id="play-area"></div>
+      <div class="pips" id="pips" aria-hidden="true" hidden></div>
+      <p class="pip-label" id="pip-label" hidden></p>
+      <button class="ac-btn big block" type="button" id="stage-btn" hidden></button>
+      <p class="note" id="stage-note"></p>
+    </section>
+    <section class="px panel" id="others-card" hidden>
+      <div class="panel-head"><h2 class="panel-title"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-people}"/></svg><span th:text="#{duel.others}">다른 참가자</span></h2></div>
+      <ul class="wait-list" id="others-list"></ul>
+    </section>
+  </div>
+
+  <!-- 결과 -->
+  <div class="ac-screen" id="result-view" hidden>
+    <section class="px victory" id="winner"></section>
+    <section class="px panel" id="score-box">
+      <div class="panel-head"><h2 class="panel-title" id="score-title"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#trophy}"/></svg><span th:text="#{arcade.rank}">순위</span></h2><span class="note" id="score-game"></span></div>
+      <p class="rule-note" id="win-rule" hidden><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#star}"/></svg><span th:text="#{arcade.winRule}">게임 1등이 고른 메뉴로 결정!</span></p>
+      <ol class="ranks" id="scoreboard"></ol>
+    </section>
+    <div class="ac-dock" id="result-dock"><div class="ac-dock-inner"><div class="dock-row">
+      <a class="ac-btn dark" th:href="@{/}"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-home}"/></svg><span th:text="#{duel.home}">홈으로</span></a>
+      <button class="ac-btn" type="button" id="again-btn"><svg class="spr" aria-hidden="true"><use th:href="@{/img/arcade/sprites.svg#i-retry}"/></svg><span th:text="#{duel.again}">한 판 더</span></button>
+    </div></div></div>
+  </div>
+  <p class="ac-toast" id="toast" role="status" hidden></p>
+</main>
+<script th:src="@{/js/duel-core.js}" defer></script>
+<script th:src="@{/js/duel.js}" defer></script>
+</body>
+</html>

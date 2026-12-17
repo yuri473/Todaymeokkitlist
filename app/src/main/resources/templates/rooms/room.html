@@ -1,69 +1,69 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
-<body>
-<header th:replace="~{fragments/layout :: header}"></header>
-<main class="container" id="room" th:data-code="${code}" th:data-min-members="${minMembers}"
-      th:data-account="${#authorization.expression('isAuthenticated()')}">
-  <div class="room-heading">
-  <p class="state-badge" id="state-label"></p>
-  <h1 id="room-title"></h1>
-  <p class="row">
-    <span id="member-count" class="muted"></span>
-    <button type="button" class="btn small" id="copy-link"></button>
-  </p>
+<body class="has-dock">
+<!-- 방 (집중 화면, 시안 design/mockups 02~09): 상단 바(뒤로·방 이름·인원·설정) → 단계 막대 → 지금 할 일 → 하단 도크.
+     하단 탭은 넣지 않는다. 화면 내용은 room.js가 서버 상태로 채운다(textContent만 사용). -->
+<div class="app" id="room" th:data-code="${code}" th:data-min-members="${minMembers}"
+     th:data-account="${#authorization.expression('isAuthenticated()')}">
+  <header class="appbar">
+    <a class="iconbtn" th:href="@{/}" id="back-home"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#back}"/></svg></a>
+    <span class="title" id="room-title"></span>
+    <span class="people-count" id="member-count"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#person}"/></svg><span></span></span>
+    <button type="button" class="iconbtn" id="settings-open" hidden><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#gear}"/></svg></button>
+  </header>
+  <div class="steps" id="steps" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+  <div class="step-label" id="step-label" hidden><b id="step-name"></b><span id="step-count" aria-live="polite"></span></div>
 
-  </div>
-  <div id="claim-banner" class="banner" hidden>
-    <p id="claim-lead"></p>
-    <button type="button" class="btn primary" id="claim-btn"></button>
-  </div>
+  <main class="page">
+    <div id="claim-banner" class="banner" hidden>
+      <p id="claim-lead"></p>
+      <button type="button" class="btn small primary" id="claim-btn"></button>
+    </div>
+    <section id="stage" aria-live="polite"></section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
 
-  <p id="progress" class="muted" aria-live="polite" hidden></p>
+  <div class="dock" id="actions"></div>
+</div>
 
-  <div class="room-layout">
-  <aside class="room-side">
-  <section class="card participants" aria-label="participants">
-    <h2 th:text="#{room.participants}">참가자</h2>
-    <ul id="members" class="list members"></ul>
-  </section>
-
-  <details id="settings" class="card" hidden>
-    <summary id="settings-summary"></summary>
-    <form id="settings-form" class="stack">
-      <label for="title-input" id="title-label"></label>
-      <input id="title-input" name="title" required minlength="2" maxlength="40">
-      <div id="group-field" hidden>
-        <label for="group-select" id="group-label"></label>
-        <select id="group-select"></select>
+<!-- 방 설정 시트 (방장·대기실): 방 이름 · 메뉴 목록 · CSV 올리기 (시안 02의 톱니·'메뉴 목록 바꾸기', C4) -->
+<div class="sheet-scrim" id="settings-scrim" hidden></div>
+<section class="sheet settings-sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="block-head"><h2 id="settings-title"></h2>
+    <button type="button" class="iconbtn" id="settings-close"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#x}"/></svg></button></div>
+  <form id="settings-form">
+    <label for="title-input" id="title-label"></label>
+    <input id="title-input" name="title" required minlength="2" maxlength="40">
+    <div id="group-field" class="stack" hidden>
+      <label for="group-select" id="group-label"></label>
+      <select id="group-select"></select>
+    </div>
+    <button type="submit" class="btn primary block" id="settings-save"></button>
+  </form>
+  <section class="csv-box" aria-labelledby="csv-title">
+    <h3 id="csv-title"></h3>
+    <form id="csv-form" class="stack">
+      <!-- 시안 C4 + UX V4 §10: 파일 고르기 버튼과 고른 파일 이름 · 샘플 · 접힌 형식 안내 · 올리기 -->
+      <div class="file-pick">
+        <input type="file" id="csv-file" name="file" class="file-input" accept=".csv,text/csv" aria-describedby="csv-file-name">
+        <label for="csv-file" class="btn secondary small"><b id="csv-file-label"></b></label>
+        <span class="small muted" id="csv-file-name"></span>
       </div>
-      <button type="submit" class="btn" id="settings-save"></button>
+      <details class="csv-help"><summary class="small" id="csv-help-title"></summary>
+        <p class="small muted" id="csv-hint"></p>
+        <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a></details>
+      <button type="submit" class="btn primary block" id="csv-upload" disabled></button>
     </form>
-    <section class="csv-box" aria-labelledby="csv-title">
-      <h3 id="csv-title"></h3>
-      <p class="muted small" id="csv-hint"></p>
-      <a class="small" id="csv-sample" th:href="@{/samples/menus-sample.csv}" download></a>
-      <form id="csv-form" class="stack">
-        <label for="csv-file" id="csv-file-label"></label>
-        <input type="file" id="csv-file" name="file" accept=".csv,text/csv">
-        <button type="submit" class="btn" id="csv-upload"></button>
-      </form>
-      <ul id="csv-errors" class="list errors" aria-live="polite"></ul>
-      <p class="muted small" id="csv-list-title"></p>
-      <ul id="csv-list" class="list"></ul>
-    </section>
-  </details>
-
-  </aside>
-  <div class="room-main">
-  <section id="stage" class="card" aria-live="polite"></section>
-
-  <p id="status" class="status" role="status" aria-live="polite"></p>
-
-  <div class="bottom-bar" id="actions"></div>
-  </div>
-  </div>
-</main>
+    <div id="csv-result" aria-live="polite">
+      <p class="banner" id="csv-banner" hidden></p>
+      <ul id="csv-errors" class="row-errors"></ul>
+    </div>
+    <p class="muted small" id="csv-list-title"></p>
+    <ul id="csv-list" class="list"></ul>
+  </section>
+</section>
 <script th:src="@{/js/game-core.js}" defer></script>
 <script th:src="@{/js/room.js}" defer></script>
 </body>
