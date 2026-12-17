@@ -37,11 +37,11 @@ class FoodImageControllerTest extends MySqlIntegrationTest {
     @Test
     void unsecuredOrUnknownNamesFallBackToFoodArt() throws Exception {
         // 404면 화면이 img를 지우고 FoodArt를 그대로 보여 준다(다른 음식 사진으로 대신하지 않음).
-        for (String name : new String[] {"엽떡", "로제떡볶이", "허니콤보", "없는메뉴"}) {
+        for (String name : new String[] {"즉석떡볶이", "쟁반짜장", "허니콤보", "없는메뉴"}) {
             mvc.perform(get("/images/menus/" + name + ".webp")).andExpect(status().isNotFound());
         }
         mvc.perform(get("/images/menus/..%2F..%2Fapplication.webp")).andExpect(status().is4xxClientError());
-        assertThat(images.keyForName("엽떡")).isEmpty();
-        assertThat(images.keys()).hasSize(193);
+        assertThat(images.keyForName("즉석떡볶이")).isEmpty();
+        assertThat(images.keys()).hasSize(200);
     }
 }

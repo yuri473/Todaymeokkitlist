@@ -102,9 +102,9 @@ class DuelPhotoApiTest extends MySqlIntegrationTest {
                 .andExpect(header().string("Cache-Control", "max-age=86400, public"));
         mvc.perform(get("/api/duels/photos/food.no-such-01")).andExpect(status().isNotFound());
 
-        // 카탈로그 메뉴지만 사진이 미확보(엽떡)면 외부 검색 결과를 준다.
-        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "엽떡").cookie(host))
-                .andExpect(jsonPath("$.menu").value("엽떡"))
+        // 카탈로그 메뉴지만 사진이 미확보(즉석떡볶이)면 외부 검색 결과를 준다.
+        mvc.perform(get("/api/duels/" + code + "/photos").param("q", "즉석떡볶이").cookie(host))
+                .andExpect(jsonPath("$.menu").value("즉석떡볶이"))
                 .andExpect(jsonPath("$.photos.length()").value(1))
                 .andExpect(jsonPath("$.photos[0].source").value("blog.example"));
         assertThat(store.photoIds()).hasSize(1); // 외부 검색 결과는 메모리에만 잠깐 둔다
