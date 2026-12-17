@@ -68,6 +68,12 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 
 > 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
 
+## 공개 배포 (Railway)
+
+공개 배포는 [docs/DEPLOY_RAILWAY.md](docs/DEPLOY_RAILWAY.md)를 따른다. `Dockerfile`, `railway.json`, `db/public-init.sql`은 배포에만 쓰이며
+위의 로컬 실행(Eclipse/STS, `./gradlew :app:bootRun`, `db/menu_battle.sql`)에는 영향이 없다.
+공개 DB에는 `db/public-init.sql`(스키마와 음식 카탈로그만, 계정·방 데이터 없음)을 넣고, 데모 계정이 든 `db/menu_battle.sql`은 넣지 않는다.
+
 ## 운영 메모
 
 - **오류 ID**: 오류 화면과 API 오류(`error.requestId`)의 ID가 서버 로그 줄 앞 `[...]`과 같다. 문의를 받으면 그 ID로 로그를 찾는다.
