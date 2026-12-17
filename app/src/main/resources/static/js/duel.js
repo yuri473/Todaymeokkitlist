@@ -9,6 +9,15 @@
   const SPR = '/img/arcade/sprites.svg';
   const GAMES = ['FIVE_SECONDS', 'REACTION', 'TIMING', 'NUMBERS'];
   const GAME_ICON = { FIVE_SECONDS: 'g-five', REACTION: 'g-reaction', TIMING: 'g-timing', NUMBERS: 'g-numbers' };
+  // 한국어 조사 '로/으로'({ro}): 받침이 없거나 ㄹ 받침이면 '로'. 한글·숫자가 아니면 '(으)로'.
+  function ro(word) {
+    if (document.documentElement.lang !== 'ko') return ''; // 영어 문구에는 조사가 없다
+    const ch = String(word || '').trim().slice(-1);
+    const c = ch.charCodeAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) { const j = (c - 0xac00) % 28; return j === 0 || j === 8 ? '로' : '으로'; }
+    if (/[0-9]/.test(ch)) return '360'.includes(ch) ? '으로' : '로';
+    return '(으)로';
+  }
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ------------------------------------------------------------ 공통 조각
@@ -265,7 +274,7 @@
     c.cheerers.slice(0, 5).forEach((who) => fans.append(avatar(who, true)));
     if (c.cheerers.length > 5) fans.append(el('span', 'more', '+' + (c.cheerers.length - 5)));
     b.append(fans);
-    b.append(el('span', 'tap-hint', mine ? t('arcade.myPick') : t('arcade.tapCheer')));
+    if (!mine) b.append(el('span', 'tap-hint', t('arcade.tapCheer')));
     b.addEventListener('click', () => { if (!mine) cheer({ candidateId: c.id }); });
     return b;
   }
@@ -275,7 +284,9 @@
     if (!shopOpen) { show('lobby-view'); hud(t('arcade.hud.lobby')); }
     const cands = s.candidates;
     $('arena-count').textContent = cands.length ? t('arcade.arena.count', { n: cands.length }) : '';
-    $('cheer-hint').hidden = !cands.length;
+    const meReady = s.me.cheer !== null && s.me.cheer !== undefined;
+    $('cheer-hint').hidden = !cands.length || meReady; // 고른 뒤에는 필요 없는 안내
+    $('add-open-label').textContent = meReady ? t('arcade.pickOther') : addOpenLabel;
 
     const grid = $('cheer-grid');
     grid.replaceChildren();
@@ -319,19 +330,23 @@
       if (p.host) { const tag = el('span', 'tag'); tag.append(spr('crown'), t('duel.host')); nm.append(tag); }
       if (me) nm.append(el('span', 'tag me', t('duel.me')));
       const pick = pickOf(s, p.nickname);
-      nm.append(el('span', 'pl-menu', pick ? pick.name : t('arcade.picking')));
-      const st = p.ready ? ['ok', t('duel.state.cheered')] : (p.online ? ['wait', t('duel.state.choosing')] : ['off', t('duel.state.offline')]);
-      li.append(avatar(p.nickname), nm, el('span', 'chip ' + st[0], st[1]));
+      const menu = el('span', 'pl-menu' + (pick ? '' : ' picking'));
+      if (pick) menu.append(spr('i-check'));
+      menu.append(pick ? pick.name : t('arcade.picking'));
+      nm.append(menu);
+      li.append(avatar(p.nickname), nm);
+      if (!p.online) li.append(el('span', 'chip off', t('duel.state.offline')));
       list.append(li);
     }
-    $('players-count').textContent = t('arcade.full', { n: s.players.length, max: MAX_PLAYERS });
     $('invite-code').textContent = code.match(/.{1,4}/g).join(' ');
 
     // 시작 버튼과 '왜 아직 못 하는지'
     const ready = s.players.filter((p) => p.ready).length;
     const waiting = s.players.length - ready;
-    const meReady = s.me.cheer !== null && s.me.cheer !== undefined;
     const btn = $('start-btn');
+    const plate = $('ready-summary');
+    btn.hidden = !s.me.host;
+    plate.classList.toggle('plate', !s.me.host);
     let reason;
     if (s.me.host) {
       if (ready < 2) { reason = t('arcade.why.needTwo', { r: ready }); btn.disabled = true; btn.textContent = t('arcade.startGame'); }
@@ -340,12 +355,12 @@
         btn.disabled = false; btn.textContent = t('arcade.startWith', { n: ready });
       } else if (cands.length === 1) { reason = t('arcade.why.same'); btn.disabled = false; btn.textContent = t('arcade.startGame'); }
       else { reason = t('arcade.why.ready'); btn.disabled = false; btn.textContent = t('arcade.startGame'); }
-    } else {
-      btn.disabled = true;
-      btn.textContent = t('arcade.waitHost');
+    } else { // 참가자는 누를 수 없는 버튼 대신 대기 판만 본다
       reason = meReady ? t('arcade.why.guestWait', { name: s.hostName || '' }) : t('arcade.why.guestPick');
     }
-    $('ready-summary').replaceChildren(spr('star'), el('span', '', reason));
+    let icon = spr('star');
+    if (!s.me.host && meReady) { icon = el('span', 'loader'); icon.setAttribute('aria-hidden', 'true'); icon.append(el('i'), el('i'), el('i')); }
+    plate.replaceChildren(icon, el('span', '', reason));
   }
 
   async function cheer(body) {
@@ -422,18 +437,21 @@
         () => pickAndClose({ name, photoId: null }, name)));
     }
     $('quick-shelf-box').hidden = !quickShown.length;
-    $('direct-box').hidden = !raw;
-    $('add-submit').textContent = raw ? t('arcade.shop.addName', { name: raw }) : addLabel;
+    // 입력한 이름이 이미 보이는 메뉴와 같으면 새로 추가하는 것처럼 보이지 않게 그 메뉴를 누르게 한다
+    const exact = !!q && (inRoom.some((c) => norm(c.name) === q) || quickShown.some(([name]) => norm(name) === q));
+    $('direct-box').hidden = !raw || exact;
+    $('add-submit').textContent = raw ? t('arcade.shop.addName', { name: raw, ro: ro(raw) }) : addLabel;
     const empty = $('shop-empty');
-    empty.hidden = !raw || inRoom.length > 0 || quickShown.length > 0;
-    if (!empty.hidden) empty.textContent = t('arcade.shop.empty', { q: raw });
+    empty.hidden = !raw || (!exact && (inRoom.length > 0 || quickShown.length > 0));
+    if (!empty.hidden) empty.textContent = exact ? t('arcade.shop.below') : t('arcade.shop.empty', { q: raw });
   }
 
   // ---- 사진 고르기 (직접 추가)
   let photoSeq = 0;
   let photoTimer = null;
   const photoNone = $('photo-empty').textContent;
-  const addLabel = $('add-submit').textContent; // 서버가 그린 '추가하고 응원하기'
+  const addLabel = $('add-submit').textContent; // 서버가 그린 '이 메뉴로 할래요'
+  const addOpenLabel = $('add-open-label').textContent; // 서버가 그린 '메뉴 고르기'
   function resetPhotos() {
     photoSeq++;
     clearTimeout(photoTimer);
@@ -559,6 +577,9 @@
     if (current === 'result-view') { location.href = '/'; return; }
     $('lock-dialog').showModal(); // 게임 중에는 서버가 나가기를 받지 않는다
   });
+  $('copy-code').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); toast(t('arcade.codeCopied')); } catch (e) { toast(code); }
+  });
   $('copy-link').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(location.origin + '/duels/' + code); toast(t('duel.copied')); } catch (e) { toast(location.origin + '/duels/' + code); }
   });
@@ -624,10 +645,6 @@
       li.append(avatar(p.nickname, true), el('b', '', p.nickname), el('span', 'chip ' + st[0], st[1]));
       list.append(li);
     }
-    const done = r.players.filter((p) => p.state === 'SUBMITTED').length;
-    $('others-count').textContent = s.phase === 'PLAYING' ? t('arcade.done', { d: done, n: r.players.length })
-      : t('arcade.reveal.ready', { r: r.readyCount, n: r.playerCount });
-    $('others-note').textContent = s.phase === 'PLAYING' ? t('arcade.hidden') : '';
     card.hidden = !list.children.length;
   }
 
@@ -665,7 +682,7 @@
     stageButton('');
 
     if (s.phase === 'TIE') {
-      hud(t('arcade.hud.tie'));
+      hud(t('arcade.hud.battle'));
       const names = s.tied.map((p) => t('duel.tie.who', { name: p.nickname, menu: p.menu })).join(', ');
       stageText(t('duel.tie.kicker'), t('duel.tie.title'), t('duel.tie.lead', { names }),
         t('duel.tie.count', { n: s.rematch.done + 1, max: s.rematch.max }));
@@ -682,7 +699,8 @@
       if (!mine) $('stage-note').textContent = t('duel.tie.othersWait');
       return;
     }
-    hud(t('duel.game.' + r.game));
+    hud(r.kind === 'RETRY' ? t('duel.retry.kicker')
+      : r.kind === 'REMATCH' ? t('duel.rematch.kicker', { n: s.rematch.done, max: s.rematch.max }) : t('arcade.hud.battle'));
     if (!inRound) { // 이번 판에 참여하지 않음(조기 마감 미준비자, 재대결 제외자)
       badge(r.game);
       stageText(t('duel.game.' + r.game), t('duel.spectate.title'), t('duel.spectate.lead'), '');
@@ -691,8 +709,8 @@
     }
 
     if (s.phase === 'REVEAL') {
-      const kicker = r.kind === 'RETRY' ? t('duel.retry.kicker') : r.kind === 'REMATCH'
-        ? t('duel.rematch.kicker', { n: s.rematch.done, max: s.rematch.max }) : t('arcade.reveal.title');
+      // 다시 하기·재대결 표시는 HUD가 맡는다
+      const kicker = r.kind === 'RETRY' ? t('duel.game.' + r.game) : t('arcade.reveal.title');
       const name = r.kind === 'RETRY' ? t('duel.retry.title') : t('duel.game.' + r.game);
       const rule = (r.kind === 'RETRY' ? t('duel.retry.lead') + ' ' : '') + t('duel.rule.' + r.game);
       stageText(kicker, name, rule, t('arcade.reveal.auto'));
@@ -721,7 +739,7 @@
       const shownValue = value !== null && value !== undefined ? value : myResult;
       const formatted = r.mine.rejected ? null : DuelCore.format(DuelCore.RULES.UNIT[r.game], shownValue, t);
       badge(r.game);
-      stageText(t('duel.state.submitted'), t('duel.game.' + r.game), t('duel.submitted.lead'), t('arcade.timeoutNote'));
+      stageText(t('arcade.recorded'), t('duel.game.' + r.game), t('duel.submitted.lead'), t('arcade.timeoutNote'));
       const rec = el('div', 'my-record');
       rec.append(el('small', '', t('arcade.mine')),
         el('b', formatted ? '' : 'none', r.mine.rejected ? t('duel.record.rejected') : (formatted || t('duel.record.none'))));
@@ -844,7 +862,7 @@
       const li = el('li', 'rank-row' + (row.score === null ? ' none' : rank === 1 ? ' top' : '') + (row.id === s.me.id ? ' me' : ''));
       const rk = el('span', 'rk' + (row.score !== null && rank <= 3 ? ' r' + rank : ''), row.score === null ? '–' : String(rank));
       const who = el('span', 'who');
-      who.append(el('b', '', row.nickname), el('span', '', t('arcade.cheered', { menu: row.menu })));
+      who.append(el('b', '', row.nickname), el('span', '', row.menu));
       const rec = el('span', 'rec', row.rejected ? t('duel.record.rejected') : (DuelCore.format(played.unit, row.score, t) || t('duel.record.none')));
       li.append(rk, avatar(row.nickname), who, rec);
       board.append(li);
@@ -856,9 +874,9 @@
     if (!rows.length) return '';
     const best = rows[0].score;
     const names = rows.filter((r) => r.score === best).map((r) => r.nickname).join(', ');
-    const next = rows.find((r) => r.score !== best);
-    if (!next) return t('duel.result.winAlone', { names });
-    return t('duel.result.winBy', { names, diff: DuelCore.format(s.played.unit, next.score - best, t) });
+    // 우승 이유만 짧게. 기록 숫자는 아래 순위에서 본다.
+    if (rows.length === 1) return t('duel.result.winAlone', { names });
+    return t('duel.result.why.' + s.played.game, { names });
   }
 
   $('again-btn').addEventListener('click', () => call('post', '/again').catch((ex) => toast(ex.message)));
