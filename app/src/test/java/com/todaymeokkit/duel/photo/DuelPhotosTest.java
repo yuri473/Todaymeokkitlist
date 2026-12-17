@@ -22,7 +22,7 @@ class DuelPhotosTest {
     };
 
     private DuelPhotos photos(PhotoSearch search) {
-        return new DuelPhotos(Optional.ofNullable(search), fetcher, clock, "search.pstatic.net");
+        return new DuelPhotos(Optional.ofNullable(search), fetcher, clock, "search.pstatic.net", Optional.empty());
     }
 
     private static PhotoSearch.Found found(String thumb) {

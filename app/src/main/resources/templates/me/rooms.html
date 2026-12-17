@@ -2,36 +2,22 @@
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{me.title})}"></head>
 <body class="with-tabs">
-<header th:replace="~{fragments/layout :: header}"></header>
+<!-- 시안 10, UX V4 §5: 제목 줄에 '내 기록'과 목록/캘린더 전환(목록이 기본). 진행 중인 방은 홈 '이어서 하기'에 있다 -->
+<header class="appbar">
+  <h1 class="title big" th:text="#{me.title}">내 기록</h1>
+  <div id="history-toggle"></div>
+</header>
 <main class="container">
-  <h1 th:text="#{me.hello(${displayName})}">내 기록</h1>
   <p class="banner" role="status" th:if="${importedRooms != null}"
      th:text="${importedRooms > 0} ? #{me.imported(${importedRooms})} : #{me.importedNone}"></p>
 
-  <section th:if="${!history.active.isEmpty()}">
-    <h2 th:text="#{me.active}">진행 중인 방</h2>
-    <ul class="list">
-      <li th:each="r : ${history.active}">
-        <a th:href="@{/rooms/{c}(c=${r.code})}" th:text="${r.title}">방</a>
-        <span class="muted" th:text="' · ' + #{${'js.state.' + r.state}}"></span>
-        <span class="tag host" th:if="${r.host}" th:text="#{js.host}">방장</span>
-      </li>
-    </ul>
-  </section>
-
-  <section>
-    <h2 th:text="#{me.past}">지난 결정</h2>
+  <section class="section" th:aria-label="#{me.past}">
     <div id="history" class="history"></div>
     <p id="status" class="status" role="status" aria-live="polite"></p>
   </section>
-
-  <section class="card">
-    <h2 th:text="#{me.lists}">내 메뉴 목록</h2>
-    <p class="muted" th:text="#{group.lists.lead}"></p>
-    <a class="btn" th:href="@{/me/lists}" th:text="#{me.lists}">내 메뉴 목록</a>
-  </section>
 </main>
 <nav th:replace="~{fragments/layout :: tabbar('history')}"></nav>
+<script th:src="@{/js/ui.js}" defer></script>
 <script th:src="@{/js/history.js}" defer></script>
 <script th:src="@{/js/me.js}" defer></script>
 </body>

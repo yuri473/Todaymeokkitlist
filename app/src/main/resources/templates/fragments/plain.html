@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 언어 버튼 없는 상단 바: 언어 설정이 화면 안에 있는 프로필 전용 (UX V4 §7) -->
+<header th:fragment="headerPlain" class="topbar">
+  <a th:href="@{/}" class="brand" th:aria-label="#{app.title}"><span th:text="#{app.logo.pre}">오늘 뭐</span><span class="stamp-word" th:text="#{app.logo.mark}">빼</span><span th:text="#{app.logo.post}">?</span></a>
+</header>
+</body>
+</html>

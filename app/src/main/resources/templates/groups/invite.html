@@ -8,7 +8,7 @@
   <p th:text="#{group.invite.lead(${invite.name}, ${invite.ownerName}, ${invite.memberCount})}"></p>
   <p class="muted small" th:text="#{group.invite.what}"></p>
   <form method="post" th:action="@{/group-invites/{t}(t=${token})}">
-    <div class="bottom-bar">
+    <div class="form-actions">
       <button type="submit" class="btn primary block" th:text="#{group.invite.join}">모임 가입</button>
     </div>
   </form>

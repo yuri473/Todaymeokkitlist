@@ -64,7 +64,7 @@ Windows PowerShell 은 `$env:DB_PASSWORD='비밀번호'` 처럼 설정하고 `.\
 "DB에 음식 카탈로그가 없습니다" 안내와 함께 멈춘다. 그때 카탈로그를 반영하고 다시 실행한다
 ([data-builder/README.md](data-builder/README.md) "운영 DB 반영 절차"). DB 없이 화면만 고칠 때는 `APP_CATALOG_SOURCE=tsv`(개발 전용).
 
-접속: http://localhost:8080 (기본 한국어, 상단 `English`로 전환하면 같은 브라우저에 저장)
+접속: http://localhost:8080 (기본 한국어, 상단 지구본(언어) 버튼으로 English로 바꾸면 같은 브라우저에 저장)
 
 > 스키마의 CHECK 제약 때문에 MySQL **8.0.16 이상**이 필요합니다. 8.0.36에서 Flyway V1·V2 적용과 부팅을 확인했습니다.
 
@@ -119,7 +119,7 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
 - [x] 4. 게임: 룰렛·자동 핀볼·사다리타기·5초 맞추기 + 독립 모드 (T10–T12, T15 게임)
 - [x] 5. 평가 기능 (T13–T16)
   - [x] CSV 후보 업로드·결과 CSV 다운로드 (T14)
-  - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전, 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
+  - [x] 메뉴 목록·모임: 대표 20개, 초대 링크 회전(발급 후 24시간 유효), 가입·탈퇴, 공동 요약, 교체 추천, 대기실 목록 선택 (T13)
   - [x] Menu Data Builder: 식약처 통합식품영양성분정보 354,831행 → 메뉴 723개, MySQL 반영·재실행 변경 0 (T16) — [data-builder/README.md](data-builder/README.md), [data/sources.md](data/sources.md)
   - [x] 영어 UI 최종 점검: 서버 오류·폼·CSV 행 오류까지 번역(i18n/server-en.tsv), 독립 게임도 앱 언어를 따름
   - [x] 보안 마무리: 방 만들기·입장 IP당 1분 20회 제한, 없는 경로는 404 오류 화면(오류 ID), 로그에 초대 토큰 가림

@@ -68,7 +68,7 @@
     return t('duel.unit.sec', { v: (value / 1000).toFixed(3) });
   }
 
-  // ------------------------------------------------------------ 플레이 화면
+  // ------------------------------------------------------------ 플레이 화면 (arcade.css의 g-* 모양. 꾸밈은 측정·입력에 관여하지 않는다)
   // play(area, params, t, done): area에 조작 화면을 그리고, 끝나면 done(taps)를 한 번 부른다.
 
   function el(tag, cls, text) {
@@ -103,8 +103,8 @@
   const games = {
     FIVE_SECONDS(area, params, t, done) {
       const s = session('FIVE_SECONDS', done);
-      area.append(el('div', 'game-display', '?.??'));
-      const stop = el('button', 'btn primary block', t('duel.stop'));
+      area.append(el('div', 'g-display', '?.??'));
+      const stop = el('button', 'ac-btn g-stop', t('duel.stop'));
       stop.type = 'button';
       stop.addEventListener('click', () => { s.tap(0); s.end(); });
       area.append(stop);
@@ -112,7 +112,7 @@
     },
     REACTION(area, params, t, done) {
       const s = session('REACTION', done);
-      const pad = el('button', 'reaction-pad', t('duel.reaction.wait'));
+      const pad = el('button', 'g-pad', t('duel.reaction.wait'));
       pad.type = 'button';
       pad.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -132,16 +132,16 @@
     },
     TIMING(area, params, t, done) {
       const s = session('TIMING', done);
-      const track = el('div', 'timing-track');
+      const track = el('div', 'g-track');
       track.setAttribute('aria-hidden', 'true');
-      const bar = el('span', 'timing-bar');
+      const bar = el('span', 'g-bar');
       track.append(bar);
-      const left = el('p', 'small');
+      const left = el('p', 'g-hud');
       s.frame(() => {
         bar.style.setProperty('--x', (timingX(s.now()) * 100).toFixed(2) + '%'); // CSP: CSSOM으로만 바꾼다
         left.textContent = t('duel.timeLeft', { n: Math.max(0, Math.ceil((R.LIMIT.TIMING - s.now()) / 1000)) });
       });
-      const stop = el('button', 'btn primary block', t('duel.stop'));
+      const stop = el('button', 'ac-btn g-stop', t('duel.stop'));
       stop.type = 'button';
       stop.addEventListener('click', () => { s.tap(0); s.end(); });
       area.append(track, left, stop);
@@ -149,8 +149,8 @@
     },
     NUMBERS(area, params, t, done) {
       const s = session('NUMBERS', done);
-      const grid = el('div', 'number-grid');
-      const info = el('p', 'small');
+      const grid = el('div', 'g-grid');
+      const info = el('p', 'g-hud');
       let next = 1, misses = 0;
       const show = () => {
         info.textContent = t('duel.numbers.next', { n: next, m: misses });
@@ -173,7 +173,7 @@
         });
         grid.append(b);
       }
-      const left = el('p', 'small');
+      const left = el('p', 'g-hud');
       s.frame(() => { left.textContent = t('duel.timeLeft', { n: Math.max(0, Math.ceil((R.LIMIT.NUMBERS - s.now()) / 1000)) }); });
       show();
       area.append(grid, info, left);

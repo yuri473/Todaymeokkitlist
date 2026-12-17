@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
-<body>
+<body class="with-tabs">
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container page-narrow" th:with="kind=${status == 404} ? 'notFound' : (${status == 403} ? 'forbidden' : 'other')">
   <!-- 시안 E1(404)·E2(403)·E4(500): 빈 접시 + 무엇이 문제인지 + 할 수 있는 행동 + 요청 번호 -->
@@ -18,5 +18,6 @@
       <span th:text="#{error.page.requestId(${requestId})}"></span></th:block></p>
   </section>
 </main>
+<nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
 </body>
 </html>

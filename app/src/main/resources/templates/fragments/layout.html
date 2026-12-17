@@ -14,23 +14,23 @@
 <body>
 <header th:fragment="header" class="topbar">
   <a th:href="@{/}" class="brand" th:aria-label="#{app.title}"><span th:text="#{app.logo.pre}">오늘 뭐</span><span class="stamp-word" th:text="#{app.logo.mark}">빼</span><span th:text="#{app.logo.post}">?</span></a>
-  <a class="lang-btn" th:href="@{/(lang=#{nav.language.target})}" th:aria-label="#{nav.language}">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#globe}"/></svg><span th:text="#{nav.language}">English</span></a>
+  <a class="iconbtn lang-btn" th:href="@{/(lang=#{nav.language.target})}" th:aria-label="#{nav.language}" th:title="#{nav.language}">
+    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#globe}"/></svg><span class="sr-only" th:text="#{nav.language}">English</span></a>
 </header>
 
 <!-- 공통 하단 5탭 (U02): 탐색 화면에만 둔다. 방·게임 플레이 같은 집중 화면에는 넣지 않는다.
      active: group | history | home | game | profile -->
 <nav th:fragment="tabbar(active)" class="tabbar" th:aria-label="#{tab.label}">
   <a th:href="@{/me/lists}" th:attr="aria-current=${active == 'group'} ? 'page' : null">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#group}"/></svg><span th:text="#{tab.group}">모임</span></a>
+    <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#group}"/></svg></span><span th:text="#{tab.group}">모임</span></a>
   <a th:href="@{/me/rooms}" th:attr="aria-current=${active == 'history'} ? 'page' : null">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#history}"/></svg><span th:text="#{tab.history}">내 기록</span></a>
+    <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#history}"/></svg></span><span th:text="#{tab.history}">내 기록</span></a>
   <a th:href="@{/}" class="home" th:attr="aria-current=${active == 'home'} ? 'page' : null">
     <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#home}"/></svg></span><span th:text="#{tab.home}">홈</span></a>
   <a th:href="@{/duels}" th:attr="aria-current=${active == 'game'} ? 'page' : null">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#game}"/></svg><span th:text="#{tab.game}">게임</span></a>
+    <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#game}"/></svg></span><span th:text="#{tab.game}">게임</span></a>
   <a th:href="@{/profile}" th:attr="aria-current=${active == 'profile'} ? 'page' : null">
-    <svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#user}"/></svg><span th:text="#{tab.profile}">프로필</span></a>
+    <span class="icon-wrap"><svg class="icon" aria-hidden="true"><use th:href="@{/img/icons.svg#user}"/></svg></span><span th:text="#{tab.profile}">프로필</span></a>
 </nav>
 </body>
 </html>

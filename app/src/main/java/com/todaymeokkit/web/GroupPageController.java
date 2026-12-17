@@ -67,9 +67,7 @@ public class GroupPageController {
             model.addAttribute("token", token);
             return "groups/invite";
         } catch (ApiException e) {
-            res.setStatus(404);
-            model.addAttribute("noticeKey", "group.inviteInvalid");
-            return "rooms/notice";
+            return inviteUnusable(e, model, res);
         }
     }
 
@@ -79,9 +77,15 @@ public class GroupPageController {
         try {
             return "redirect:/groups/" + groups.accept(user.getId(), token).groupId();
         } catch (ApiException e) {
-            res.setStatus(404);
-            model.addAttribute("noticeKey", "group.inviteInvalid");
-            return "rooms/notice";
+            return inviteUnusable(e, model, res);
         }
+    }
+
+    /** 만료(410)와 없음·교체됨(404)을 구분해 안내한다. 둘 다 모임장에게 새 링크를 받으라고 알려 준다. */
+    private static String inviteUnusable(ApiException e, Model model, HttpServletResponse res) {
+        boolean expired = "INVITE_EXPIRED".equals(e.code());
+        res.setStatus(expired ? 410 : 404);
+        model.addAttribute("noticeKey", expired ? "group.inviteExpired" : "group.inviteInvalid");
+        return "rooms/notice";
     }
 }
