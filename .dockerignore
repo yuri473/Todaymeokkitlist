@@ -1,0 +1,26 @@
+# 배포 이미지 빌드에 필요한 것만 보낸다(Dockerfile 참고). 비밀 파일·빌드 산출물·평가 자료는 넣지 않는다.
+.git
+.gradle
+**/build
+**/bin
+**/out
+.idea
+.vscode
+.settings
+.project
+.classpath
+*.iml
+.env
+**/.env
+application-local.yml
+*.log
+data/source
+data/raw.csv
+data/output
+evidence
+presentation
+submission
+reference
+design
+docs
+db
