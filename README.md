@@ -129,7 +129,7 @@ Eclipse: `app` 우클릭 → `Run As → JUnit Test` 후 `Run Configurations… 
   - [x] Menu Data Builder: 식약처 통합식품영양성분정보 354,831행 → 메뉴 723개, MySQL 반영·재실행 변경 0 (T16) — [data-builder/README.md](data-builder/README.md), [data/sources.md](data/sources.md)
   - [x] 영어 UI 최종 점검: 서버 오류·폼·CSV 행 오류까지 번역(i18n/server-en.tsv), 독립 게임도 앱 언어를 따름
   - [x] 보안 마무리: 방 만들기·입장 IP당 1분 20회 제한, 없는 경로는 404 오류 화면(오류 ID), 로그에 초대 토큰 가림
-- [x] 6. 제출 검증 (T17): 데모 데이터(`--app.demo-seed=true`), DB 덤프 [db/menu_battle.sql](db/menu_battle.sql), 제출 ZIP(`./gradlew packageSubmission`), 발표 자료 [presentation/](presentation/), 증빙 [evidence/](evidence/) — 평가 대응표·테스트 결과(102개 통과)·검증 기록·화면 캡처
+- [x] 6. 제출 검증 (T17): 데모 데이터(`--app.demo-seed=true`), DB 덤프 [db/menu_battle.sql](db/menu_battle.sql), 제출 ZIP(`./gradlew packageSubmission`), 발표 자료 [presentation/](presentation/), 증빙 [evidence/](evidence/) — 평가 대응표·테스트 결과(424개 통과)·검증 기록·화면 캡처
 
 ### 음식 사진 수집
 `data/food-photo-mapping.csv`는 기존 카탈로그/기본 메뉴와 대조한 초안입니다. 사진은 권리 확인 후 `app/src/main/resources/static/images/menus/`에 CSV의 photo_file 이름(한글 이름 그대로, WebP)으로 저장하세요. photo_source/photo_license를 기록하세요. 음식 특징은 일반 경향이며 식이 안전 정보가 아닙니다. 미확보 사진은 화면에 '사진 준비 중'으로 표시됩니다.
